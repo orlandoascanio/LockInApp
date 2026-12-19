@@ -14,7 +14,7 @@
   macOS 14+ · Swift, SwiftUI, AppKit · MIT
 </p>
 
-![Quietwhile's Focus page with a block running: a countdown ring, the goal, guarded apps and sites, and the week's focus](docs/images/focus.png)
+![Quietwhile's Focus page with a block running: a countdown ring, the goal, the guarded apps, and the last seven days](docs/images/focus.png)
 
 | Dark mode | A break, with something to do |
 |---|---|
