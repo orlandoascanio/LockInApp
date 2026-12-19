@@ -724,17 +724,21 @@ struct FocusPageView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
+                    // A break names the apps and the time they're free
+                    // until, which runs past one line in the default window.
                     Text(guardedNames)
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Color.flInk)
-                        .lineLimit(1)
+                        .lineLimit(isOnBreak ? 2 : 1)
                         .truncationMode(.tail)
+                        .fixedSize(horizontal: false, vertical: isOnBreak)
 
                     Text(guardPromise.text)
                         .font(FLTypography.callout)
                         .foregroundStyle(guardPromise.isWarning ? Color.flClayInk : Color.flInkSoft)
-                        .lineLimit(1)
+                        .lineLimit(isOnBreak ? 2 : 1)
                         .truncationMode(.tail)
+                        .fixedSize(horizontal: false, vertical: isOnBreak)
 
                     if !isOnBreak {
                         WebsiteProtectionAvailabilityNote(permissions: controller.permissions)
