@@ -184,13 +184,30 @@ struct InsightsView: View {
                         title: part.daypart.title,
                         subtitle: part.daypart.hours,
                         rate: part.completionRate,
-                        trailing: "\(part.blocks) · \(String(format: "%.1f", part.reachesPerBlock)) reaches",
+                        trailing: "\(part.completed) of \(part.blocks)",
                         isBest: insights.bestDaypart?.daypart == part.daypart
                     )
                 }
             }
+            if let reaches = daypartReaches(insights) {
+                Text(reaches)
+                    .font(FLTypography.caption)
+                    .foregroundStyle(Color.flInkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// "Reaches a block: morning 0.4, evening 1.2.", once anything was reached for.
+    private func daypartReaches(_ insights: FocusInsights) -> String? {
+        let parts = insights.dayparts.filter { $0.blocks > 0 }
+        guard parts.contains(where: { $0.reaches > 0 }) else { return nil }
+        let rates = parts.map { part in
+            let rate = part.reachesPerBlock.formatted(.number.precision(.fractionLength(0...1)))
+            return "\(part.daypart.title.lowercased()) \(rate)"
+        }
+        return "Reaches a block: \(rates.joined(separator: ", "))."
     }
 
     // MARK: Block length
