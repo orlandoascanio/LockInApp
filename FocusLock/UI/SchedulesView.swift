@@ -56,9 +56,11 @@ struct SchedulesView: View {
             return "\(active.schedule.name) is on until \(MenuBarController.shortTime(active.end))"
         }
         if let next = controller.nextScheduleOccurrence {
-            let formatter = DateFormatter()
-            formatter.dateFormat = Calendar.current.isDateInToday(next.start) ? "'today at' h:mm a" : "EEEE 'at' h:mm a"
-            return "Next: \(next.schedule.name), \(formatter.string(from: next.start))"
+            let calendar = Calendar.current
+            let day = calendar.isDateInToday(next.start) ? "today"
+                : calendar.isDateInTomorrow(next.start) ? "tomorrow"
+                : next.start.formatted(.dateTime.weekday(.wide))
+            return "Next: \(next.schedule.name), \(day) at \(MenuBarController.shortTime(next.start))"
         }
         return "Focus that starts itself"
     }
