@@ -909,7 +909,11 @@ struct FocusPageView: View {
                 }
             }
 
-            consequenceLine
+            // Before a block starts, the end time is counted from now, so
+            // it moves with the clock even when nothing else changes.
+            TimelineView(.everyMinute) { _ in
+                consequenceLine
+            }
         }
     }
 
