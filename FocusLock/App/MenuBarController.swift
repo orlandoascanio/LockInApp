@@ -76,6 +76,10 @@ final class MenuBarController: NSObject, ObservableObject {
     /// The emergency exit in progress, if any.
     @Published private(set) var strictEscape: StrictEscape?
 
+    /// The website in the browser that was in front when the popover opened,
+    /// when it isn't guarded yet, so the popover can offer to guard it.
+    @Published private(set) var frontmostSiteToGuard: String?
+
     /// The browser that refused Quietwhile permission to read its tabs.
     @Published private(set) var browserPermissionProblem: SupportedBrowser?
 
@@ -1797,9 +1801,33 @@ final class MenuBarController: NSObject, ObservableObject {
             return
         }
 
+        offerFrontmostSite()
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         popover.contentViewController?.view.window?.makeKey()
         FocusLockLog.debug("popover opened")
+    }
+
+    /// Reads the front tab of the browser in front, if Quietwhile may already
+    /// read it for guarding. Never asks for permission, and only during
+    /// focus: the browser was allowed on the promise that tabs are read then.
+    private func offerFrontmostSite() {
+        frontmostSiteToGuard = nil
+        guard snapshot.phase == .focus,
+              let bundleId = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
+              let browser = SupportedBrowser(rawValue: bundleId),
+              permissions.browsers[browser] == .granted
+        else {
+            return
+        }
+        domainSampler.pageURL(in: browser) { [weak self] url in
+            guard let self, let url else { return }
+            self.frontmostSiteToGuard = BlockedSite.suggestion(for: url, among: self.config.blockedSites)
+        }
+    }
+
+    func guardFrontmostSite() {
+        guard let site = frontmostSiteToGuard, addBlockedSite(site) else { return }
+        frontmostSiteToGuard = nil
     }
 
     private func showMainWindowAfterLaunch() {

@@ -27,6 +27,15 @@ public struct BlockedSite: Codable, Equatable, Hashable, Identifiable {
     public func matches(_ url: URL) -> Bool {
         SitePattern.matches(pattern: pattern, url: url)
     }
+
+    /// The site to offer guarding for a page someone is on: its whole site,
+    /// as a pasted link adds. `nil` when the page is already guarded, or its
+    /// site is on the list but switched off.
+    public static func suggestion(for url: URL, among sites: [BlockedSite]) -> String? {
+        guard let site = BlockedSite(input: url.absoluteString) else { return nil }
+        let listed = sites.contains { $0.pattern == site.pattern || ($0.isEnabled && $0.matches(url)) }
+        return listed ? nil : site.pattern
+    }
 }
 
 public enum SitePattern {

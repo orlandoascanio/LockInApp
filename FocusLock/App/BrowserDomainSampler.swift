@@ -1,11 +1,11 @@
 import Foundation
 import FocusLockCore
 
-/// Reads which website the front browser tab is on, for Insights' focus time.
+/// Reads which website the front browser tab is on: for Insights' focus
+/// time, and to offer guarding it from the menu bar.
 ///
 /// Only ever asked about a browser Quietwhile already has permission to read
-/// for guarding, so it never puts up a macOS dialog of its own. Keeps the
-/// host and nothing else.
+/// for guarding, so it never puts up a macOS dialog of its own.
 final class BrowserDomainSampler {
     private let scripting: BrowserScripting
     private let queue = DispatchQueue(label: "com.lockin.focus-time-sampler")
@@ -20,16 +20,22 @@ final class BrowserDomainSampler {
     func host(in browser: SupportedBrowser, completion: @escaping (String?) -> Void) {
         guard !isSampling else { return }
         isSampling = true
+        pageURL(in: browser) { url in
+            self.isSampling = false
+            completion(url?.host)
+        }
+    }
+
+    /// Calls back on the main thread with the front tab's web address, or
+    /// `nil` when it isn't a web page or the browser would not say.
+    func pageURL(in browser: SupportedBrowser, completion: @escaping (URL?) -> Void) {
         queue.async { [scripting] in
-            let host: String?
+            var page: URL?
             if case .success(let url) = scripting.currentURL(in: browser), let scheme = url?.scheme, ["http", "https"].contains(scheme) {
-                host = url?.host
-            } else {
-                host = nil
+                page = url
             }
             DispatchQueue.main.async {
-                self.isSampling = false
-                completion(host)
+                completion(page)
             }
         }
     }

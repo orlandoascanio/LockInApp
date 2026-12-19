@@ -17,6 +17,16 @@ struct MenuBarPopoverView: View {
 
             guardedRow
 
+            if let site = controller.frontmostSiteToGuard {
+                Button {
+                    controller.guardFrontmostSite()
+                } label: {
+                    Label("Guard \(site)", systemImage: "plus")
+                }
+                .buttonStyle(FLLinkButtonStyle())
+                .help("Add \(site) to your guarded websites")
+            }
+
             action
 
             HStack(spacing: 14) {

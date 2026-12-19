@@ -43,6 +43,24 @@ final class BlockedSiteTests: XCTestCase {
         XCTAssertFalse(site.matches(URL(string: "https://reddit.com/r/allergies")!))
         XCTAssertFalse(site.matches(URL(string: "https://reddit.com/r/swift")!))
     }
+
+    func testSuggestsTheWholeSiteOfAnUnguardedPage() {
+        let video = URL(string: "https://www.youtube.com/watch?v=abc")!
+        XCTAssertEqual(BlockedSite.suggestion(for: video, among: []), "youtube.com")
+        XCTAssertEqual(BlockedSite.suggestion(for: URL(string: "https://m.youtube.com/")!, among: []), "m.youtube.com")
+        XCTAssertNil(BlockedSite.suggestion(for: URL(string: "data:text/html,Not%20now")!, among: []))
+    }
+
+    func testSuggestsNothingForAPageAlreadyOnTheList() {
+        let video = URL(string: "https://m.youtube.com/watch?v=abc")!
+        XCTAssertNil(BlockedSite.suggestion(for: video, among: [BlockedSite(pattern: "youtube.com")]))
+        XCTAssertNil(BlockedSite.suggestion(for: URL(string: "https://mail.google.com/")!, among: [BlockedSite(pattern: "gmail.com")]))
+        // Switched off is still on the list; adding it again would only fail.
+        XCTAssertNil(BlockedSite.suggestion(for: video, among: [BlockedSite(pattern: "m.youtube.com", isEnabled: false)]))
+        // Guarding one section doesn't guard the rest of the site.
+        let swift = URL(string: "https://www.reddit.com/r/swift")!
+        XCTAssertEqual(BlockedSite.suggestion(for: swift, among: [BlockedSite(pattern: "reddit.com/r/all")]), "reddit.com")
+    }
 }
 
 final class ScheduleEvaluatorTests: XCTestCase {
