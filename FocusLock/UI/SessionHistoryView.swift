@@ -230,7 +230,7 @@ private struct HistoryRow: View {
                 }
                 .frame(width: 44, height: 6)
 
-                Text("\(entry.focusMinutes)m")
+                Text(minutesLabel)
                     .font(.system(size: 12.5, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(Color.flInk)
@@ -269,8 +269,13 @@ private struct HistoryRow: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// "25m", or "8 of 25m" for a block that ended early.
+    private var minutesLabel: String {
+        entry.status == .completed ? "\(entry.focusMinutes)m" : "\(entry.workedMinutes) of \(entry.focusMinutes)m"
+    }
+
     private var barWidth: CGFloat {
-        let ratio = CGFloat(entry.focusMinutes) / CGFloat(peakMinutes)
+        let ratio = CGFloat(entry.workedMinutes) / CGFloat(peakMinutes)
         return max(4, 44 * ratio)
     }
 

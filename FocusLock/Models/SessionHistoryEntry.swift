@@ -59,6 +59,13 @@ public struct SessionHistoryEntry: Codable, Equatable, Identifiable {
     public var durationMinutes: Int {
         max(0, Int(endedAt.timeIntervalSince(startedAt) / 60))
     }
+
+    /// The minutes of focus this block actually got. A block that ended early
+    /// keeps the length it was planned with in `focusMinutes`, so its time is
+    /// read from when it ended.
+    public var workedMinutes: Int {
+        status == .completed ? focusMinutes : min(durationMinutes, focusMinutes)
+    }
 }
 
 /// One column of the weekly rhythm chart.

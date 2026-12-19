@@ -195,6 +195,27 @@ final class TimerEngineTests: XCTestCase {
         XCTAssertEqual(history.count, 1)
         XCTAssertEqual(history.first?.status, .cancelled)
         XCTAssertEqual(history.first?.durationMinutes, 10)
+        XCTAssertEqual(history.first?.focusMinutes, 45)
+        XCTAssertEqual(history.first?.workedMinutes, 10)
+    }
+
+    func testWorkedMinutesNeverExceedThePlannedBlock() {
+        let start = Date(timeIntervalSince1970: 4_000)
+        let abandoned = SessionHistoryEntry(
+            startedAt: start,
+            endedAt: start.addingTimeInterval(3_600),
+            focusMinutes: 25,
+            breakMinutes: 5,
+            status: .abandoned,
+            blockedAppsCount: 0,
+            strictMode: false
+        )
+        var completed = abandoned
+        completed.status = .completed
+        completed.endedAt = start.addingTimeInterval(600)
+
+        XCTAssertEqual(abandoned.workedMinutes, 25)
+        XCTAssertEqual(completed.workedMinutes, 25)
     }
 
     func testSnoozeExtendsBreakByTwoMinutes() throws {
