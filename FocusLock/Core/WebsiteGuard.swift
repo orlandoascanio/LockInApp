@@ -327,19 +327,23 @@ public enum BlockedPage {
             .replacingOccurrences(of: "&", with: "&amp;")
             .replacingOccurrences(of: "<", with: "&lt;")
             .replacingOccurrences(of: ">", with: "&gt;")
+        // The same page as the guard screen, in DESIGN.md's tokens: canvas,
+        // ink and one moss rule, with the name in plain words at the top.
         return """
         <!doctype html><html><head><meta charset="utf-8"><title>Not now · Quietwhile</title>
         <style>
-        :root{color-scheme:light dark;--bg:#F4EFE3;--ink:#1F2A24;--soft:#6B7169;--accent:#2F5D4A}
-        @media (prefers-color-scheme:dark){:root{--bg:#17201C;--ink:#ECE7DA;--soft:#9AA197;--accent:#7FB89C}}
-        html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);
-        font:16px/1.5 -apple-system,BlinkMacSystemFont,sans-serif}
+        :root{color-scheme:light dark;--canvas:#E5E7E1;--ink:#1D211E;--soft:rgba(29,33,30,.68);--moss:#3B6148}
+        @media (prefers-color-scheme:dark){:root{--canvas:#1C1D1C;--ink:#F2F2EF;--soft:rgba(242,242,239,.62);--moss:#8DBB97}}
+        html,body{height:100%;margin:0;background:var(--canvas);color:var(--ink);
+        font:15px/1.6 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+        header{position:fixed;top:28px;left:34px;font-size:13px;font-weight:600;color:var(--soft)}
         main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
         text-align:center;padding:0 24px}
-        small{letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;font-size:12px}
-        h1{font-size:44px;margin:.2em 0;font-weight:700}p{color:var(--soft);max-width:30em}
-        </style></head><body><main>
-        <small>Quietwhile</small><h1>Not now.</h1>
+        h1{font-size:64px;line-height:1.1;margin:0;font-weight:700}
+        hr{width:44px;height:2px;border:0;margin:22px 0;background:var(--moss)}
+        p{margin:0;color:var(--soft);max-width:30em}b{color:var(--ink);font-weight:600}
+        </style></head><body><header>Quietwhile</header><main>
+        <h1>Not now.</h1><hr>
         <p><b>\(safeHost)</b> is guarded \(until). Close this tab and get back to the thing you sat down to do.</p>
         </main></body></html>
         """
