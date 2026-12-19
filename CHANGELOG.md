@@ -2,7 +2,7 @@
 
 What changed in each Quietwhile release (called LockIn up to 0.3.3). Versions come from the git tag the release is built from (`vX.Y.Z`).
 
-## Unreleased
+## 0.3.7 (2026-12-19)
 
 - Long breaks. Every fourth block of a run ends in a 15-minute break instead of the usual one. Settings › Breaks › Long break turns it off or sets it to every 2–6 blocks and 10–30 minutes. A long break never comes out shorter than your usual break, and the count starts over when a run ends.
 - +5 minutes. Adds five minutes to a focus block (its break moves back with it), to a break, or to a break that already ended. It's on the Focus page, in Session › Add 5 Minutes (⌘=), in Shortcuts as "Add Five Minutes", and on a global shortcut. "Snooze 2 minutes" in the break-ended window is now "5 more minutes".
@@ -18,9 +18,14 @@ What changed in each Quietwhile release (called LockIn up to 0.3.3). Versions co
   - Where focus went, if you turn it on: which app was in front during focus blocks, and which website in browsers you already let Quietwhile read for guarding. It never asks for a new permission. Only totals are kept, on this Mac, and they can be cleared from the page.
 - Reaches for guarded apps and sites are now kept over time, on this Mac, for Insights. The Blocked page's "today" counts work as before.
 - The tab bar is a little tighter to fit Insights, and the streak in the corner has a shorter form, so a narrow window never cuts it off.
-
-## 0.3.7 (2026-10-14)
-
+- History shows how long a block that ended early really ran ("3 of 25m"), and leaves the year off this year's dates.
+- Insights › When focus holds says "34 of 45" (finished of started) beside each time of day, with reaches on their own line.
+- During focus, the menu bar offers "Guard youtube.com" for the site in front, in a browser Quietwhile can already read.
+- The next schedule is written in your Mac's time format, 24-hour included.
+- The "Not now." page and the widget match the app's look, light and dark.
+- Today's minutes, the streak and the widget start over at midnight, even with Quietwhile left open.
+- Before a block starts, the time it would end keeps up with the clock.
+- In a break, the line saying which apps are yours, and until when, is no longer cut off.
 - Website tabs replaced by Quietwhile now return to their original URLs when focus ends, their blocking rule is removed or disabled, or Quietwhile quits normally. This also restores background tabs across browser windows.
 - Tabs you close or navigate elsewhere are left alone. Different pages on the same website return to their own original URLs, including query parameters and fragments.
 - A block ending while a browser check is in progress no longer leaves the newly replaced tab behind. Browser requests have a short timeout, and slow browsers do not accumulate restoration jobs.
