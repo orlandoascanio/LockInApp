@@ -71,6 +71,8 @@ final class MenuBarController: NSObject, ObservableObject {
     @Published private(set) var lastActiveDay: DailyFocus?
     @Published private(set) var streak: Int = 0
     @Published private(set) var blockedTodayCounts: [String: Int] = [:]
+    /// When the stats above were last counted.
+    private var statsDay = Date()
     @Published private(set) var sessionStats: SessionStats = .empty
 
     /// The emergency exit in progress, if any.
@@ -494,8 +496,9 @@ final class MenuBarController: NSObject, ObservableObject {
 
     /// Recomputes the week chart, streak, and today's block counts. Called
     /// whenever history changes rather than on every redraw, since each read
-    /// walks the whole history file.
+    /// walks the whole history file, and when a new day begins.
     private func refreshDerivedStats() {
+        statsDay = Date()
         sessionStats = historyStore.stats()
         weeklyRhythm = historyStore.weeklyRhythm()
         weekSummary = historyStore.weekSummary()
@@ -1863,6 +1866,12 @@ final class MenuBarController: NSObject, ObservableObject {
         if now.timeIntervalSince(lastScheduleCheck) >= 5 {
             lastScheduleCheck = now
             syncSchedules(now: now)
+        }
+
+        // Left open overnight, "today" would otherwise keep yesterday's
+        // minutes until the next block ends.
+        if !Calendar.current.isDate(now, inSameDayAs: statsDay) {
+            refreshDerivedStats()
         }
 
         if snapshot.phase == .focus, now.timeIntervalSince(lastWebsiteCheck) >= 1 {
