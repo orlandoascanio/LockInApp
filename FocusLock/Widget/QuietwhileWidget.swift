@@ -107,11 +107,15 @@ struct WidgetCommandIntent: AppIntent {
 
 // MARK: - Views
 
+/// DESIGN.md's canvas, deep moss and on-moss: the widget target can't share
+/// the app's design system file.
 private enum Palette {
-    static let canvas = Color(red: 0.961, green: 0.949, blue: 0.910)
-    static let canvasDark = Color(red: 0.106, green: 0.137, blue: 0.118)
-    static let accent = Color(red: 0.231, green: 0.380, blue: 0.282)
-    static let accentLight = Color(red: 0.498, green: 0.722, blue: 0.612)
+    static let canvas = Color(red: 0xE5 / 255, green: 0xE7 / 255, blue: 0xE1 / 255)
+    static let canvasDark = Color(red: 0x1C / 255, green: 0x1D / 255, blue: 0x1C / 255)
+    static let accent = Color(red: 0x3B / 255, green: 0x61 / 255, blue: 0x48 / 255)
+    static let accentLight = Color(red: 0x8D / 255, green: 0xBB / 255, blue: 0x97 / 255)
+    static let onAccent = Color.white
+    static let onAccentDark = Color(red: 0x12 / 255, green: 0x20 / 255, blue: 0x16 / 255)
     static let clay = Color(red: 0.722, green: 0.451, blue: 0.333)
 }
 
@@ -230,7 +234,7 @@ struct QuietwhileWidgetView: View {
     private func pill(_ title: String, systemImage: String) -> some View {
         Label(title, systemImage: systemImage)
             .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(colorScheme == .dark ? Palette.canvasDark : Palette.canvas)
+            .foregroundStyle(colorScheme == .dark ? Palette.onAccentDark : Palette.onAccent)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
             .background(Capsule().fill(accent))
