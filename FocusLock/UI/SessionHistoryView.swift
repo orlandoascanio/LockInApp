@@ -300,8 +300,17 @@ private struct HistoryRow: View {
         if calendar.isDateInYesterday(date) {
             return "Yesterday, \(time)"
         }
-        return "\(dateFormatter.string(from: date)), \(time)"
+        // The year only once it stops being this one.
+        let formatter = calendar.isDate(date, equalTo: Date(), toGranularity: .year) ? dayFormatter : dateFormatter
+        return "\(formatter.string(from: date)), \(time)"
     }
+
+    /// "Thu, Dec 17", as Analytics writes a day.
+    private static let dayFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.setLocalizedDateFormatFromTemplate("EEE, MMM d")
+        return formatter
+    }()
 
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
