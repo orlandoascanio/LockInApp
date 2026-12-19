@@ -116,5 +116,7 @@ echo "✓ $DMG"
 echo "✓ $STABLE_DMG"
 echo "✓ $OUT/appcast.xml"
 echo
-echo "Next: create the GitHub release $TAG and attach all three files, e.g."
+echo "Next: push the tag, then create the GitHub release $TAG with all three files."
+echo "Pushing first keeps gh from tagging whatever main is on GitHub instead of this build."
+echo "  git push origin main $TAG"
 echo "  gh release create $TAG \"$DMG\" \"$STABLE_DMG\" \"$OUT/appcast.xml\" --title \"$APP_NAME $VERSION\""

@@ -46,8 +46,13 @@ them.
 ```bash
 git tag v0.3.0
 Scripts/release.sh
+git push origin main v0.3.0
 gh release create v0.3.0 build/release/Quietwhile-0.3.0.dmg build/release/Quietwhile.dmg build/release/appcast.xml --title "Quietwhile 0.3.0"
 ```
+
+Push the tag before `gh release create`. Otherwise `gh` creates the tag on
+whatever `main` is on GitHub, which may not be the commit the DMG was built
+from.
 
 `release.sh` refuses to run on uncommitted changes, an untagged commit, or
 missing credentials, before it spends any time building. It archives with
