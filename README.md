@@ -24,7 +24,7 @@ Quietwhile lives in the menu bar and runs focus and break blocks. When you open 
 
 No account, no internet, no cloud.
 
-> **Status:** early build. There is no signed download yet; build it from source below.
+> **Status:** early build. [Download the signed, notarized DMG](https://github.com/orlandoascanio/LockInApp/releases/latest/download/Quietwhile.dmg) from the latest release, or build it from source below.
 
 ## Features
 
@@ -68,13 +68,15 @@ Schedules only run while Quietwhile is open, so turn on **Open Quietwhile at log
 
 ## Keyboard shortcuts
 
-These work from any app and need no Accessibility permission. Change them in **Settings › Keyboard shortcuts**.
+These work from any app and need no Accessibility permission. Change or clear them in **Settings › Shortcuts**.
 
 | Action | Default |
 |---|---|
 | Start focus | ⌃⌥⌘S |
 | Stop session | ⌃⌥⌘E |
 | Skip to next phase | ⌃⌥⌘N |
+| Add 5 minutes | ⌃⌥⌘= |
+| Show Quietwhile | ⌃⌥⌘O |
 
 Skip ends focus early and starts the break. The block is logged with the minutes you actually worked, and under a minute counts as cancelled. During a break, skip starts the next block.
 
@@ -88,7 +90,7 @@ Add it from the desktop's **Edit Widgets** menu or from Notification Center. It 
 
 ## Shortcuts and Focus modes
 
-Quietwhile adds **Start Focus** (with optional minutes and strict), **Stop Focus**, **Skip to Next Phase**, and **Get Focus Status** to the Shortcuts app and Spotlight.
+Quietwhile adds **Start Focus** (with optional minutes and strict), **Stop Focus**, **Skip to Next Phase**, **Add Five Minutes**, and **Get Focus Status** to the Shortcuts app and Spotlight.
 
 To tie Quietwhile to a macOS Focus, go to **System Settings › Focus**, pick a Focus, then **Focus Filters › Add Filter › Quietwhile**. Turn on **Start a focus block**, and optionally **Use strict mode** and **End the block when this Focus turns off**.
 
