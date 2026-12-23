@@ -1,0 +1,32 @@
+---
+import { download, repo } from '../app';
+import { searches } from '../searches';
+
+const groups = [
+  { name: 'Guides', links: (await searches()).map((page) => [page.data.link, `/${page.id}/`]) },
+  { name: 'The app', links: [['Download for Mac', download], ['Release notes', `${repo}/releases`], ['Strict blocks', '/#strict'], ['Questions', '/#questions']] },
+  { name: 'Open source', links: [['Source code', repo], ['MIT license', `${repo}/blob/main/LICENSE`], ['Report a problem', `${repo}/issues`]] },
+];
+// Who sits where in the name: the face, and the letter it is behind.
+const seats: Record<number, string> = { 1: 'mara', 3: 'ines', 5: 'theo', 9: 'kai' };
+---
+
+<footer class="end">
+  <div class="end-top">
+    <div class="end-about">
+      <p class="end-line">A focus timer for the Mac that leaves the call running.</p>
+      <p>Made by <a href="https://www.orlandoascanio.com">Orlando Ascanio</a></p>
+    </div>
+    <nav aria-label="Footer">
+      {groups.map(({ name, links }) => (
+        <div>
+          <h2>{name}</h2>
+          <ul>{links.map(([text, href]) => <li><a href={href}>{text}</a></li>)}</ul>
+        </div>
+      ))}
+    </nav>
+  </div>
+  <div class="name" aria-hidden="true">
+    {[...'Quietwhile'].map((letter, i) => <span>{seats[i] && <svg><use href={`#face-${seats[i]}`}/></svg>}<b>{letter}</b></span>)}
+  </div>
+</footer>

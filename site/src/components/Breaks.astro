@@ -1,0 +1,32 @@
+<section class="band" id="breaks">
+  <div class="wrap breaks">
+    <div class="guide" data-guide="breathe">
+      <div class="guide-ring">
+        <svg viewBox="0 0 320 320" aria-hidden="true"><circle class="track" cx="160" cy="160" r="152"/><path class="arc"/></svg>
+        <div class="lung" aria-hidden="true"></div>
+        <div class="glass" aria-hidden="true"><i></i></div>
+        <p class="guide-count num" data-guide-count>4·4·4·4</p>
+      </div>
+    </div>
+    <div>
+      <h2>A break with something in it.</h2>
+      <p class="lead">When a block ends, Quietwhile suggests one small thing and does it with you. You could do one now.</p>
+      <div class="seg" role="radiogroup" aria-label="Break suggestion">
+        <span class="seg-chip" aria-hidden="true"></span>
+        <button type="button" role="radio" aria-checked="true" data-kind="breathe">Breathe</button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-kind="eyes">Rest your eyes</button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-kind="water">Drink water</button>
+      </div>
+      <div class="guide-text">
+        <h3 data-guide-title>Box breathing</h3>
+        <p data-guide-detail>In for 4, hold for 4, out for 4, hold for 4. Four rounds.</p>
+        <button class="btn chip restful" type="button" data-guide-go>Start · 1 min</button>
+      </div>
+      <p class="sr" role="status" aria-live="polite" data-guide-live></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/breaks.js';
+</script>

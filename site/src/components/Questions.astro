@@ -1,0 +1,18 @@
+---
+import { repo } from '../app';
+---
+
+<section class="band" id="questions">
+  <div class="wrap faq">
+    <h2>Questions</h2>
+    <div>
+      <details><summary>Does my call really keep going?</summary><p>Guard Screen hides the app the way ⌘H does. Discord never quits, so the call stays connected. I haven’t tested every mix of camera, microphone and screen sharing, so try yours once before a night that matters. <a href="/block-discord-without-leaving-call/">More on Discord calls</a>.</p></details>
+      <details><summary>Can I still get in if I need to?</summary><p>Yes. “Allow 5 minutes” opens that one app for five minutes, then guards it again. You can also end the session. In a strict block both are gone, and the emergency exit is what’s left.</p></details>
+      <details><summary>Could I get around strict mode?</summary><p>If you’re determined, yes. You can restart the Mac, or unload it from Terminal. It’s there to turn a reflex into a decision.</p></details>
+      <details><summary>What does it ask permission for?</summary><p>To guard websites, macOS asks once per browser whether Quietwhile may talk to it. Guarding apps and using the keyboard shortcuts need no special access. Quietwhile explains each request before you see it.</p></details>
+      <details><summary>Do schedules run when it’s closed?</summary><p>No, Quietwhile has to be open. It offers to open at login so you don’t have to think about it.</p></details>
+      <details><summary>How is it different from Cold Turkey or SelfControl?</summary><p>Cold Turkey is harder to get around, and it covers Firefox and Windows. SelfControl blocks websites, and nothing brings them back until its timer ends. Quietwhile is for when the call has to keep running. Here’s the longer comparison with <a href="/cold-turkey-alternative-mac/">Cold Turkey</a> and with <a href="/selfcontrol-alternative-mac/">SelfControl</a>.</p></details>
+      <details><summary>What does it cost?</summary><p>It’s free, and it’s still an early version. If something breaks, <a href={`${repo}/issues`}>tell me on GitHub</a>.</p></details>
+    </div>
+  </div>
+</section>

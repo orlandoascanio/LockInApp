@@ -1,0 +1,24 @@
+<section class="band" id="strict" data-theme="dark">
+  <div class="wrap">
+    <div class="head">
+      <h2>Strict, with one way out.</h2>
+      <p class="lead">A strict block can’t be ended, skipped or quit. Force-quit Quietwhile and it opens again and carries on. If you really have to leave, you type this sentence and then wait two minutes.</p>
+    </div>
+    <div class="exit" data-exit="typing">
+      <div class="phrase">
+        <p aria-hidden="true" data-phrase></p>
+        <label class="sr" for="phrase">Type: I am ending this focus block early on purpose</label>
+        <input id="phrase" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">
+      </div>
+      <div class="exit-foot">
+        <p data-exit-note>Click the sentence and start typing. Capitals don’t matter; every word does.</p>
+        <button class="btn chip" type="button" data-exit-cancel hidden>Stay in the block</button>
+      </div>
+      <p class="sr" role="status" aria-live="polite" data-exit-live></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/strict.js';
+</script>

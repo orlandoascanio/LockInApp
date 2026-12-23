@@ -1,0 +1,117 @@
+---
+import { download } from '../app';
+---
+
+{/* The hero is the app's own guard screen, working. The centre changes; the
+     friends on the rings never leave. */}
+<section class="stage" id="top" data-phase="rest" aria-label="Try Quietwhile">
+  <div class="orbit">
+    <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+    <div class="friends" aria-hidden="true">
+      <div class="arm f1"><div class="hand"><div class="friend" data-name="Mara"><svg><use href="#face-mara"/></svg><p><b>Mara</b><span></span></p></div></div></div>
+      <div class="arm f2"><div class="hand"><div class="friend" data-name="Theo"><svg><use href="#face-theo"/></svg><p><b>Theo</b><span></span></p></div></div></div>
+      <div class="arm f3"><div class="hand"><div class="friend" data-name="Inés"><svg><use href="#face-ines"/></svg><p><b>Inés</b><span></span></p></div></div></div>
+      <div class="arm f4"><div class="hand"><div class="friend" data-name="Kai"><svg><use href="#face-kai"/></svg><p><b>Kai</b><span></span></p></div></div></div>
+      <div class="arm f5"><div class="hand"><div class="friend" data-name="Jun"><svg><use href="#face-jun"/></svg><p><b>Jun</b><span></span></p></div></div></div>
+    </div>
+
+    <div class="dial">
+      <svg viewBox="0 0 640 640" aria-hidden="true">
+        <g class="ticks"></g>
+        <circle class="track" cx="320" cy="320" r="312"/>
+        <path class="arc"/>
+        <circle class="grab" cx="320" cy="320" r="312"/>
+      </svg>
+      <div class="knob-arm">
+        <div class="knob" role="slider" tabindex="0" aria-label="Length of the block" aria-valuemin="5" aria-valuemax="60" aria-valuenow="25" aria-valuetext="25 minutes"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ghost" aria-hidden="true"><div class="ghost-side"><i></i><i></i><i></i><i></i><i></i></div><div class="ghost-main"><i></i><i></i><i></i><i></i></div></div>
+
+  <div class="centre">
+    <div class="panel" data-panel="rest">
+      <div class="say">
+        <h1><span class="soft">Your friends<br>are on the call.</span> <span>Quietwhile<br>lets you stay.</span></h1>
+      </div>
+      <div class="do">
+        <p class="lead">A focus timer for your Mac that puts distracting apps out of reach and leaves the call running.</p>
+        <div class="row">
+          <a class="btn primary get" href={download}>Download for Mac</a>
+          <button class="btn chip" type="button" data-act="start">Try it here</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" data-panel="set" inert>
+      <div class="say">
+        <p class="phase"><span class="pair">25 / 5</span></p>
+        <p class="time num" data-set-time>25:00</p>
+        <p class="note" data-set-note>Break at 3:44 PM</p>
+      </div>
+      <div class="do"><div class="row">
+        <button class="btn primary" type="button" data-act="start">Start focus</button>
+        <button class="btn quiet" type="button" data-act="rest">Never mind</button>
+      </div></div>
+    </div>
+
+    <div class="panel" data-panel="focus" inert>
+      <div class="say">
+        <p class="phase">Focus · <span class="pair">25 / 5</span></p>
+        <p class="time num" data-clock>25:00</p>
+        <p class="note" data-focus-note>Now try to open Discord.</p>
+      </div>
+      <div class="do"><div class="row">
+        <button class="btn chip" type="button" data-act="end">End session</button>
+        <button class="btn quiet" type="button" data-act="skip">Skip to break</button>
+      </div></div>
+    </div>
+
+    <div class="panel" data-panel="guard" inert>
+      <div class="say">
+        <p class="not-now">Not now.</p>
+        <hr>
+        <p class="lead" data-guard-note>Discord is guarded until this block ends. It’s still running. Nothing was closed, nothing was lost.</p>
+      </div>
+      <div class="do"><div class="row">
+        <button class="btn primary" type="button" data-act="back">Back to work</button>
+        <button class="btn quiet" type="button" data-act="allow">Allow 5 minutes</button>
+        <button class="btn quiet danger" type="button" data-act="end">End session</button>
+      </div></div>
+    </div>
+
+    <div class="panel" data-panel="break" inert>
+      <div class="say">
+        <p class="phase"><span data-break-label>Break · block 1 done</span> · <span class="num" data-clock>05:00</span></p>
+        <p class="breathe" data-breathe>Breathe in</p>
+        <p class="note" data-break-note>Everything is yours until 3:49 PM.</p>
+      </div>
+      <div class="do"><div class="row">
+        <button class="btn quiet" type="button" data-act="start">Start next block</button>
+        <button class="btn quiet" type="button" data-act="end">End session</button>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <p class="caption" aria-hidden="true"><b></b> <span></span></p>
+    <p class="call"><span class="voice" aria-hidden="true"><i></i><i></i><i></i></span><span><span data-call-word>On the call</span> <b class="num" data-call>1:42:07</b></span></p>
+    <div class="dock" role="group" aria-label="Apps to try opening">
+      <button type="button" data-app="Discord" style="--tile:#5865F2"><svg><use href="#app-discord"/></svg><span>Discord</span></button>
+      <button type="button" data-app="WhatsApp" style="--tile:#25C160"><svg><use href="#app-whatsapp"/></svg><span>WhatsApp</span></button>
+      <button type="button" data-app="Slack" style="--tile:#FBFBFA"><svg><use href="#app-slack"/></svg><span>Slack</span></button>
+      <button type="button" data-app="Steam" style="--tile:#1B3A5C"><svg><use href="#app-steam"/></svg><span>Steam</span></button>
+      <i class="dock-rule" aria-hidden="true"></i>
+      <button type="button" data-app="work" style="--tile:#FBFBFA"><svg><use href="#app-work"/></svg><span>Your work</span></button>
+    </div>
+    <p class="terms">Free. macOS 14 or later.</p>
+  </div>
+
+  <p class="sr" role="status" aria-live="polite" data-live></p>
+</section>
+
+<script>
+  import '../scripts/stage.js';
+</script>

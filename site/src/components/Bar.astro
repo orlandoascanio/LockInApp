@@ -1,0 +1,31 @@
+---
+import { download } from '../app';
+import icon from '../assets/icon-96.png';
+
+const { home = false } = Astro.props;
+const to = (id: string) => (home ? `#${id}` : `/#${id}`);
+---
+
+<header class="bar">
+  <a class="brand" href={home ? '#top' : '/'} aria-label={home ? 'Quietwhile, back to the top' : 'Quietwhile, home'}>
+    <img src={icon.src} width="28" height="28" alt="">
+    <span>Quietwhile</span>
+  </a>
+  <nav class="tabs" aria-label={home ? 'Sections' : 'Quietwhile'}>
+    {home && <span class="tabs-chip" aria-hidden="true"></span>}
+    <a href={home ? '#top' : '/'} aria-current={home ? 'true' : undefined}>Focus</a>
+    <a href={to('strict')}>Strict</a>
+    <a href={to('rest')}>Details</a>
+    <a href={to('questions')}>Questions</a>
+  </nav>
+  <div class="corner">
+    {home && <a class="status" href="#top" hidden><span class="status-word">Guarding</span> <b class="num">25:00</b></a>}
+    <button class="round" id="theme" type="button" aria-label="Switch to dark">
+      <svg class="when-light" width="18" height="18" aria-hidden="true"><use href="#i-moon"/></svg>
+      <svg class="when-dark" width="18" height="18" aria-hidden="true"><use href="#i-sun"/></svg>
+    </button>
+    <a class="btn chip small get" href={download}>Download</a>
+  </div>
+</header>
+
+{home && <script>import '../scripts/nav.js';</script>}

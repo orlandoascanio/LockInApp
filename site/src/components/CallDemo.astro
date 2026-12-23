@@ -1,0 +1,32 @@
+---
+const people = ['mara', 'theo', 'ines', 'kai'];
+---
+
+<section class="demo" data-method="guard" aria-label="What happens to the call">
+  <div class="demo-say">
+    <h2>You’re on a call, and you click Discord.</h2>
+    <p class="soft">What happens next depends on how it’s blocked.</p>
+    <div class="seg" role="radiogroup" aria-label="How Discord is blocked">
+      <span class="seg-chip" aria-hidden="true"></span>
+      <button type="button" role="radio" aria-checked="false" tabindex="-1" data-method="close">Closed</button>
+      <button type="button" role="radio" aria-checked="false" tabindex="-1" data-method="hide">Hidden with ⌘H</button>
+      <button type="button" role="radio" aria-checked="true" data-method="guard">Guarded</button>
+    </div>
+    <p class="demo-note" aria-live="polite" data-demo-note>Quietwhile hides Discord again each time you open it. The call carries on behind it.</p>
+  </div>
+  <div class="demo-scene" aria-hidden="true">
+    <div class="demo-ring">
+      {people.map((name) => <svg><use href={`#face-${name}`}/></svg>)}
+      <div class="demo-centre">
+        <p class="demo-no">Not now.</p>
+        <p class="demo-ended">You left the call.</p>
+        <div class="demo-app"><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div></div>
+      </div>
+    </div>
+    <p class="call"><span class="voice"><i></i><i></i><i></i></span><span><span data-demo-word>On the call</span> <b class="num" data-demo-time>42:07</b></span></p>
+  </div>
+</section>
+
+<script>
+  import '../scripts/call-demo.js';
+</script>

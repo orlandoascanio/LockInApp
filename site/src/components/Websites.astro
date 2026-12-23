@@ -1,0 +1,38 @@
+<section class="band" id="websites">
+  <div class="wrap">
+    <div class="head">
+      <h2>Guard a whole site, or just the part that gets you.</h2>
+      <p class="lead">Keep reddit.com/r/all shut while the thread you came for opens as usual. There’s no extension to install.</p>
+    </div>
+    <div class="sites">
+      <div class="rules">
+        <h3>Your list</h3>
+        <label class="rule"><span>youtube.com</span><input class="switch" type="checkbox" role="switch" checked data-rule="youtube.com"></label>
+        <label class="rule"><span>reddit.com/r/all</span><input class="switch" type="checkbox" role="switch" checked data-rule="reddit.com/r/all"></label>
+        <label class="rule"><span>x.com</span><input class="switch" type="checkbox" role="switch" checked data-rule="x.com"></label>
+        <p class="small">Works in Safari, Chrome, Arc, Brave, Edge, Vivaldi, Opera and Chromium. Firefox doesn’t let apps read its tabs, so it can’t be covered.</p>
+      </div>
+      <div class="browser">
+        <form class="address">
+          <label class="sr" for="url">Type an address</label>
+          <input id="url" type="text" inputmode="url" value="m.youtube.com/watch" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">
+        </form>
+        <div class="page" data-guarded="true">
+          <div class="page-no"><p class="not-now">Not now.</p><hr><p><b data-host>m.youtube.com</b> is guarded until this block ends. Close this tab and get back to the thing you sat down to do.</p></div>
+          <div class="page-yes"><i></i><i></i><i></i><i></i><i></i><p data-open-note>Opens as usual.</p></div>
+        </div>
+        <div class="tries" role="group" aria-label="Addresses to try">
+          <button type="button">m.youtube.com/watch</button>
+          <button type="button">reddit.com/r/all/top</button>
+          <button type="button">reddit.com/r/AskHistorians</button>
+          <button type="button">en.wikipedia.org</button>
+        </div>
+      </div>
+    </div>
+    <p class="aside">During focus, Quietwhile asks the browser in front for the current tab’s address and swaps the page if it’s on your list. It never reads what’s on the page, or your history.</p>
+  </div>
+</section>
+
+<script>
+  import '../scripts/websites.js';
+</script>

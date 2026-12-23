@@ -1,0 +1,29 @@
+---
+import { Image } from 'astro:assets';
+import light from '../assets/focus.webp';
+import dark from '../assets/focus-dark.webp';
+---
+
+<section class="band window" id="window">
+  <div class="wrap window-grid">
+    <div>
+      <h2>One window, and you’ll barely look at it.</h2>
+      <p class="lead">Set the block, press Start, and go back to what you were doing. Quietwhile waits in the menu bar until the time is up.</p>
+      <ul class="spots">
+        <li><button type="button" data-spot="7,12.300,33.500,47.200"><b>The time</b><span>25 and 5, 50 and 10, or your own. Every fourth break is a long one.</span></button></li>
+        <li><button type="button" data-spot="46.800,22.800,51.200,7"><b>The goal</b><span>One line about what you sat down to do. Your break asks how it went.</span></button></li>
+        <li><button type="button" data-spot="46.800,30.200,51.200,7.200"><b>The guard</b><span>What’s out of reach, said plainly before you start.</span></button></li>
+        <li><button type="button" data-spot="2,65,46,32"><b>The week</b><span>Your last seven days, on the same page as the timer.</span></button></li>
+      </ul>
+    </div>
+    <div class="shot">
+      <Image class="when-light" src={light} widths={[640, 960, 1280, 1720]} sizes="(max-width: 980px) 92vw, 760px" alt="Quietwhile’s Focus page with a block running: a countdown ring at 49:56, the goal “Finish chapter 6”, three guarded apps, and a chart of the last seven days." />
+      <Image class="when-dark" src={dark} widths={[640, 960, 1280, 1720]} sizes="(max-width: 980px) 92vw, 760px" alt="Quietwhile’s Focus page in dark mode with a block running: a countdown ring at 49:56, the goal “Finish chapter 6”, three guarded apps, and a chart of the last seven days." />
+      <i class="spot" aria-hidden="true"></i>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/window.js';
+</script>

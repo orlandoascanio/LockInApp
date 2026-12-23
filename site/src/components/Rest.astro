@@ -1,0 +1,88 @@
+---
+const days = [['Monday', 'M'], ['Tuesday', 'T'], ['Wednesday', 'W'], ['Thursday', 'T'], ['Friday', 'F'], ['Saturday', 'S'], ['Sunday', 'S']];
+const combos = [['KeyS', 'S', 'Start'], ['KeyN', 'N', 'Skip'], ['Equal', '=', '+5 min']];
+const week = [70, 100, 45, 85, 60, 0, 30];
+const reaches = [8, 41, 46, 49, 52, 78];
+---
+
+<section class="band" id="rest">
+  <div class="wrap">
+    <h2>Breaks, schedules and shortcuts, built in.</h2>
+    <div class="cells">
+
+      <article class="cell five" data-breath>
+        <div class="show" aria-hidden="true">
+          <div class="breath"><i></i><b data-breath-word>Breathe in</b></div>
+        </div>
+        <h3>Breaks</h3>
+        <p>When a block ends, Quietwhile suggests one small thing: breathe, rest your eyes, drink some water.</p>
+      </article>
+
+      <article class="cell seven">
+        <div class="show">
+          <div class="plan">
+            <p class="plan-name"><b>Study group</b><span class="num">7:00 – 10:00 PM</span></p>
+            <div class="days" role="group" aria-label="Days this example runs on">
+              {days.map(([day, letter], i) => <button type="button" aria-pressed={i === 1 || i === 3 ? 'true' : 'false'} aria-label={day}>{letter}</button>)}
+            </div>
+            <p class="plan-note" role="status" data-plan>Starts by itself on Tuesday and Thursday.</p>
+          </div>
+        </div>
+        <h3>Schedules and Focus modes</h3>
+        <p>Focus starts itself, as long as Quietwhile is open. Or turn on your Work Focus on the Mac, and a block starts with it.</p>
+      </article>
+
+      <article class="cell seven">
+        <div class="show">
+          <div class="keys">
+            {combos.map(([code, key, name]) => (
+              <span class="combo" data-combo={code}><span><kbd data-key="Control">⌃</kbd><kbd data-key="Alt">⌥</kbd><kbd data-key="Meta">⌘</kbd><kbd data-key={code}>{key}</kbd></span><em>{name}</em></span>
+            ))}
+          </div>
+        </div>
+        <h3>Keyboard</h3>
+        <p>Start, skip or add five minutes from any app. On a Mac, these work on this page too. Shortcuts has actions for everything else.</p>
+      </article>
+
+      <article class="cell five">
+        <div class="show">
+          <div class="screen"><span class="island" aria-hidden="true"></span><button class="btn chip small" type="button" data-notch-show>Open the notch</button></div>
+        </div>
+        <h3>The notch</h3>
+        <p>When a block ends, the notch opens with what’s next. Without a notch, it drops from the menu bar.</p>
+      </article>
+
+      <article class="cell four">
+        <div class="show" aria-hidden="true">
+          <div class="widget">
+            <div><small>Focus</small><b class="num">18:40</b><span>Finish the essay</span><em>Stop</em></div>
+            <div><small>Today</small><strong>1h 15m</strong><small>Streak</small><strong>5 days</strong><p>{week.map((day) => <i style={`--v:${day}%`} />)}</p></div>
+          </div>
+        </div>
+        <h3>Widget</h3>
+        <p>Time left, your goal and your streak, on the desktop or in Notification Center.</p>
+      </article>
+
+      <article class="cell four">
+        <div class="show" aria-hidden="true">
+          <div class="reach"><p>Discord is what you reach for most, usually about 12 min in.</p><div>{reaches.map((x) => <i style={`left:${x}%`} />)}</div><p><span>Start</span><span>25 min</span></p></div>
+        </div>
+        <h3>Insights</h3>
+        <p>What you reach for, how far into a block, and the lengths you finish. Worked out on your Mac.</p>
+      </article>
+
+      <article class="cell four">
+        <div class="show" aria-hidden="true">
+          <ul class="addresses"><li class="shut"><svg width="16" height="16"><use href="#i-lock"/></svg>reddit.com/r/all</li><li>reddit.com/r/swift</li><li class="shut"><svg width="16" height="16"><use href="#i-lock"/></svg>youtube.com</li></ul>
+        </div>
+        <h3>Websites</h3>
+        <p>Guard a whole site, or one part of it. There’s no extension to install. Firefox can’t be covered.</p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/cells.js';
+</script>

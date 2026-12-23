@@ -1,0 +1,22 @@
+---
+import { download } from '../app';
+---
+
+<section class="close" id="get">
+  <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="close-in">
+    <div class="huddle" aria-hidden="true">
+      <svg><use href="#face-mara"/></svg><svg><use href="#face-theo"/></svg><svg><use href="#face-ines"/></svg><svg><use href="#face-kai"/></svg><svg><use href="#face-jun"/></svg>
+    </div>
+    <h2>They’re still on the call.</h2>
+    <p class="lead"><span data-here>You’ve been on this page for a while.</span> Nobody hung up.</p>
+    <div class="row">
+      <a class="btn primary get" href={download}>Download for Mac</a>
+    </div>
+    <p class="small">Free. macOS 14 or later, Apple silicon and Intel.</p>
+  </div>
+</section>
+
+<script>
+  import '../scripts/here.js';
+</script>

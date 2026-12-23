@@ -1,0 +1,46 @@
+---
+import { download, repo } from '../app';
+import Base from '../layouts/Base.astro';
+// After the layout, so it can build on the shared styles.
+import '../styles/home.css';
+import Stage from '../components/Stage.astro';
+import Strict from '../components/Strict.astro';
+import Rest from '../components/Rest.astro';
+import Private from '../components/Private.astro';
+import Questions from '../components/Questions.astro';
+import Close from '../components/Close.astro';
+import Notch from '../components/Notch.astro';
+
+const app = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Quietwhile',
+  applicationCategory: 'ProductivityApplication',
+  operatingSystem: 'macOS 14 or later',
+  description: 'A native macOS focus timer that guards apps and websites during focus blocks while calls keep running.',
+  downloadUrl: download,
+  license: `${repo}/blob/main/LICENSE`,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  author: { '@type': 'Person', name: 'Orlando Ascanio', url: 'https://www.orlandoascanio.com' },
+};
+---
+
+<Base
+  home
+  title="Quietwhile: a Mac focus app that keeps you on the call"
+  shareTitle="Your friends are on the call. Quietwhile lets you stay."
+  description="Quietwhile is a free Mac focus timer that puts distracting apps and websites out of reach and leaves your Discord call running. No account needed."
+  skipTo="#strict"
+>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(app)} />
+    <noscript><style is:inline>.foot .call,.dock,.knob-arm{display:none!important}</style></noscript>
+  </Fragment>
+  <Stage />
+  <Strict />
+  <Rest />
+  <Private />
+  <Questions />
+  <Close />
+  <Notch slot="after" />
+</Base>

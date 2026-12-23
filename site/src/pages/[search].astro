@@ -1,0 +1,49 @@
+---
+import { render } from 'astro:content';
+import { download } from '../app';
+import { searches } from '../searches';
+import icon from '../assets/icon-96.png';
+import Base from '../layouts/Base.astro';
+// After the layout, so it can build on the shared styles.
+import '../styles/article.css';
+import CallDemo from '../components/CallDemo.astro';
+import Close from '../components/Close.astro';
+
+export async function getStaticPaths() {
+  return (await searches()).map((page) => ({ params: { search: page.id }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const { title, h1, description, answer, checked, demo } = page.data;
+const { Content } = await render(page);
+const others = (await searches()).filter((other) => other.id !== page.id);
+const day = checked.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<Base title={title} description={description} skipTo="#more">
+  <article>
+    <header class="wrap opening">
+      <h1>{h1}</h1>
+      <p class="answer">{answer}</p>
+      <div class="row">
+        <a class="btn primary get" href={download}>Download for Mac</a>
+        <span class="small">Free. macOS 14 or later.</span>
+      </div>
+    </header>
+    {demo && <div class="rule"><div class="wrap"><CallDemo /></div></div>}
+    <div class="rule" id="more"><div class="wrap reading">
+      <div class="prose">
+        <Content />
+        <p class="small">Checked on <time datetime={checked.toISOString().slice(0, 10)}>{day}</time>.</p>
+      </div>
+      <aside>
+        <img src={icon.src} width="44" height="44" alt="">
+        <p><b>Quietwhile</b> is a focus timer for the Mac. It guards the apps and websites you pick, and leaves them running.</p>
+        <p><a class="more" href="/">See how it works <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg></a></p>
+        <h2>Related</h2>
+        <ul>{others.map((other) => <li><a href={`/${other.id}/`}>{other.data.link}</a></li>)}</ul>
+      </aside>
+    </div></div>
+  </article>
+  <Close />
+</Base>
