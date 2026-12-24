@@ -99,11 +99,11 @@ public final class NotificationService: NSObject, NotificationSending, UNUserNot
     }
 
     public func blockedAppHidden(name: String) {
-        send(title: "\(name) is guarded during focus mode.", body: "It keeps running in the background.")
+        send(title: "\(name) is guarded during focus mode.", body: "It keeps running in the background.", sound: false)
     }
 
     public func blockedAppQuit(name: String) {
-        send(title: "\(name) is guarded during focus mode.", body: "It was asked to quit.")
+        send(title: "\(name) is guarded during focus mode.", body: "It was asked to quit.", sound: false)
     }
 
     public func userNotificationCenter(

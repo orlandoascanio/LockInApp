@@ -442,7 +442,8 @@ final class MenuBarController: NSObject, ObservableObject {
             self?.recordInterception(key: Self.activityKey(for: visit.site), reach: (visit.site.host, visit.site.host, .site))
             self?.notificationService.notice(
                 title: "\(visit.site.host) is guarded",
-                body: "Quietwhile swapped the page out in \(visit.browser.displayName)."
+                body: "Quietwhile swapped the page out in \(visit.browser.displayName).",
+                sound: false
             )
         }
         websiteGuard.onPermissionDenied = { [weak self] browser in
