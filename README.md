@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://www.orlandoascanio.com/products/quietwhile">Website and demo video</a> ·
+  <a href="https://quietwhile.app">Website</a> ·
+  <a href="https://www.orlandoascanio.com/products/quietwhile">Demo video</a> ·
   macOS 14+ · Swift, SwiftUI, AppKit · MIT
 </p>
 
@@ -22,30 +23,33 @@
 
 Quietwhile lives in the menu bar and runs focus and break blocks. When you open a guarded app during focus, **Guard Screen** hides it and shows a full-screen "Not now." The app keeps running in the background, so a Discord call can carry on. 
 
-No account, no internet, no cloud.
+No account and no cloud. The only thing that goes online is the update check.
 
 > **Status:** early build. [Download the signed, notarized DMG](https://github.com/orlandoascanio/LockInApp/releases/latest/download/Quietwhile.dmg) from the latest release, or build it from source below.
 
 ## Features
 
-- **Focus and break timer** with `25 / 5`, `50 / 10`, and custom durations, a goal and category per block, and a check-in on each break.
+- **Focus and break timer** with `25 / 5`, `50 / 10`, and custom durations, a goal and category per block, and a check-in on each break. Every fourth break is a long one.
+- **+5 minutes** on a focus block or a break.
+- **The notch island**: when a block or a break ends, the notch opens with what's next.
 - **Guarded apps**: Guard Screen, Hide Only, or Quit App, set globally or per app.
 - **Guarded websites**, without a browser extension (see below).
 - **Strict mode**: a block you can't back out of.
 - **Schedules**: focus that starts itself, such as weekdays from 9:00 to 12:00.
 - **Global keyboard shortcuts** to start, stop, and skip from any app.
-- **Break suggestions**: stretch, water, 20-20-20 for your eyes, a walk, and more.
+- **Break suggestions**: stretch, water, 20-20-20 for your eyes, a walk, push-ups, and more.
 - **Autopilot**: if a finished break goes unanswered, Quietwhile takes the screen back, counts down, and starts the next block.
 - **Widget** for the desktop and Notification Center.
 - **Shortcuts actions and a Focus filter**.
 - **Light and dark appearance**, following macOS or your own choice.
-- **History and analytics**, a floating HUD, and **Sparkle auto-updates** in release builds.
+- **Stats**: analytics, insights into how focus goes for you, and a history you can export as CSV or JSON.
+- **A floating HUD** that keeps the countdown above every window, and **Sparkle auto-updates** in release builds.
 
 ## Websites
 
 Add sites on **Blocked › Websites**, either a whole site (`youtube.com`, which covers `m.youtube.com` too) or a section (`reddit.com/r/all`). Pasting a full link blocks its whole site.
 
-During focus, while a supported browser is frontmost, Quietwhile asks it for the current tab's address about once a second through Apple Events. If the address is guarded, Quietwhile replaces the page with its own "Not now" page. Quietwhile never reads page contents or history. There's no extension, no `/etc/hosts` edit, and no network filter.
+During focus, while a supported browser is frontmost, Quietwhile asks it for the current tab's address about once a second through Apple Events. If the address is guarded, Quietwhile replaces the page with its own "Not now" page. When focus ends, tabs it replaced go back to the address they were on. Quietwhile never reads page contents or history. There's no extension, no `/etc/hosts` edit, and no network filter.
 
 Works in Safari, Chrome, Arc, Brave, Edge, Vivaldi, Opera, and Chromium. macOS asks once per browser whether Quietwhile may control it. If you said no, the Websites tab shows a link to **Privacy & Security › Automation**. Firefox has no scripting access to its tabs, so it can't be covered this way.
 
@@ -73,16 +77,32 @@ These work from any app and need no Accessibility permission. Change or clear th
 | Action | Default |
 |---|---|
 | Start focus | ⌃⌥⌘S |
-| Stop session | ⌃⌥⌘E |
-| Skip to next phase | ⌃⌥⌘N |
+| End session | ⌃⌥⌘E |
+| Skip to break | ⌃⌥⌘N |
 | Add 5 minutes | ⌃⌥⌘= |
 | Show Quietwhile | ⌃⌥⌘O |
 
 Skip ends focus early and starts the break. The block is logged with the minutes you actually worked, and under a minute counts as cancelled. During a break, skip starts the next block.
 
-## Break suggestions
+## When time is up
 
-Each break suggests one thing to do: rest your eyes (20-20-20), drink water, stretch, walk (on breaks of 5 minutes or more), breathe, or reset your posture. The suggestion appears in the break notification, on the Focus page, and in the HUD. Choose which kinds appear in Settings. There's also an optional silent 20-20-20 reminder every 20 minutes inside long focus blocks.
+When a block or a break ends, the notch opens with what's next: the break and a suggestion for it, or **Start focus**, **+5 min break**, and **End cycle**. A minute before focus ends it offers five more minutes. It never takes keyboard focus. On a Mac without a notch it drops from the top of the menu bar. Turn it off in **Settings › When time is up** to get a window at the end of each break instead. Focus ending and break ending each have their own sound.
+
+## Breaks
+
+Every fourth block of a run ends in a 15-minute break instead of the usual one. **Settings › Long break** changes how often and how long, or turns it off.
+
+Each break suggests one thing to do: rest your eyes (20-20-20), drink water, stretch, walk (on breaks of 5 minutes or more), breathe, reset your posture, or do push-ups or squats. The suggestion appears in the break notification, on the Focus page, and in the HUD. Choose which kinds appear in Settings. There's also an optional silent 20-20-20 reminder every 20 minutes inside long focus blocks.
+
+## Stats
+
+The **Stats** tab has three views:
+
+- **Analytics**: focus time over 7, 30, or 90 days, a year, or dates you choose.
+- **Insights**: what pulls you away and how far into a block, when focus holds, which block lengths you finish, and what came of your goals. It can also show which apps and websites were in front during focus. That part is off until you turn it on, and keeps only totals.
+- **History**: every block, grouped by day.
+
+All of it is worked out on your Mac from your own blocks. Reaches and focus time can be cleared from Insights.
 
 ## Widget
 
@@ -136,10 +156,11 @@ QUIETWHILE_DATA_DIR=/tmp/quietwhile-test build/Quietwhile.app/Contents/MacOS/Qui
 
 `Scripts/release.sh` archives with Developer ID, builds a DMG, notarizes and staples it, signs it for Sparkle, and writes `appcast.xml`. One-time setup (a Developer ID certificate, notarization credentials, and a Sparkle key) is in [Scripts/release/README.md](Scripts/release/README.md). Builds without a Sparkle key simply have no updater.
 
-Every release must attach three files: the versioned DMG, `Quietwhile.dmg` (the same DMG without the version in its name), and `appcast.xml`. The download button on [orlandoascanio.com/products/quietwhile](https://www.orlandoascanio.com/products/quietwhile) points at `releases/latest/download/Quietwhile.dmg`, so a release without `Quietwhile.dmg` makes that button 404.
+Every release must attach three files: the versioned DMG, `Quietwhile.dmg` (the same DMG without the version in its name), and `appcast.xml`. The download buttons on [quietwhile.app](https://quietwhile.app) and [orlandoascanio.com/products/quietwhile](https://www.orlandoascanio.com/products/quietwhile) point at `releases/latest/download/Quietwhile.dmg`, so a release without `Quietwhile.dmg` makes them 404. Push the tag first.
 
 ```bash
-gh release create v0.3.1 build/release/Quietwhile-0.3.1.dmg build/release/Quietwhile.dmg build/release/appcast.xml --title "Quietwhile 0.3.1"
+git push origin main vX.Y.Z
+gh release create vX.Y.Z build/release/Quietwhile-X.Y.Z.dmg build/release/Quietwhile.dmg build/release/appcast.xml --title "Quietwhile X.Y.Z"
 ```
 
 ## Blocking behavior
@@ -162,6 +183,10 @@ Quietwhile stores everything locally in `~/Library/Application Support/Quietwhil
 - `session-state.json`: the running block, if any
 - `session-history.jsonl`: one line per block
 - `block-activity.json`: today's guard counts
+- `reach-log.jsonl`: each time a guarded app or site was reached for, for Insights
+- `focus-time.jsonl`: seconds per app and website in each block, only if you turn that on in Insights
+- `break-activity.json`: break suggestions made and done
+- `onboarding-progress.json`: first-use dates and counts (see [docs/onboarding.md](docs/onboarding.md))
 
 The widget reads a small snapshot in the app-group container (`~/Library/Group Containers/VW98Z8698B.com.lockin.shared/`). Config and session state use atomic writes. If either becomes invalid, Quietwhile keeps a timestamped `.invalid-*` copy and recovers with safe defaults. Configs from older builds load as-is, including goals and categories from the old Stream settings.
 
@@ -169,15 +194,19 @@ The widget reads a small snapshot in the app-group container (`~/Library/Group C
 
 ```text
 project.yml          XcodeGen spec for the app and widget targets
-Package.swift        FocusLockCore and its tests
+Package.swift        FocusLockCore and its tests, and the UIConcepts gallery
 FocusLock/
-├── App/             AppKit shell, controller, hotkeys, intents, watchdog, updater
+├── App/             AppKit shell, controller, notch island, hotkeys, intents, watchdog, updater
 ├── UI/              SwiftUI pages
 ├── Widget/          WidgetKit extension
 ├── Core/            Timer, storage, blocking, website guard
-├── Models/          Config, sessions, schedules, strict mode, suggestions
+├── Models/          Config, sessions, schedules, strict mode, suggestions, insights
 ├── Supporting/      Info.plist and entitlements (generated from project.yml)
 └── Tests/
+Scripts/             Build, install, and release
+site/                quietwhile.app, built with Astro
+docs/                Screenshots and notes on first use
+UIConcepts/          Early design mockups, not part of the app
 ```
 
 The core logic lives in `FocusLockCore` so timer recovery, persistence, blocking rules, schedules, strict mode, and website matching can be tested without launching the UI.

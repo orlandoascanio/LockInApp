@@ -1,12 +1,14 @@
 # UI Concepts
 
+> **Archive.** These mockups are from July 2026, before the app took its current
+> design. [DESIGN.md](../DESIGN.md) describes what Quietwhile looks like now.
+
 Three competing UI/UX directions for Quietwhile, built as real SwiftUI so what you
 see is what the app would actually render. **Mockups only** — nothing is wired
-up, no buttons act, no state changes. Pick a direction, then it gets built for
-real against `MenuBarController`.
+up, no buttons act, no state changes.
 
-None of the three reuses the current teal-on-system-chrome look, and none uses
-black as a surface colour.
+None of the three reuses the teal-on-system-chrome look the app had then, and
+none uses black as a surface colour.
 
 ## Look at them
 
@@ -17,13 +19,12 @@ swift run UIConcepts --export DIR  # write every screen to DIR as a 2x PNG
 
 Pre-rendered PNGs live in `renders/`.
 
-The real app is untouched — `swift run Quietwhile` and `swift test` behave exactly
-as before. Delete this folder and its `Package.swift` target to drop the whole
+The real app doesn't use any of this. Delete this folder and its `Package.swift` target to drop the whole
 exploration.
 
 ## ★ The redesign (`ConceptQuietwhile.swift`)
 
-The chosen direction — Sage's minimalism as the base, with the parts of Ember
+The direction chosen at the time — Sage's minimalism as the base, with the parts of Ember
 and Studio that tested well merged in.
 
 | Taken from | What |

@@ -18,13 +18,13 @@ Quietwhile runs focus and break blocks from the menu bar and guards apps and web
 
 ## Positioning
 
-"Your friends are on the call. Quietwhile lets you stay." Guard Screen hides a guarded app behind a full-screen "Not now." while it keeps running, so a Discord call carries on during focus. Websites are guarded without a browser extension, a hosts-file edit or a network filter. There is no account, no internet and no cloud; the only thing that goes online is the update check.
+"Your friends are on the call. Quietwhile lets you stay." Guard Screen hides a guarded app behind a full-screen "Not now." while it keeps running, so a Discord call carries on during focus. Websites are guarded without a browser extension, a hosts-file edit or a network filter. There is no account and no cloud; the only thing that goes online is the update check.
 
 ## Operating Context
 
-- Lives in the menu bar, with a main window (Focus, Blocked, Schedules, History, Analytics, Settings), a floating HUD, a desktop and Notification Center widget, Shortcuts actions, a Focus filter, and global keyboard shortcuts (⌃⌥⌘S / E / N).
+- Lives in the menu bar, with a main window (Focus, Blocked, Schedules, Stats, and Settings behind the gear; Stats holds Analytics, Insights and History), a notch island that opens when a block or break ends, a floating HUD, a desktop and Notification Center widget, Shortcuts actions, a Focus filter, and global keyboard shortcuts (⌃⌥⌘S / E / N / = / O).
 - A block runs while the person works in other apps. Quietwhile is mostly glanced at, at the start and end of blocks and on breaks, not worked in.
-- Breaks offer something to actually do (box breathing, 20-20-20 for the eyes, stretches, water, a walk, push-ups), and a finished break that goes unanswered takes the screen back and starts the next block.
+- Breaks offer something to actually do (guided breathing, 20-20-20 for the eyes, stretches, water, a walk, push-ups). Every fourth break is a longer one by default, and a finished break that goes unanswered takes the screen back and starts the next block.
 - Schedules start focus on their own, but only while the app is open, so it is often set to open at login.
 
 ## Capabilities and Constraints
@@ -32,6 +32,7 @@ Quietwhile runs focus and break blocks from the menu bar and guards apps and web
 - Guarding behaviours per app or globally: Guard Screen, Hide Only, Quit App.
 - Websites are read about once a second from the frontmost supported browser over Apple Events (Safari, Chrome, Arc, Brave, Edge, Vivaldi, Opera, Chromium). Firefox cannot be covered. Each browser must be allowed once under Privacy & Security › Automation, and the app must never hide that a browser is unguarded.
 - Strict mode: a block you can't end, skip, loosen or quit; a launch agent relaunches the app if it is force-quit; an emergency exit asks for a typed sentence and a wait. Breaks are never strict.
+- Insights come only from the person's own blocks, on their Mac. Noticing which app or website is in front during focus is off until they turn it on, keeps totals only, and never asks for a new permission.
 - Every permission request is preceded by an in-app explanation of why it is needed.
 - Ending, skipping or quitting mid-session asks first by default, says how much time is left and what History will record, and makes the safe answer the default.
 - Light and dark appearance, following macOS or the person's choice.
@@ -47,7 +48,7 @@ Quietwhile runs focus and break blocks from the menu bar and guards apps and web
 ## Evidence on Hand
 
 - Product screenshots: `docs/images/focus.png`, `docs/images/focus-dark.png`, `docs/images/break.png`.
-- Website and demo video at orlandoascanio.com/products/quietwhile (in the separate `Profesional-Portfolio` repo).
+- Website at quietwhile.app (in `site/`), and a product page with a demo video at orlandoascanio.com/products/quietwhile (in the separate `Profesional-Portfolio` repo).
 - Release history in `CHANGELOG.md`.
 - No testimonials, user counts, reviews, press or benchmarks exist. Do not invent them.
 

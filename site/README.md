@@ -20,7 +20,7 @@ One search, one page. Add a Markdown file to `src/content/searches`; its name be
 
 ## Keep in step with the app
 
-- **Type and spacing** come from `DESIGN.md`. The colours are the site’s own, lilac and violet, at the top of `src/styles/base.css`. The canvas is repeated as `theme-color` in `src/layouts/Base.astro` and `src/scripts/shell.js`.
+- **Type, spacing and colours** are the app’s, from `DESIGN.md`. The colours are at the top of `src/styles/base.css` and in the app’s `FocusLock/DesignSystem.swift`; change them together. The canvas is repeated as `theme-color` in `src/layouts/Base.astro` and `src/scripts/shell.js`.
 - **Wording and rules**: `src/scripts` copies the guard screen, the emergency exit sentence and website matching (`SitePattern.matches`).
 - **The feature grid** (`Rest.astro`) copies the widget’s layout and a line from Insights. The names and numbers in it are examples.
 - **Button names** in the search pages (Add app, Guard Screen, Start focus) are the app’s own.

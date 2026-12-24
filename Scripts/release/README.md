@@ -4,9 +4,9 @@ Everything here is one-time setup except the last section.
 
 ## 1. Developer ID certificate
 
-Notarization needs a **Developer ID Application** certificate. Your Mac only
-has an *Apple Development* one, which is fine for local builds but not for
-anything you hand to someone else.
+Notarization needs a **Developer ID Application** certificate. An
+*Apple Development* one is fine for local builds but not for anything you hand
+to someone else.
 
 Xcode › Settings › Accounts › your team (VW98Z8698B) › Manage Certificates ›
 **+** › Developer ID Application. Check it arrived:
@@ -44,10 +44,10 @@ them.
 ## 4. Each release
 
 ```bash
-git tag v0.3.0
+git tag vX.Y.Z
 Scripts/release.sh
-git push origin main v0.3.0
-gh release create v0.3.0 build/release/Quietwhile-0.3.0.dmg build/release/Quietwhile.dmg build/release/appcast.xml --title "Quietwhile 0.3.0"
+git push origin main vX.Y.Z
+gh release create vX.Y.Z build/release/Quietwhile-X.Y.Z.dmg build/release/Quietwhile.dmg build/release/appcast.xml --title "Quietwhile X.Y.Z"
 ```
 
 Push the tag before `gh release create`. Otherwise `gh` creates the tag on
@@ -62,4 +62,5 @@ signs it for Sparkle, and writes `appcast.xml`.
 `Quietwhile.dmg` is the same DMG without the version in its name. Attaching it to
 every release keeps
 `https://github.com/orlandoascanio/LockInApp/releases/latest/download/Quietwhile.dmg`
-pointing at the newest build, which is what the website's download button uses.
+pointing at the newest build, which is what the download buttons on
+quietwhile.app and orlandoascanio.com/products/quietwhile use.

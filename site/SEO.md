@@ -30,9 +30,9 @@ There are no search volumes here, because the Ahrefs account is on the free plan
 
 **Worth doing:** try Cold Turkey’s trial on a real Discord call and say what happened. Today the page cites a review for “force-closed”, because Cold Turkey’s own guide doesn’t say what happens on a Mac.
 
-## 3. Trust: once the domain is live
+## 3. Trust: now the domain is live
 
-- [ ] GitHub: change the repo’s website field (it still says `/products/lockin`) and the README link.
+- [x] GitHub: the repo’s website field and the README link point to quietwhile.app.
 - [ ] Link here from orlandoascanio.com/products/quietwhile.
 - [ ] AlternativeTo: list it as an alternative to Cold Turkey, SelfControl and Focus. This matters most, because AlternativeTo ranks first for two of the four searches. There’s already a “Lockin” there that looks like someone else’s app, so use only the new name.
 - [ ] awesome-mac: open a pull request, following its contributing guide.
