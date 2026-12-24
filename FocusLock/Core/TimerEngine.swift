@@ -203,8 +203,11 @@ public final class TimerEngine {
         }
 
         // A strict session is the exception: being quit is exactly what it
-        // exists to survive, so it picks up where it was.
-        if state.strictMode {
+        // exists to survive, so it picks up where it was. Once its break would
+        // be over too (a Mac shut down for the night) there is nothing left to
+        // pick up, and resuming would hand autopilot a new strict block.
+        let runEndsAt = state.startedAt.addingTimeInterval(TimeInterval((state.focusMinutes + state.breakMinutes) * 60))
+        if state.strictMode, state.state != .breakEnded, currentDate < runEndsAt {
             refresh(now: currentDate)
             return
         }

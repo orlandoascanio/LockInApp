@@ -457,6 +457,47 @@ final class TimerStrictAndSkipTests: XCTestCase {
         XCTAssertTrue(historyStore.loadHistory().isEmpty)
     }
 
+    func testStrictBlockThatEndedWhileClosedStillGetsItsBreak() throws {
+        let directory = try temporaryDirectory()
+        let start = Date(timeIntervalSince1970: 50_000)
+        try StateStore(baseDirectory: directory).saveSessionState(SessionState(
+            state: .focus, startedAt: start, focusMinutes: 25, breakMinutes: 5, strictMode: true
+        ))
+
+        let (engine, _, historyStore) = makeEngine(directory, at: start.addingTimeInterval(27 * 60))
+
+        XCTAssertEqual(engine.snapshot.phase, .break)
+        XCTAssertEqual(historyStore.loadHistory().first?.status, .completed)
+    }
+
+    func testStrictBlockIsNotPickedUpTheNextMorning() throws {
+        let directory = try temporaryDirectory()
+        let start = Date(timeIntervalSince1970: 50_000)
+        try StateStore(baseDirectory: directory).saveSessionState(SessionState(
+            state: .focus, startedAt: start, focusMinutes: 25, breakMinutes: 5, strictMode: true
+        ))
+
+        let (engine, stateStore, historyStore) = makeEngine(directory, at: start.addingTimeInterval(14 * 3600))
+
+        XCTAssertEqual(engine.snapshot.phase, .idle)
+        XCTAssertNil(stateStore.loadSessionState())
+        XCTAssertEqual(historyStore.loadHistory().map(\.status), [.abandoned])
+    }
+
+    func testStrictRunWaitingAfterItsBreakIsDroppedOnRelaunch() throws {
+        let directory = try temporaryDirectory()
+        let start = Date(timeIntervalSince1970: 50_000)
+        try StateStore(baseDirectory: directory).saveSessionState(SessionState(
+            state: .breakEnded, startedAt: start, focusMinutes: 25, breakMinutes: 5, strictMode: true
+        ))
+
+        let (engine, stateStore, historyStore) = makeEngine(directory, at: start.addingTimeInterval(31 * 60))
+
+        XCTAssertEqual(engine.snapshot.phase, .idle)
+        XCTAssertNil(stateStore.loadSessionState())
+        XCTAssertTrue(historyStore.loadHistory().isEmpty)
+    }
+
     func testRelaxedSessionIsStillAbandonedOnRelaunch() throws {
         let directory = try temporaryDirectory()
         let start = Date(timeIntervalSince1970: 50_000)
