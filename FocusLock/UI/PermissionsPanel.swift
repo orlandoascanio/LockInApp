@@ -107,7 +107,7 @@ struct PermissionsPanel: View {
                 HStack(spacing: FLSpacing.sm) {
                     Text("Not allowed")
                         .font(FLTypography.caption.weight(.semibold))
-                        .foregroundStyle(Color.flClayInk)
+                        .foregroundStyle(Color.flDanger)
                     Button("Open Settings") { openSettings() }
                         .buttonStyle(FLLinkButtonStyle())
                 }

@@ -62,14 +62,14 @@ struct WebsiteProtectionAvailabilityNote: View {
             if allowed.isEmpty {
                 Label("Website protection is pending. Allow a browser under Blocked › Websites.", systemImage: "exclamationmark.circle")
                     .font(FLTypography.caption)
-                    .foregroundStyle(Color.flClayInk)
+                    .foregroundStyle(Color.flDanger)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text("Websites guarded in \(allowed.map(\.displayName).joined(separator: ", ")) only")
+                // Wraps rather than cuts: "only" is the word that matters.
+                Text("Websites in \(allowed.map(\.displayName).formatted(.list(type: .and))) only")
                     .font(FLTypography.caption)
                     .foregroundStyle(Color.flInkSoft)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

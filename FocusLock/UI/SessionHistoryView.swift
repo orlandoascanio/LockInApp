@@ -27,6 +27,32 @@ struct SessionHistoryView: View {
         return controller.history.filter { categoryName(for: $0) == selectedCategory }
     }
 
+    /// One day's blocks, newest first, under one heading, so a date is read
+    /// once and not on every row.
+    private struct Day: Identifiable {
+        let id: Date
+        var entries: [SessionHistoryEntry]
+
+        /// Completed blocks only, as every other total on the page counts.
+        var minutes: Int {
+            entries.filter { $0.status == .completed }.reduce(0) { $0 + $1.focusMinutes }
+        }
+    }
+
+    private func days(in entries: [SessionHistoryEntry]) -> [Day] {
+        let calendar = Calendar.current
+        var days: [Day] = []
+        for entry in entries {
+            let start = calendar.startOfDay(for: entry.startedAt)
+            if days.last?.id == start {
+                days[days.count - 1].entries.append(entry)
+            } else {
+                days.append(Day(id: start, entries: [entry]))
+            }
+        }
+        return days
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             StatsHeader {
@@ -45,6 +71,7 @@ struct SessionHistoryView: View {
                     FLRule()
                     summaryRow
                         .flBand(vertical: 18)
+                        .flPinnedInset()
                     FLRule()
 
                     HStack(spacing: 10) {
@@ -63,7 +90,8 @@ struct SessionHistoryView: View {
                     }
                     .padding(.horizontal, FLLayout.pageInset)
                     .padding(.top, 14)
-                    .padding(.bottom, 10)
+                    .padding(.bottom, 14)
+                    .flPinnedInset()
 
                     columnHeaders
                     rows
@@ -139,7 +167,10 @@ struct SessionHistoryView: View {
 
     private var columnHeaders: some View {
         HStack(spacing: HistoryTableLayout.columnSpacing) {
-            FLColumnLabel(text: "When")
+            FLColumnLabel(text: "Started")
+                .frame(width: HistoryTableLayout.timeWidth, alignment: .leading)
+
+            FLColumnLabel(text: "Block")
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             FLColumnLabel(text: "Focus")
@@ -156,23 +187,55 @@ struct SessionHistoryView: View {
         .overlay(alignment: .bottom) {
             FLRule().padding(.horizontal, FLLayout.pageInset)
         }
+        .flPinnedInset()
     }
 
     private var rows: some View {
-        ScrollView {
-            LazyVStack(spacing: 0) {
-                ForEach(filteredHistory) { entry in
-                    HistoryRow(entry: entry, peakMinutes: peakMinutes)
-                    if entry.id != filteredHistory.last?.id {
-                        FLRowDivider(inset: FLLayout.pageInset)
+        let entries = filteredHistory
+        let peak = max(entries.map(\.focusMinutes).max() ?? 1, 1)
+
+        return FLScrollView {
+            LazyVStack(spacing: 0, pinnedViews: .sectionHeaders) {
+                ForEach(days(in: entries)) { day in
+                    Section {
+                        ForEach(day.entries) { entry in
+                            HistoryRow(entry: entry, peakMinutes: peak)
+                            if entry.id != day.entries.last?.id {
+                                FLRowDivider(inset: FLLayout.pageInset)
+                            }
+                        }
+                    } header: {
+                        dayHeader(day)
                     }
                 }
             }
+            .padding(.bottom, 22)
         }
+        .flScrollEdges(top: 0)
     }
 
-    private var peakMinutes: Int {
-        max(filteredHistory.map(\.focusMinutes).max() ?? 1, 1)
+    private func dayHeader(_ day: Day) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(HistoryRow.dayTitle(for: day.id))
+                .font(FLTypography.headline)
+                .foregroundStyle(Color.flInk)
+            Spacer()
+            Text(day.minutes > 0 ? formatted(minutes: day.minutes) : "—")
+                .font(FLTypography.callout)
+                .monospacedDigit()
+                .foregroundStyle(Color.flInkSoft)
+                .accessibilityLabel(day.minutes > 0 ? "\(formatted(minutes: day.minutes)) focused" : "No finished blocks")
+        }
+        .padding(.horizontal, FLLayout.pageInset)
+        .padding(.top, 14)
+        .padding(.bottom, 8)
+        // Opaque, so rows pass under the day while it holds at the top.
+        .background(Color.flCanvas)
+        .overlay(alignment: .bottom) {
+            FLRowDivider(inset: FLLayout.pageInset)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 
     private func formatted(minutes: Int) -> String {
@@ -187,6 +250,8 @@ struct SessionHistoryView: View {
 
 private enum HistoryTableLayout {
     static let columnSpacing: CGFloat = 16
+    /// "12:30 PM", in tabular figures.
+    static let timeWidth: CGFloat = 66
     static let focusWidth: CGFloat = 116
     static let outcomeWidth: CGFloat = 112
     static let guardedWidth: CGFloat = 74
@@ -199,22 +264,34 @@ private struct HistoryRow: View {
 
     var body: some View {
         HStack(spacing: HistoryTableLayout.columnSpacing) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(Self.stamp(for: entry.startedAt)).font(.system(size: 12.5))
-                if let task = entry.task {
-                    Text(task.goal.isEmpty ? task.category : "\(task.category) · \(task.goal)")
-                        .font(.caption).foregroundStyle(Color.flInkSoft).lineLimit(2)
-                        .help(task.goal)
-                }
-                if let checkIn = entry.checkIn {
-                    Text(checkIn.outcome.title).font(.caption).foregroundStyle(checkIn.outcome.tint)
-                    if !checkIn.note.isEmpty {
-                        Text(checkIn.note).font(.caption).foregroundStyle(Color.flInkSoft)
-                            .lineLimit(2).help(checkIn.note)
+            Text(MenuBarController.shortTime(entry.startedAt))
+                .font(.system(size: 12))
+                .monospacedDigit()
+                .foregroundStyle(Color.flInkSoft)
+                .frame(width: HistoryTableLayout.timeWidth, alignment: .leading)
+
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(title)
+                        .font(FLTypography.body)
+                        .foregroundStyle(Color.flInk)
+                        .lineLimit(1)
+                    if entry.strictMode {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 9.5))
+                            .foregroundStyle(Color.flInkSoft)
+                            .help("Strict block")
+                            .accessibilityLabel("Strict")
                     }
                 }
+                if let detail {
+                    detail
+                        .font(FLTypography.caption)
+                        .lineLimit(1)
+                }
             }
-            .foregroundStyle(Color.flInk)
+            // A long goal or note is cut in the row and whole here.
+            .help([entry.task?.goal, entry.checkIn?.note].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n"))
             .frame(maxWidth: .infinity, alignment: .leading)
 
             // The bar makes long and short blocks comparable at a glance,
@@ -248,25 +325,47 @@ private struct HistoryRow: View {
             }
             .frame(width: HistoryTableLayout.outcomeWidth, alignment: .leading)
 
-            HStack(spacing: 6) {
-                Image(systemName: "shield.fill")
-                    .font(.system(size: 9, weight: .medium))
-                    .foregroundStyle(Color.flInkSoft.opacity(0.72))
-
-                Text("\(entry.blockedAppsCount)")
-                    .font(.system(size: 12.5, weight: .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(Color.flInk)
-            }
-            .frame(width: HistoryTableLayout.guardedWidth, alignment: .trailing)
+            // Apps and websites together, as the block counted them.
+            Text(entry.blockedAppsCount > 0 ? "\(entry.blockedAppsCount)" : "—")
+                .font(.system(size: 12.5))
+                .monospacedDigit()
+                .foregroundStyle(Color.flInkSoft)
+                .help("Apps and websites guarded during this block")
+                .accessibilityLabel("\(entry.blockedAppsCount) guarded")
+                .frame(width: HistoryTableLayout.guardedWidth, alignment: .trailing)
         }
         .padding(.horizontal, FLLayout.pageInset)
-        .padding(.vertical, 11)
-        .frame(minHeight: 46)
+        .padding(.vertical, 8)
+        .frame(minHeight: 48)
         .background(isHovered ? Color.flSunken : .clear)
         .contentShape(Rectangle())
         .onHover { isHovered = $0 }
         .accessibilityElement(children: .combine)
+    }
+
+    private var title: String {
+        let goal = entry.task?.goal ?? ""
+        let category = entry.task?.category ?? ""
+        if !goal.isEmpty { return goal }
+        return category.isEmpty ? "Focus block" : category
+    }
+
+    /// "Study · Goal done · the note", as much of it as there is. The
+    /// category goes up to the title when there is no goal.
+    private var detail: Text? {
+        var parts: [Text] = []
+        if let task = entry.task, !task.goal.isEmpty, !task.category.isEmpty {
+            parts.append(Text(task.category).foregroundStyle(Color.flInkSoft))
+        }
+        if let checkIn = entry.checkIn {
+            parts.append(Text(checkIn.outcome.title).foregroundStyle(checkIn.outcome.tint))
+            if !checkIn.note.isEmpty {
+                parts.append(Text(checkIn.note).foregroundStyle(Color.flInkSoft))
+            }
+        }
+        guard let first = parts.first else { return nil }
+        let dot = Text(" · ").foregroundStyle(Color.flInkSoft)
+        return parts.dropFirst().reduce(first) { $0 + dot + $1 }
     }
 
     /// "25m", or "8 of 25m" for a block that ended early.
@@ -286,23 +385,17 @@ private struct HistoryRow: View {
         case .cancelled:
             return .flInkSoft
         case .abandoned:
-            return .flClay
+            return .flDanger
         }
     }
 
-    private static func stamp(for date: Date) -> String {
+    static func dayTitle(for date: Date) -> String {
         let calendar = Calendar.current
-        let time = timeFormatter.string(from: date)
-
-        if calendar.isDateInToday(date) {
-            return "Today, \(time)"
-        }
-        if calendar.isDateInYesterday(date) {
-            return "Yesterday, \(time)"
-        }
+        if calendar.isDateInToday(date) { return "Today" }
+        if calendar.isDateInYesterday(date) { return "Yesterday" }
         // The year only once it stops being this one.
         let formatter = calendar.isDate(date, equalTo: Date(), toGranularity: .year) ? dayFormatter : dateFormatter
-        return "\(formatter.string(from: date)), \(time)"
+        return formatter.string(from: date)
     }
 
     /// "Thu, Dec 17", as Analytics writes a day.
@@ -316,13 +409,6 @@ private struct HistoryRow: View {
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
         formatter.timeStyle = .none
-        return formatter
-    }()
-
-    private static let timeFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .none
-        formatter.timeStyle = .short
         return formatter
     }()
 }

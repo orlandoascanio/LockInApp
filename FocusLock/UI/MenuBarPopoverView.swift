@@ -111,7 +111,9 @@ struct MenuBarPopoverView: View {
                     size: 20
                 )
             } else {
-                Image(systemName: controller.snapshot.phase == .break ? "cup.and.saucer" : "shield")
+                Image(systemName: controller.snapshot.phase == .break
+                    ? controller.breakSuggestion?.systemImage ?? "cup.and.saucer"
+                    : "shield")
                     .font(.system(size: 13))
                     .foregroundStyle(Color.flInkSoft)
                     .frame(width: 20)
@@ -175,7 +177,7 @@ struct MenuBarPopoverView: View {
         case .focus:
             return .flAccentDeep
         case .break, .breakEnded:
-            return .flRestInk
+            return .flRest
         default:
             return .flInkSoft
         }

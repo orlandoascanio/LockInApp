@@ -4,81 +4,86 @@ import UniformTypeIdentifiers
 
 // MARK: - Colors
 //
-// A Mac window, not a painted page: one soft grey-green canvas behind every
-// page, never paper white, with moss as the single accent. Nothing sits in a
-// box: sections lie on the canvas and hairlines divide them. After dark the
-// canvas goes charcoal. Every colour resolves against the appearance it is drawn in, so
-// the Settings choice, the system setting, and each overlay window all follow
-// along.
+// A Mac window, not a painted page: one pale lilac canvas behind every page,
+// with violet as the single accent. Nothing sits in a box: sections lie on the
+// canvas and hairlines divide them. After dark the canvas goes deep violet.
+// The values are the website's (site/src/styles/base.css). Every colour
+// resolves against the appearance it is drawn in, so the Settings choice, the
+// system setting, and each overlay window all follow along.
 
 enum FLColor {
-    static let accent = dynamic(light: "#618C69", dark: "#7FAE88")
-    static let accentDeep = dynamic(light: "#3B6148", dark: "#8DBB97")
-    static let accentSoft = dynamic(light: "#E3ECE1", dark: "#26332A")
-    /// Words and glyphs on a moss fill: white by day, near-black on the
-    /// lighter moss after dark.
-    static let onAccent = dynamic(light: "#FFFFFF", dark: "#122016")
+    /// The one voice: filled buttons, focus outlines, progress, text buttons.
+    static let accentDeep = dynamic(light: "#6B3FD4", dark: "#B79CFF")
+    /// The accent a step quieter: a pressed button, the bead that is still
+    /// running.
+    static let accent = dynamic(light: "#8159DE", dark: "#9D80EC")
+    /// The quiet accent at half strength on the canvas: past days' bars. Mixed
+    /// here rather than drawn translucent, so a goal or grid line passes
+    /// behind a bar instead of showing through it.
+    static let accentMuted = dynamic(light: "#BDA7EF", dark: "#5A4986", increasedContrastHex: ("#8159DE", "#9D80EC"))
+    /// The accent at 16% on the canvas: chips that are on, info callouts.
+    static let accentSoft = dynamic(light: "#E1D7F8", dark: "#302843")
+    /// Words and glyphs on an accent fill: white by day, ink on the lighter
+    /// violet after dark.
+    static let onAccent = dynamic(light: "#FFFFFF", dark: "#1C1233")
 
-    /// The window itself, the same on every page. A soft grey with moss in
-    /// it, never paper white: the window is looked at for hours.
-    static let canvas = dynamic(light: "#E5E7E1", dark: "#1C1D1C")
-    /// Pop-overs, hover cards and the selected segment: one step towards
-    /// you, still well short of white.
-    static let surface = dynamic(light: "#EFF1EB", dark: "#272927")
+    /// The window itself, the same on every page.
+    static let canvas = dynamic(light: "#F8F4FF", dark: "#16121F")
+    /// Pop-overs and hover cards: one step towards you.
+    static let surface = dynamic(light: "#FFFFFF", dark: "#221C30")
 
-    static let ink = dynamic(light: "#1D211E", dark: "#F2F2EF")
-    /// Secondary text. Ink thinned rather than a fixed grey, so it holds
-    /// 4.5:1 on the canvas and on a card alike.
-    static let inkSoft = dynamic(light: "#1D211E", dark: "#F2F2EF", alpha: (0.68, 0.62), increasedContrast: (0.86, 0.86))
+    static let ink = dynamic(light: "#1C1233", dark: "#F1ECFC")
+    /// Secondary text. Holds 4.5:1 on the canvas and on a card alike; with
+    /// Increase Contrast on it becomes ink at 86%.
+    static let inkSoft = dynamic(light: "#5F5578", dark: "#A9A0BD", increasedContrastHex: ("#3B3250", "#D2CDDD"))
     /// Dividers and card edges.
-    static let hairline = dynamic(light: "#1D211E", dark: "#FFFFFF", alpha: (0.1, 0.1), increasedContrast: (0.4, 0.4))
+    static let hairline = dynamic(light: "#1C1233", dark: "#F1ECFC", alpha: (0.14, 0.14), increasedContrast: (0.4, 0.4))
 
-    /// Text fields: white on a white card, as AppKit's own are, with a
-    /// hairline edge doing the separating. After dark, a lift off the card.
-    static let field = dynamic(light: "#F7F8F4", dark: "#FFFFFF", alpha: (1, 0.07))
+    /// Text fields: a card's own fill, with an edge doing the separating.
+    static let field = dynamic(light: "#FFFFFF", dark: "#221C30")
     /// The edge of a field or pop-up: firmer than a hairline, because it
     /// marks something you can type in or click.
-    static let fieldEdge = dynamic(light: "#1D211E", dark: "#FFFFFF", alpha: (0.17, 0.14), increasedContrast: (0.5, 0.5))
-    static let clay = dynamic(light: "#B87355", dark: "#D4906F")
-    /// Breaks. A cool slate, so a break never reads as more focus.
-    static let rest = dynamic(light: "#56788B", dark: "#8EB1C4")
-    /// A card during a break: the surface with a breath of slate in it.
-    static let restSurface = dynamic(light: "#E8EEF0", dark: "#232A2E")
+    static let fieldEdge = dynamic(light: "#1C1233", dark: "#F1ECFC", alpha: (0.24, 0.24), increasedContrast: (0.5, 0.5))
 
-    /// Clay, amber and slate as text and glyphs. The fill values above read
-    /// as colour but fall under 4.5:1 as words, so light mode writes in a
-    /// deeper shade of each; dark mode already clears it.
-    static let clayInk = dynamic(light: "#8A4A30", dark: "#D4906F")
-    static let warningInk = dynamic(light: "#76531E", dark: "#D2A862")
-    static let restInk = dynamic(light: "#3E5E70", dark: "#8EB1C4")
+    /// Anything you would regret. Dark enough to serve as fill and as words.
+    static let danger = dynamic(light: "#A8174F", dark: "#FF9DBB")
+    /// Breaks. Blue, so a break never reads as more focus.
+    static let rest = dynamic(light: "#1F5E8C", dark: "#8FC7F0")
+    /// A card during a break: the surface with a breath of blue in it.
+    static let restSurface = dynamic(light: "#E9F1FA", dark: "#1E2638")
 
     static let success = accentDeep
+    /// Needs your answer. The fill falls under 4.5:1 as words by day, so
+    /// text and glyphs use the ink.
     static let warning = dynamic(light: "#B8874A", dark: "#D2A862")
-    static let destructive = clay
+    static let warningInk = dynamic(light: "#76531E", dark: "#D2A862")
 
     /// A shade pressed into whatever is behind it: tracks, wells, hovered
     /// rows.
-    static let sunken = dynamic(light: "#1D211E", dark: "#FFFFFF", alpha: (0.055, 0.07))
+    static let sunken = dynamic(light: "#1C1233", dark: "#F1ECFC", alpha: (0.07, 0.07))
 
-    /// The selected tab or segment: a raised white chip on a sunken track,
-    /// as in a stock segmented control.
-    static let tabSelected = dynamic(light: "#F7F8F4", dark: "#4A4D4A")
-    static let tabSelectedInk = dynamic(light: "#1D211E", dark: "#F2F2EF")
+    /// Small buttons and the selected tab or segment: a raised chip, as in a
+    /// stock segmented control.
+    static let tabSelected = dynamic(light: "#FFFFFF", dark: "#3A3350")
+    static let tabSelectedInk = ink
 
     /// - Parameter increasedContrast: alphas to use instead when Increase
     ///   Contrast is on, for the translucent neutrals whose faintness is a
     ///   choice rather than a need.
+    /// - Parameter increasedContrastHex: the same, for an opaque colour that
+    ///   needs a stronger value.
     static func dynamic(
         light: String,
         dark: String,
         alpha: (light: CGFloat, dark: CGFloat) = (1, 1),
-        increasedContrast: (light: CGFloat, dark: CGFloat)? = nil
+        increasedContrast: (light: CGFloat, dark: CGFloat)? = nil,
+        increasedContrastHex: (light: String, dark: String)? = nil
     ) -> NSColor {
         let lightColor = NSColor(hex: light).withAlphaComponent(alpha.light)
         let darkColor = NSColor(hex: dark).withAlphaComponent(alpha.dark)
         let strong = increasedContrast ?? alpha
-        let lightStrong = NSColor(hex: light).withAlphaComponent(strong.light)
-        let darkStrong = NSColor(hex: dark).withAlphaComponent(strong.dark)
+        let lightStrong = NSColor(hex: increasedContrastHex?.light ?? light).withAlphaComponent(strong.light)
+        let darkStrong = NSColor(hex: increasedContrastHex?.dark ?? dark).withAlphaComponent(strong.dark)
         return NSColor(name: nil) { appearance in
             let match = appearance.bestMatch(from: [
                 .aqua, .darkAqua, .accessibilityHighContrastAqua, .accessibilityHighContrastDarkAqua,
@@ -99,6 +104,7 @@ enum FLColor {
 extension Color {
     static let flAccent = Color(nsColor: FLColor.accent)
     static let flAccentDeep = Color(nsColor: FLColor.accentDeep)
+    static let flAccentMuted = Color(nsColor: FLColor.accentMuted)
     static let flAccentSoft = Color(nsColor: FLColor.accentSoft)
     static let flOnAccent = Color(nsColor: FLColor.onAccent)
     static let flCanvas = Color(nsColor: FLColor.canvas)
@@ -108,14 +114,11 @@ extension Color {
     static let flHairline = Color(nsColor: FLColor.hairline)
     static let flField = Color(nsColor: FLColor.field)
     static let flFieldEdge = Color(nsColor: FLColor.fieldEdge)
-    static let flClay = Color(nsColor: FLColor.clay)
+    static let flDanger = Color(nsColor: FLColor.danger)
     static let flRest = Color(nsColor: FLColor.rest)
     static let flRestSurface = Color(nsColor: FLColor.restSurface)
-    static let flDestructive = Color(nsColor: FLColor.destructive)
     static let flWarning = Color(nsColor: FLColor.warning)
-    static let flClayInk = Color(nsColor: FLColor.clayInk)
     static let flWarningInk = Color(nsColor: FLColor.warningInk)
-    static let flRestInk = Color(nsColor: FLColor.restInk)
     static let flSunken = Color(nsColor: FLColor.sunken)
     static let flTabSelected = Color(nsColor: FLColor.tabSelected)
     static let flTabSelectedInk = Color(nsColor: FLColor.tabSelectedInk)
@@ -251,6 +254,87 @@ extension View {
     }
 }
 
+// MARK: - Scroll bar gutter
+//
+// With scroll bars set to always show, a bar takes its width from the content
+// that scrolls and not from the header pinned above it, so a table's headings
+// end up beside their columns. An `FLScrollView` measures what the bar took
+// and the page's pinned parts give up the same.
+
+private struct FLScrollGutterPreference: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
+
+private struct FLScrollGutterKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
+}
+
+extension EnvironmentValues {
+    /// What an always-visible scroll bar takes from the page's right side; 0
+    /// when bars float over the content or nothing scrolls.
+    var flScrollGutter: CGFloat {
+        get { self[FLScrollGutterKey.self] }
+        set { self[FLScrollGutterKey.self] = newValue }
+    }
+}
+
+/// A vertical scroll view that tells the page how much its scroll bar takes.
+struct FLScrollView<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+    @State private var outerWidth: CGFloat = 0
+    @State private var innerWidth: CGFloat = 0
+
+    /// Bigger than any scroll bar: the two widths are briefly out of step
+    /// while the window resizes, and that is not a bar.
+    private static var widestBar: CGFloat { 24 }
+
+    private var gutter: CGFloat {
+        let difference = outerWidth - innerWidth
+        return innerWidth > 0 && (1...Self.widestBar).contains(difference) ? difference : 0
+    }
+
+    var body: some View {
+        ScrollView {
+            content()
+                .frame(maxWidth: .infinity)
+                .onGeometryChange(for: CGFloat.self, of: \.size.width) { innerWidth = $0 }
+        }
+        .onGeometryChange(for: CGFloat.self, of: \.size.width) { outerWidth = $0 }
+        .preference(key: FLScrollGutterPreference.self, value: gutter)
+    }
+}
+
+private struct FLScrollGutterHost: ViewModifier {
+    @State private var gutter: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.flScrollGutter, gutter)
+            .onPreferenceChange(FLScrollGutterPreference.self) { gutter = $0 }
+    }
+}
+
+private struct FLPinnedInset: ViewModifier {
+    @Environment(\.flScrollGutter) private var gutter
+
+    func body(content: Content) -> some View {
+        content.padding(.trailing, gutter)
+    }
+}
+
+extension View {
+    /// Put once around the pages: passes the scroll bar's width from the
+    /// page's `FLScrollView` to its pinned parts.
+    func flScrollGutterHost() -> some View { modifier(FLScrollGutterHost()) }
+
+    /// On anything pinned above an `FLScrollView`, so it lines up with what
+    /// scrolls under it.
+    func flPinnedInset() -> some View { modifier(FLPinnedInset()) }
+}
+
 /// A page's title, what the page holds, and the page's own action on the
 /// right.
 struct FLPageHeader<Trailing: View>: View {
@@ -281,6 +365,7 @@ struct FLPageHeader<Trailing: View>: View {
         .padding(.horizontal, FLLayout.pageInset)
         .padding(.top, 14)
         .padding(.bottom, 18)
+        .flPinnedInset()
     }
 }
 
@@ -382,7 +467,7 @@ struct FLToggleRow: View {
     }
 }
 
-/// The stock switch, at the size System Settings uses, tinted moss.
+/// The stock switch, at the size System Settings uses, tinted with the accent.
 struct FLSwitch: View {
     @Binding var isOn: Bool
     let label: String
@@ -495,7 +580,7 @@ struct FLCallout<Actions: View>: View {
             switch self {
             case .info: return .flAccentDeep
             case .warning: return .flWarningInk
-            case .problem: return .flClayInk
+            case .problem: return .flDanger
             }
         }
 
@@ -503,7 +588,7 @@ struct FLCallout<Actions: View>: View {
             switch self {
             case .info: return Color.flAccentSoft.opacity(0.7)
             case .warning: return Color.flWarning.opacity(0.13)
-            case .problem: return Color.flClay.opacity(0.11)
+            case .problem: return Color.flDanger.opacity(0.11)
             }
         }
     }
@@ -611,6 +696,48 @@ struct FLEmptyState: View {
     }
 }
 
+/// How far a button gives under a click. Reduce Motion leaves the colour
+/// change to say it.
+private struct FLPressScale: ViewModifier {
+    let isPressed: Bool
+    /// A button as wide as its column moves a long way at 96%, so it gives
+    /// half as much.
+    var isWide = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(isPressed && !reduceMotion ? (isWide ? 0.98 : 0.96) : 1)
+            .animation(.easeOut(duration: 0.1), value: isPressed)
+    }
+}
+
+extension View {
+    func flPressScale(_ isPressed: Bool, isWide: Bool = false) -> some View {
+        modifier(FLPressScale(isPressed: isPressed, isWide: isWide))
+    }
+
+    // A button only takes clicks inside its own bounds; a content shape drawn
+    // bigger than them does nothing on macOS. So the extra room is layout
+    // inside the button, taken back outside it.
+
+    /// On a button's label: this much more to click on every side.
+    func flReach(_ distance: CGFloat) -> some View {
+        padding(distance).contentShape(Rectangle())
+    }
+
+    /// On the button itself, to match: what is around it stays where it was.
+    func flReachCancelled(_ distance: CGFloat) -> some View {
+        padding(-distance)
+    }
+
+    /// On a quiet button that starts a column: its words sit on the column's
+    /// edge, and the capsule it shows on hover hangs into the margin.
+    func flFlushLeading(_ isFlush: Bool = true) -> some View {
+        padding(.leading, isFlush ? -FLActionButtonStyle.quietPadding : 0)
+    }
+}
+
 /// The one filled button per screen, plus its quieter companions.
 struct FLActionButtonStyle: ButtonStyle {
     enum Variant {
@@ -623,10 +750,13 @@ struct FLActionButtonStyle: ButtonStyle {
 
     var variant: Variant = .secondary
     var minHeight: CGFloat = 40
-    /// Recolours a secondary button, as slate does for a break's own actions.
+    /// Recolours a secondary button, as the rest blue does for a break's own actions.
     var tint: Color?
     /// Stretches the capsule to the width it is offered.
     var fullWidth = false
+
+    /// Either side of a quiet button's words, where its capsule shows.
+    static let quietPadding: CGFloat = FLSpacing.sm + 2
 
     func makeBody(configuration: Configuration) -> some View {
         StyledLabel(style: self, configuration: configuration)
@@ -638,17 +768,19 @@ struct FLActionButtonStyle: ButtonStyle {
     private struct StyledLabel: View {
         let style: FLActionButtonStyle
         let configuration: Configuration
+        @State private var isPointerInside = false
         @Environment(\.isEnabled) private var isEnabled
         @Environment(\.colorScheme) private var colorScheme
 
         var body: some View {
             let pressed = configuration.isPressed && isEnabled
+            let hovered = isPointerInside && isEnabled
             let isChromeless = style.variant == .quiet || style.variant == .destructiveQuiet
             configuration.label
                 .font(.system(size: style.minHeight >= 40 ? 14 : 13, weight: style.variant == .quiet ? .medium : .semibold))
                 .foregroundStyle(isEnabled ? style.foreground : Color.flInkSoft.opacity(0.6))
                 .lineLimit(1)
-                .padding(.horizontal, isChromeless ? FLSpacing.sm + 2 : (style.minHeight >= 40 ? 22 : 16))
+                .padding(.horizontal, isChromeless ? FLActionButtonStyle.quietPadding : (style.minHeight >= 40 ? 22 : 16))
                 .frame(maxWidth: style.fullWidth ? .infinity : nil)
                 .frame(minHeight: style.minHeight)
                 .background {
@@ -660,19 +792,22 @@ struct FLActionButtonStyle: ButtonStyle {
                                 radius: style.variant == .primary ? 5 : 2,
                                 y: style.variant == .primary ? 2 : 1
                             )
-                    } else if pressed {
-                        Capsule().fill(Color.flSunken)
+                    } else {
+                        // A quiet button has no edge to aim at, so it shows
+                        // its shape as the pointer arrives.
+                        Capsule().fill(pressed ? Color.flHairline : hovered ? Color.flSunken : .clear)
                     }
                 }
                 .overlay {
                     if !isChromeless && style.variant != .primary {
-                        Capsule().strokeBorder(Color.flHairline, lineWidth: 1)
+                        Capsule().strokeBorder(hovered ? Color.flFieldEdge : Color.flHairline, lineWidth: 1)
                     }
                 }
                 .contentShape(Capsule())
-                .scaleEffect(pressed && !isChromeless ? 0.98 : 1)
-                .animation(.easeOut(duration: 0.1), value: pressed)
+                .flPressScale(pressed, isWide: style.fullWidth)
                 .animation(FLAnimation.quick, value: isEnabled)
+                .animation(FLAnimation.quick, value: hovered)
+                .onHover { isPointerInside = $0 }
         }
     }
 
@@ -683,7 +818,7 @@ struct FLActionButtonStyle: ButtonStyle {
         case .secondary:
             return tint ?? .flInk
         case .destructive, .destructiveQuiet:
-            return .flClayInk
+            return .flDanger
         case .quiet:
             return tint ?? .flInkSoft
         }
@@ -702,16 +837,49 @@ struct FLActionButtonStyle: ButtonStyle {
 }
 
 /// A text button: the label in the accent with no chrome, the way macOS sets
-/// "Learn More…" or "Open Settings". Never underlined; it is a button.
-struct FLLinkButtonStyle: ButtonStyle {
+/// "Learn More…" or "Open Settings". Never underlined; it is a button, and a
+/// sunken shape under the pointer says so.
+struct FLLinkButtonStyle: PrimitiveButtonStyle {
     var tint: Color = .flAccentDeep
 
+    /// The words alone are only 16px tall to click.
+    private static let reach: CGFloat = 6
+
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 13, weight: .medium))
-            .foregroundStyle(tint)
-            .contentShape(Rectangle())
-            .opacity(configuration.isPressed ? 0.55 : 1)
+        Button(configuration)
+            .buttonStyle(Face(tint: tint))
+            .flReachCancelled(Self.reach)
+    }
+
+    private struct Face: ButtonStyle {
+        let tint: Color
+
+        func makeBody(configuration: Configuration) -> some View {
+            StyledLabel(tint: tint, configuration: configuration)
+        }
+    }
+
+    private struct StyledLabel: View {
+        let tint: Color
+        let configuration: ButtonStyleConfiguration
+        @State private var isPointerInside = false
+        @Environment(\.isEnabled) private var isEnabled
+
+        var body: some View {
+            let hovered = isPointerInside && isEnabled
+            configuration.label
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(isEnabled ? tint : Color.flInkSoft.opacity(0.6))
+                .opacity(configuration.isPressed ? 0.55 : 1)
+                .flReach(FLLinkButtonStyle.reach)
+                .background {
+                    RoundedRectangle(cornerRadius: FLRadius.md, style: .continuous)
+                        .fill(hovered ? Color.flSunken : .clear)
+                        .padding(.vertical, 2)
+                }
+                .animation(FLAnimation.quick, value: hovered)
+                .onHover { isPointerInside = $0 }
+        }
     }
 }
 
@@ -772,32 +940,52 @@ struct FLAppPile: View {
         let bundleId: String
     }
 
+    /// How far each icon starts after the one before it.
+    private var step: CGFloat { size * 0.71 }
+
     var body: some View {
-        HStack(spacing: -size * 0.29) {
-            ForEach(apps.prefix(4)) { app in
+        let shown = Array(apps.prefix(4))
+        HStack(spacing: step - size) {
+            ForEach(Array(shown.enumerated()), id: \.element.id) { index, app in
+                let isCovered = index < shown.count - 1 || apps.count > shown.count
                 FLAppIcon(bundleId: app.bundleId, size: size)
-                    .padding(2)
-                    .background(
-                        // Cuts a gap around each icon whatever colour the page
-                        // behind it is.
-                        RoundedRectangle(cornerRadius: FLRadius.md + 2, style: .continuous)
-                            .blendMode(.destinationOut)
-                    )
-                    .padding(-2)
+                    .mask {
+                        // Leaves a gap where the next icon overlaps this one,
+                        // whatever colour the page behind them is.
+                        NextIconCut(step: step, isCovered: isCovered)
+                            .fill(style: FillStyle(eoFill: true))
+                    }
             }
 
-            if apps.count > 4 {
-                Text("+\(apps.count - 4)")
+            if apps.count > shown.count {
+                Text("+\(apps.count - shown.count)")
                     .font(.system(size: size * 0.38, weight: .semibold))
                     .foregroundStyle(Color.flInkSoft)
                     .frame(width: size, height: size)
-                    .background(Circle().fill(Color.flHairline))
-                    .padding(2)
-                    .background(Circle().blendMode(.destinationOut))
-                    .padding(-2)
+                    .background(Circle().fill(Color.flHairline).padding(size * 0.08))
             }
         }
-        .compositingGroup()
+    }
+
+    /// The icon's own square, less the square of the one that follows. An
+    /// icon's artwork sits a tenth in from its square, so the square itself
+    /// is the gap, and its corner is the artwork's corner plus that tenth.
+    private struct NextIconCut: Shape {
+        let step: CGFloat
+        let isCovered: Bool
+
+        func path(in rect: CGRect) -> Path {
+            Path { path in
+                path.addRect(rect)
+                guard isCovered else { return }
+                // Runs on past the right edge, where there is nothing to mask.
+                path.addRoundedRect(
+                    in: CGRect(x: rect.minX + step, y: rect.minY, width: rect.width, height: rect.height),
+                    cornerSize: CGSize(width: rect.width * 0.28, height: rect.height * 0.28),
+                    style: .continuous
+                )
+            }
+        }
     }
 }
 
@@ -829,7 +1017,6 @@ struct FLWeeklyRhythm: View {
     private static let gutter: CGFloat = 40
 
     @State private var hovered: Date?
-    @Environment(\.colorSchemeContrast) private var contrast
 
     /// The goal, or the best day if that went past it, so every bar fits.
     private var scale: Int {
@@ -886,6 +1073,9 @@ struct FLWeeklyRhythm: View {
         Line()
             .stroke(Color.flInkSoft.opacity(0.45), style: StrokeStyle(lineWidth: 1, dash: [2, 3]))
             .frame(height: 1)
+            // Into the gutter, so the line reaches its label even when
+            // today's value covers its end.
+            .padding(.trailing, -4)
             .padding(.bottom, goalOffset)
             .accessibilityHidden(true)
     }
@@ -932,7 +1122,7 @@ struct FLWeeklyRhythm: View {
                 .frame(width: Self.barWidth, height: goalOffset)
         } else if day.minutes > 0 {
             shape
-                .fill(day.isToday ? Color.flAccentDeep : Color.flAccent.opacity(contrast == .increased || hovered == day.id ? 1 : 0.5))
+                .fill(day.isToday ? Color.flAccentDeep : hovered == day.id ? Color.flAccent : Color.flAccentMuted)
                 .frame(width: Self.barWidth, height: barHeight(day))
         } else {
             Color.clear.frame(width: Self.barWidth, height: 0)
@@ -1035,6 +1225,8 @@ struct FLProgressRing: View {
                 .trim(from: 0, to: max(0.001, min(1, progress)))
                 .stroke(tint, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
+                // Its round cap would leave a dot on a ring not yet started.
+                .opacity(progress > 0 ? 1 : 0)
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
@@ -1045,6 +1237,7 @@ struct FLProgressRing: View {
 struct FLSessionBeads: View {
     let total: Int
     let completed: Int
+    /// A focus block is on now. A break is between blocks, so not then.
     var isRunning: Bool
 
     var body: some View {
@@ -1055,6 +1248,7 @@ struct FLSessionBeads: View {
                     .frame(width: isCurrent(index) ? 26 : 16, height: 3)
             }
         }
+        .accessibilityElement()
         .accessibilityLabel(isRunning
             ? "Block \(completed + 1) running, \(completed) done today"
             : "\(completed) block\(completed == 1 ? "" : "s") done today")
@@ -1115,6 +1309,14 @@ private struct FLFieldChrome: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+extension Text {
+    /// A field's placeholder. Left to the system it takes the field's own
+    /// ink, and an empty field reads as one already filled in.
+    static func flPrompt(_ text: String) -> Text {
+        Text(text).foregroundStyle(Color.flInkSoft)
     }
 }
 

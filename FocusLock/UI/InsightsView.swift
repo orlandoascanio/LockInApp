@@ -49,7 +49,7 @@ struct InsightsView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ScrollView {
+                FLScrollView {
                     VStack(spacing: 0) {
                         FLRule()
                         headline(insights).flBand()
@@ -155,7 +155,7 @@ struct InsightsView: View {
                 .lineLimit(1)
                 .frame(width: 150, alignment: .leading)
 
-            bar(Double(pull.reaches) / Double(peak), tint: .flClay)
+            bar(Double(pull.reaches) / Double(peak), tint: .flDanger)
 
             Text(pullSummary(pull))
                 .font(FLTypography.caption)
@@ -250,7 +250,7 @@ struct InsightsView: View {
             }
             .frame(width: 92, alignment: .leading)
 
-            bar(rate, tint: isBest ? .flAccentDeep : .flAccent.opacity(0.6))
+            bar(rate, tint: isBest ? .flAccentDeep : .flAccentMuted)
 
             Text(FocusInsights.percent(rate))
                 .font(.system(size: 12, weight: .semibold))
@@ -287,7 +287,7 @@ struct InsightsView: View {
                     HStack(spacing: 2) {
                         segment(goals.done, of: goals.checkedIn, width: geometry.size.width, tint: .flAccentDeep)
                         segment(goals.progress, of: goals.checkedIn, width: geometry.size.width, tint: .flWarning)
-                        segment(goals.stuck, of: goals.checkedIn, width: geometry.size.width, tint: .flClay)
+                        segment(goals.stuck, of: goals.checkedIn, width: geometry.size.width, tint: .flDanger)
                     }
                 }
                 .frame(height: 10)
@@ -296,7 +296,7 @@ struct InsightsView: View {
                 HStack(spacing: 22) {
                     legend("Done", goals.done, tint: .flAccentDeep)
                     legend("Made progress", goals.progress, tint: .flWarning)
-                    legend("Got stuck", goals.stuck, tint: .flClay)
+                    legend("Got stuck", goals.stuck, tint: .flDanger)
                     Spacer()
                 }
 
@@ -422,7 +422,7 @@ struct InsightsView: View {
                     .buttonStyle(FLLinkButtonStyle(tint: .flInkSoft))
             }
             Button("Clear reaches and focus time…") { confirmingClear = true }
-                .buttonStyle(FLLinkButtonStyle(tint: .flClayInk))
+                .buttonStyle(FLLinkButtonStyle(tint: .flDanger))
                 .confirmationDialog("Clear reaches and focus time?", isPresented: $confirmingClear) {
                     Button("Clear", role: .destructive) { controller.clearInsightsData() }
                 } message: {

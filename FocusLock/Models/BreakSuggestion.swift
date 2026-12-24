@@ -58,12 +58,102 @@ public struct BreakSuggestion: Equatable {
     public var title: String
     public var detail: String
     public var systemImage: String
+    /// The count a breathing suggestion describes, so its guide runs the same
+    /// one.
+    public var breathing: BreathingPattern?
 
-    public init(kind: BreakSuggestionKind, title: String, detail: String, systemImage: String) {
+    public init(
+        kind: BreakSuggestionKind,
+        title: String,
+        detail: String,
+        systemImage: String,
+        breathing: BreathingPattern? = nil
+    ) {
         self.kind = kind
         self.title = title
         self.detail = detail
         self.systemImage = systemImage
+        self.breathing = breathing
+    }
+}
+
+/// A breathing exercise as counts, in seconds, and how many times round.
+public struct BreathingPattern: Hashable {
+    public enum Step: Equatable {
+        case breatheIn, holdFull, breatheOut, holdEmpty
+
+        public var title: String {
+            switch self {
+            case .breatheIn: return "Breathe in"
+            case .breatheOut: return "Breathe out"
+            case .holdFull, .holdEmpty: return "Hold"
+            }
+        }
+    }
+
+    /// Where the breath is at one instant.
+    public struct Moment: Equatable {
+        public var step: Step
+        /// Counts down to 1 before the next step.
+        public var secondsLeft: Int
+        /// Through this step, 0 to 1.
+        public var progress: Double
+        /// From 1.
+        public var round: Int
+    }
+
+    public var breatheIn: Int
+    public var holdFull: Int
+    public var breatheOut: Int
+    public var holdEmpty: Int
+    public var rounds: Int
+
+    public static let box = BreathingPattern(breatheIn: 4, holdFull: 4, breatheOut: 4, holdEmpty: 4, rounds: 4)
+    public static let longExhale = BreathingPattern(breatheIn: 4, holdFull: 0, breatheOut: 8, holdEmpty: 0, rounds: 5)
+
+    /// The steps that take any time, in order.
+    private var steps: [(step: Step, seconds: Int)] {
+        [(.breatheIn, breatheIn), (.holdFull, holdFull), (.breatheOut, breatheOut), (.holdEmpty, holdEmpty)]
+            .filter { $0.1 > 0 }
+    }
+
+    private var roundSeconds: Int {
+        breatheIn + holdFull + breatheOut + holdEmpty
+    }
+
+    public var duration: TimeInterval {
+        TimeInterval(roundSeconds * rounds)
+    }
+
+    /// "4·4·4·4", or "4·8" for a breath with no holds.
+    public var count: String {
+        steps.map { "\($0.seconds)" }.joined(separator: "·")
+    }
+
+    /// "Breathe in for 4, breathe out for 8".
+    public var spokenCount: String {
+        steps.map { "\($0.step.title) for \($0.seconds)" }.joined(separator: ", ")
+    }
+
+    public func moment(at elapsed: TimeInterval) -> Moment {
+        // The last instant belongs to the last step, not to a round that
+        // never starts.
+        let time = min(max(0, elapsed), duration - 0.001)
+        let round = Int(time) / roundSeconds
+        var left = time - TimeInterval(round * roundSeconds)
+        for (step, seconds) in steps {
+            let length = TimeInterval(seconds)
+            if left < length {
+                return Moment(
+                    step: step,
+                    secondsLeft: max(1, Int((length - left).rounded(.up))),
+                    progress: left / length,
+                    round: round + 1
+                )
+            }
+            left -= length
+        }
+        return Moment(step: .breatheOut, secondsLeft: 1, progress: 1, round: rounds)
     }
 }
 
@@ -207,7 +297,7 @@ public enum BreakSuggestions {
                             detail: "Look at something about 20 feet (6 m) away for 20 seconds, then blink slowly a few times.",
                             systemImage: "eye"),
             BreakSuggestion(kind: .eyes, title: "Look out a window",
-                            detail: "Let your eyes settle on the farthest thing you can see for half a minute.",
+                            detail: "Let your eyes settle on the farthest thing you can see for 20 seconds.",
                             systemImage: "eye")
         ],
         .water: [
@@ -237,10 +327,12 @@ public enum BreakSuggestions {
         .breathe: [
             BreakSuggestion(kind: .breathe, title: "Box breathing",
                             detail: "In for 4, hold for 4, out for 4, hold for 4. Four rounds.",
-                            systemImage: "wind"),
+                            systemImage: "wind",
+                            breathing: .box),
             BreakSuggestion(kind: .breathe, title: "Long exhale",
                             detail: "Breathe in for 4 and out for 8, five times. It slows everything down.",
-                            systemImage: "wind")
+                            systemImage: "wind",
+                            breathing: .longExhale)
         ],
         .posture: [
             BreakSuggestion(kind: .posture, title: "Reset your posture",

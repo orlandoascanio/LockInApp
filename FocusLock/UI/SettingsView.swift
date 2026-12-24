@@ -12,6 +12,7 @@ struct SettingsView: View {
     }
 
     @State private var tab: Tab = .general
+    @Environment(\.flScrollGutter) private var scrollGutter
     /// The break suggestion being previewed, if any.
     @State private var previewKind: BreakSuggestionKind?
 
@@ -19,7 +20,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 0) {
             header
 
-            ScrollView {
+            FLScrollView {
                 // Groups lie on the canvas, a hairline between each.
                 VStack(alignment: .leading, spacing: 0) {
                     switch tab {
@@ -45,19 +46,19 @@ struct SettingsView: View {
                 .padding(.horizontal, FLLayout.pageInset)
                 .padding(.bottom, FLLayout.pageInset)
                 .frame(maxWidth: .infinity)
+                // Centred in the window, not in what the scroll bar leaves,
+                // so the title over it holds still from tab to tab.
+                .padding(.leading, scrollGutter)
             }
             .flScrollEdges(top: 0)
 
-            if let message = controller.settingsMessage {
-                Text(message)
-                    .font(FLTypography.caption)
-                    .foregroundStyle(Color.flInkSoft)
-                    .frame(maxWidth: Self.columnWidth, alignment: .leading)
-                    .padding(.horizontal, FLLayout.pageInset)
-                    .padding(.vertical, 10)
-                    .frame(maxWidth: .infinity)
-            }
+            FLStatusMessage()
+                .frame(maxWidth: Self.columnWidth, alignment: .leading)
+                .padding(.horizontal, FLLayout.pageInset)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity)
         }
+        .animation(FLAnimation.quick, value: controller.settingsMessage)
     }
 
     /// One readable column, centred, as System Settings keeps its panes.

@@ -21,6 +21,7 @@ private struct OnboardingFlow: View {
     @State private var showsSites = false
     @State private var siteInput = ""
     @State private var siteError: String?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     enum Step: Int, CaseIterable {
         case distractions, prepare, ready
@@ -91,7 +92,14 @@ private struct OnboardingFlow: View {
         HStack(spacing: 28) {
             ForEach(Step.allCases, id: \.rawValue) { item in
                 HStack(spacing: 7) {
-                    Text("\(item.rawValue + 1)")
+                    Group {
+                        // A step behind you is ticked, not only recoloured.
+                        if item.rawValue < step.rawValue {
+                            Image(systemName: "checkmark")
+                        } else {
+                            Text("\(item.rawValue + 1)")
+                        }
+                    }
                         .font(.system(size: 11, weight: .semibold))
                         .frame(width: 22, height: 22)
                         .background(item == step ? Color.flAccentSoft : Color.flField, in: Circle())
@@ -109,6 +117,7 @@ private struct OnboardingFlow: View {
             if step != .distractions {
                 Button("Back") { go(to: step.rawValue - 1) }
                     .buttonStyle(FLActionButtonStyle(variant: .quiet))
+                    .flFlushLeading()
             }
             Spacer()
             if step == .ready {
@@ -171,7 +180,7 @@ private struct OnboardingFlow: View {
 
     private var prepare: some View {
         VStack(spacing: FLSpacing.lg) {
-            heading("Prepare your block", "Choose how long to focus. You can change the duration before any block.")
+            heading("Prepare your block", "Choose how long to focus. You can change this before any block.")
             HStack(spacing: FLSpacing.xl) {
                 FLDurationField(label: "Focus", minutes: Binding(
                     get: { controller.config.focusMinutes }, set: controller.updateFocusMinutes
@@ -180,9 +189,7 @@ private struct OnboardingFlow: View {
                     get: { controller.config.breakMinutes }, set: controller.updateBreakMinutes
                 ), range: 0...60)
             }
-            .padding(FLSpacing.lg)
-            .frame(maxWidth: .infinity)
-            .background(Color.flField, in: RoundedRectangle(cornerRadius: FLRadius.lg))
+            .padding(.vertical, FLSpacing.sm)
 
             if !controller.activeBlockedSites.isEmpty {
                 browserAccess
@@ -193,8 +200,11 @@ private struct OnboardingFlow: View {
         }
     }
 
+    /// On the canvas under a hairline, like every other section of the app.
     private var browserAccess: some View {
         VStack(alignment: .leading, spacing: FLSpacing.md) {
+            FLRule()
+                .padding(.bottom, FLSpacing.sm)
             Label("Website protection", systemImage: "globe")
                 .font(FLTypography.headline).foregroundStyle(Color.flInk)
             Text("During focus, Quietwhile reads the current tab’s address and replaces guarded sites with its own page. It never reads page contents or browsing history.")
@@ -202,16 +212,22 @@ private struct OnboardingFlow: View {
                 .fixedSize(horizontal: false, vertical: true)
             if permissions.installedBrowsers.isEmpty {
                 Text("No supported browser is installed. Your selected sites will stay saved, but cannot be guarded yet.")
-                    .font(FLTypography.caption).foregroundStyle(Color.flClayInk)
+                    .font(FLTypography.caption).foregroundStyle(Color.flDanger)
             } else {
-                Picker("Browser you’ll use", selection: Binding<SupportedBrowser?>(
-                    get: { selectedBrowser },
-                    set: { if let browser = $0 { controller.chooseOnboardingBrowser(browser) } }
-                )) {
-                    Text("Choose a browser").tag(SupportedBrowser?.none)
-                    ForEach(permissions.installedBrowsers) { browser in
-                        Text(browser.displayName).tag(Optional(browser))
-                    }
+                HStack(spacing: FLSpacing.md) {
+                    Text("Browser you’ll use")
+                        .font(FLTypography.body)
+                        .foregroundStyle(Color.flInk)
+                        .accessibilityHidden(true)
+                    FLMenuPicker(
+                        options: permissions.installedBrowsers,
+                        selection: selectedBrowser,
+                        title: \.displayName,
+                        onSelect: { controller.chooseOnboardingBrowser($0) },
+                        placeholder: "Choose a browser",
+                        width: 200,
+                        accessibilityLabel: "Browser you’ll use"
+                    )
                 }
                 if let browser = selectedBrowser {
                     browserControl(browser)
@@ -222,9 +238,9 @@ private struct OnboardingFlow: View {
             }
             Text("You can continue with the timer and any selected apps. Websites need browser access to be guarded.")
                 .font(FLTypography.caption).foregroundStyle(Color.flInkSoft)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(FLSpacing.lg)
-        .background(Color.flField, in: RoundedRectangle(cornerRadius: FLRadius.lg))
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
@@ -241,7 +257,7 @@ private struct OnboardingFlow: View {
                     .buttonStyle(FLActionButtonStyle(variant: .secondary, minHeight: 34))
             case .denied:
                 Text("Websites aren’t guarded in \(browser.displayName) yet.")
-                    .font(FLTypography.caption).foregroundStyle(Color.flClayInk)
+                    .font(FLTypography.caption).foregroundStyle(Color.flDanger)
                 Button("Open Automation Settings") { permissions.openAutomationSettings() }
                     .buttonStyle(FLLinkButtonStyle())
             }
@@ -253,6 +269,7 @@ private struct OnboardingFlow: View {
             heading("Ready to focus", controller.config.breakMinutes > 0
                     ? "\(controller.config.focusMinutes) \(controller.config.focusMinutes == 1 ? "minute" : "minutes") of focus, followed by a \(controller.config.breakMinutes)-minute break."
                     : "\(controller.config.focusMinutes) \(controller.config.focusMinutes == 1 ? "minute" : "minutes") of focus.")
+            FLRule()
             VStack(alignment: .leading, spacing: FLSpacing.md) {
                 let availableApps = controller.activeBlockedApps.filter {
                     NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0.bundleId) != nil
@@ -288,9 +305,8 @@ private struct OnboardingFlow: View {
                     summaryRow("Strict block", "Ending early and quitting will be unavailable until focus ends. You’ll confirm before starting.", symbol: "lock", warning: true)
                 }
             }
-            .padding(FLSpacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.flField, in: RoundedRectangle(cornerRadius: FLRadius.lg))
+            FLRule()
             Text("The countdown also appears in the menu bar. Breaks are unguarded.")
                 .font(FLTypography.caption).foregroundStyle(Color.flInkSoft)
         }
@@ -299,7 +315,7 @@ private struct OnboardingFlow: View {
     private func summaryRow(_ title: String, _ detail: String, symbol: String, warning: Bool = false) -> some View {
         HStack(alignment: .top, spacing: FLSpacing.md) {
             Image(systemName: symbol)
-                .foregroundStyle(warning ? Color.flClayInk : Color.flAccentDeep)
+                .foregroundStyle(warning ? Color.flDanger : Color.flAccentDeep)
                 .frame(width: 24)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
@@ -396,7 +412,7 @@ private struct OnboardingFlow: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(FLChipButtonStyle())
         .accessibilityLabel(evidence.map { "\(name), \($0)" } ?? name)
         .accessibilityAddTraits(guarded?.isEnabled == true ? [.isSelected] : [])
     }
@@ -427,7 +443,7 @@ private struct OnboardingFlow: View {
 
             VStack(spacing: 6) {
                 HStack(spacing: FLSpacing.sm) {
-                    TextField("another-site.com", text: $siteInput)
+                    TextField("Another website", text: $siteInput, prompt: .flPrompt("another-site.com"))
                         .flField(width: 240)
                         .onSubmit(addTypedSite)
 
@@ -439,7 +455,7 @@ private struct OnboardingFlow: View {
                 if let siteError {
                     Text(siteError)
                         .font(FLTypography.caption)
-                        .foregroundStyle(Color.flClayInk)
+                        .foregroundStyle(Color.flDanger)
                 }
             }
 
@@ -469,7 +485,7 @@ private struct OnboardingFlow: View {
                 Text(pattern)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(FLChipButtonStyle())
         .accessibilityLabel(pattern)
         .accessibilityAddTraits(guarded?.isEnabled == true ? [.isSelected] : [])
     }
@@ -497,6 +513,7 @@ private struct OnboardingFlow: View {
             Spacer(minLength: 0)
 
             Image(systemName: isSelected ? "checkmark.circle.fill" : "plus.circle")
+                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
                 .font(.system(size: 14))
                 .foregroundStyle(isSelected ? Color.flAccentDeep : Color.flInkSoft.opacity(0.7))
         }
@@ -510,7 +527,8 @@ private struct OnboardingFlow: View {
             RoundedRectangle(cornerRadius: FLRadius.lg, style: .continuous)
                 .strokeBorder(isSelected ? Color.flAccentDeep : Color.flHairline, lineWidth: isSelected ? 1.5 : 1)
         )
-        .contentShape(Rectangle())
+        .contentShape(RoundedRectangle(cornerRadius: FLRadius.lg, style: .continuous))
+        .animation(FLAnimation.quick, value: isSelected)
     }
 
     private func selectionCount(_ count: Int, singular: String, plural: String) -> some View {

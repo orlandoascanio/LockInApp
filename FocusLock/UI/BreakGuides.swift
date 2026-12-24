@@ -21,6 +21,12 @@ struct BreakGuideView: View {
     /// would be a claim about something that hasn't happened.
     @State private var hasStarted = false
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var offersDone: Bool {
+        isDone || hasStarted || isUntimed
+    }
+
     /// Guides with nothing to start: you just do them.
     private var isUntimed: Bool {
         [.water, .walk, .posture].contains(suggestion.kind)
@@ -31,7 +37,7 @@ struct BreakGuideView: View {
             HStack(spacing: 10) {
                 Image(systemName: suggestion.systemImage)
                     .font(.system(size: 20))
-                    .foregroundStyle(Color.flRestInk)
+                    .foregroundStyle(Color.flRest)
                     .frame(width: 28)
                 Text(suggestion.title)
                     .font(FLTypography.title)
@@ -59,7 +65,9 @@ struct BreakGuideView: View {
     private var guide: some View {
         switch suggestion.kind {
         case .breathe:
-            BreathingGuide(onFinish: finished)
+            BreathingGuide(pattern: suggestion.breathing ?? .box, onFinish: finished)
+                // Box breathing and the long exhale share a kind, not a count.
+                .id(suggestion.breathing)
         case .eyes:
             EyesGuide(onFinish: finished)
         case .stretch:
@@ -82,27 +90,31 @@ struct BreakGuideView: View {
             // One thing to do first (the guide's own Start); "Did it" once
             // there is something to have done, and a quiet way to swap.
             HStack(spacing: 10) {
-                if isDone || hasStarted || isUntimed {
+                if offersDone {
                     Button {
                         onDone()
                     } label: {
-                        Label(isDone ? "Done" : (suggestion.kind == .water ? "Done" : "Did it"),
-                              systemImage: isDone ? "checkmark.circle.fill" : "checkmark")
+                        HStack(spacing: 6) {
+                            Image(systemName: isDone ? "checkmark.circle.fill" : "checkmark")
+                                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
+                            Text(isDone || suggestion.kind == .water ? "Done" : "Did it")
+                        }
                     }
-                    .buttonStyle(FLActionButtonStyle(variant: .secondary, minHeight: 32, tint: .flRestInk))
+                    .buttonStyle(FLActionButtonStyle(variant: .secondary, minHeight: 32, tint: .flRest))
                     .disabled(isDone)
                 }
 
                 if let onAnother, !isDone {
                     Button("Something else", action: onAnother)
                         .buttonStyle(FLActionButtonStyle(variant: .quiet, minHeight: 32))
+                        .flFlushLeading(!offersDone)
                 }
             }
 
             if let tally {
                 Text(tally)
                     .font(FLTypography.caption)
-                    .foregroundStyle(Color.flRestInk)
+                    .foregroundStyle(Color.flRest)
                     .transition(.opacity)
             }
         }
@@ -159,7 +171,7 @@ private struct StartButton: View {
         } label: {
             Label(title, systemImage: "play.fill")
         }
-        .buttonStyle(FLActionButtonStyle(variant: .secondary, minHeight: 30, tint: .flRestInk))
+        .buttonStyle(FLActionButtonStyle(variant: .secondary, minHeight: 30, tint: .flRest))
     }
 }
 
@@ -187,41 +199,41 @@ private enum GuideChime {
 
 // MARK: - Breathe
 
-/// Box breathing: in 4, hold 4, out 4, hold 4, four rounds.
+/// A circle to breathe with, at whatever count the suggestion asks for: it
+/// grows on the way in, waits through a hold, and shrinks on the way out.
 private struct BreathingGuide: View {
+    let pattern: BreathingPattern
     let onFinish: () -> Void
-
-    private static let side: TimeInterval = 4
-    private static let rounds = 4
-    private static var total: TimeInterval { side * 4 * Double(rounds) }
-    private static let steps = ["Breathe in", "Hold", "Breathe out", "Hold"]
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var clock = GuideClock()
     @State private var finished = false
 
+    private static let emptyScale: CGFloat = 0.55
+
     var body: some View {
         TimelineView(.animation(paused: clock.startedAt == nil || finished)) { context in
-            let elapsed = min(clock.elapsed(at: context.date), Self.total)
+            let moment = pattern.moment(at: clock.elapsed(at: context.date))
             HStack(spacing: 22) {
                 ZStack {
                     if clock.startedAt == nil {
-                        // Before starting: the box drawn as a ring with its
+                        // Before starting: the breath drawn as a ring with its
                         // count, not a grey blob waiting for meaning.
                         Circle()
                             .strokeBorder(Color.flRest.opacity(0.55), lineWidth: 2)
-                        Text("4·4·4·4")
+                        Text(pattern.count)
                             .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(Color.flRestInk)
+                            .foregroundStyle(Color.flRest)
+                            .accessibilityLabel(pattern.spokenCount)
                     } else {
                         Circle()
                             .fill(Color.flRest.opacity(0.18))
                         Circle()
                             .fill(Color.flRest.opacity(0.55))
-                            .scaleEffect(reduceMotion ? 0.8 : scale(at: elapsed))
+                            .scaleEffect(reduceMotion ? 0.8 : Self.scale(at: moment))
                     }
                     if clock.startedAt != nil, !finished {
-                        Text("\(Int(Self.side - elapsed.truncatingRemainder(dividingBy: Self.side)))")
+                        Text("\(moment.secondsLeft)")
                             .font(FLTypography.timer(22))
                             .monospacedDigit()
                             .foregroundStyle(Color.flInk)
@@ -232,52 +244,47 @@ private struct BreathingGuide: View {
                 if clock.startedAt == nil {
                     StartButton(title: "Start · 1 min") { clock.startedAt = Date() }
                 } else {
-                    label(at: elapsed)
+                    label(at: moment)
                 }
                 Spacer(minLength: 0)
             }
         }
         .frame(height: 100)
         .task(id: clock.startedAt) {
-            await finishAfter(Self.total)
+            await finishAfter(pattern.duration)
         }
     }
 
     @ViewBuilder
-    private func label(at elapsed: TimeInterval) -> some View {
+    private func label(at moment: BreathingPattern.Moment) -> some View {
         if finished {
             Text("Nicely done.")
                 .font(FLTypography.headline)
-                .foregroundStyle(Color.flRestInk)
+                .foregroundStyle(Color.flRest)
         } else if clock.startedAt != nil {
-            let step = Int(elapsed / Self.side) % 4
-            let round = min(Int(elapsed / (Self.side * 4)) + 1, Self.rounds)
             VStack(alignment: .leading, spacing: 3) {
-                Text(Self.steps[step] + "…")
+                Text(moment.step.title + "…")
                     .font(FLTypography.headline)
                     .foregroundStyle(Color.flInk)
                     // The circle is silent; say each step for VoiceOver.
-                    .onChange(of: step) { _, newStep in
-                        AccessibilityNotification.Announcement(Self.steps[newStep]).post()
+                    .onChange(of: moment.step) { _, step in
+                        AccessibilityNotification.Announcement(step.title).post()
                     }
-                Text("Round \(round) of \(Self.rounds)")
+                Text("Round \(moment.round) of \(pattern.rounds)")
                     .font(FLTypography.caption)
+                    .monospacedDigit()
                     .foregroundStyle(Color.flInkSoft)
             }
         }
     }
 
-    /// Grows on the way in, holds, shrinks on the way out, holds.
-    private func scale(at elapsed: TimeInterval) -> CGFloat {
-        guard clock.startedAt != nil else { return 0.55 }
-        let step = Int(elapsed / Self.side) % 4
-        let t = elapsed.truncatingRemainder(dividingBy: Self.side) / Self.side
-        let eased = CGFloat(0.5 - cos(t * .pi) / 2)
-        switch step {
-        case 0: return 0.55 + 0.45 * eased
-        case 1: return 1
-        case 2: return 1 - 0.45 * eased
-        default: return 0.55
+    private static func scale(at moment: BreathingPattern.Moment) -> CGFloat {
+        let eased = CGFloat(0.5 - cos(moment.progress * .pi) / 2)
+        switch moment.step {
+        case .breatheIn: return emptyScale + (1 - emptyScale) * eased
+        case .holdFull: return 1
+        case .breatheOut: return 1 - (1 - emptyScale) * eased
+        case .holdEmpty: return emptyScale
         }
     }
 
@@ -308,11 +315,12 @@ private struct EyesGuide: View {
             TimelineView(.animation(paused: clock.startedAt == nil || finished)) { context in
                 let elapsed = min(clock.elapsed(at: context.date), Self.length)
                 ZStack {
-                    FLProgressRing(progress: finished ? 1 : elapsed / Self.length, size: 72, lineWidth: 4)
+                    FLProgressRing(progress: finished ? 1 : elapsed / Self.length, size: 72, lineWidth: 4,
+                                   tint: .flRest, trackTint: .flRest)
                     if finished {
                         Image(systemName: "checkmark")
                             .font(.system(size: 22, weight: .semibold))
-                            .foregroundStyle(Color.flRestInk)
+                            .foregroundStyle(Color.flRest)
                     } else {
                         Text(clock.startedAt == nil ? "20" : "\(Int(ceil(Self.length - elapsed)))")
                             .font(FLTypography.timer(24))
@@ -326,7 +334,7 @@ private struct EyesGuide: View {
                 if finished {
                     Text("Blink slowly a few times.")
                         .font(FLTypography.headline)
-                        .foregroundStyle(Color.flRestInk)
+                        .foregroundStyle(Color.flRest)
                 } else if clock.startedAt != nil {
                     Text("Look at something far away…")
                         .font(FLTypography.headline)
@@ -390,7 +398,7 @@ private struct StretchGuide: View {
             HStack(spacing: 18) {
                 Image(systemName: move.systemImage)
                     .font(.system(size: 40))
-                    .foregroundStyle(Color.flRestInk)
+                    .foregroundStyle(Color.flRest)
                     .symbolEffect(.pulse, options: .repeating, isActive: running && !reduceMotion)
                     .frame(width: 64, height: 64)
 
@@ -400,7 +408,7 @@ private struct StretchGuide: View {
                     } else if finished {
                         Text("All three done.")
                             .font(FLTypography.headline)
-                            .foregroundStyle(Color.flRestInk)
+                            .foregroundStyle(Color.flRest)
                     } else {
                         HStack(spacing: 8) {
                             Text(move.title)
@@ -435,7 +443,7 @@ private struct StretchGuide: View {
     }
 
     private func dotColor(_ dot: Int, current: Int) -> Color {
-        if finished || dot < current { return .flRestInk }
+        if finished || dot < current { return .flRest }
         if dot == current && clock.startedAt != nil { return .flRest }
         return .flHairline
     }
@@ -477,7 +485,7 @@ private struct RepsGuide: View {
             HStack(spacing: 18) {
                 Image(systemName: systemImage)
                     .font(.system(size: 40))
-                    .foregroundStyle(Color.flRestInk)
+                    .foregroundStyle(Color.flRest)
                     .offset(y: reduceMotion || clock.startedAt == nil || finished ? 0 : dip * 8)
                     .scaleEffect(y: reduceMotion || clock.startedAt == nil || finished ? 1 : 1 - dip * 0.12, anchor: .bottom)
                     .frame(width: 64, height: 64)
@@ -488,7 +496,7 @@ private struct RepsGuide: View {
                     } else if finished {
                         Text("\(reps) done. Strong.")
                             .font(FLTypography.headline)
-                            .foregroundStyle(Color.flRestInk)
+                            .foregroundStyle(Color.flRest)
                     } else {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text("\(rep)")
@@ -532,9 +540,10 @@ private struct PostureGuide: View {
 
     private static let items = ["Feet flat on the floor", "Shoulders down and back", "Top of the screen at eye level"]
     @State private var ticked: Set<Int> = []
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 0) {
             ForEach(Self.items.indices, id: \.self) { index in
                 Button {
                     withAnimation(FLAnimation.quick) {
@@ -548,16 +557,20 @@ private struct PostureGuide: View {
                 } label: {
                     HStack(spacing: 10) {
                         Image(systemName: ticked.contains(index) ? "checkmark.circle.fill" : "circle")
+                            .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
                             .font(.system(size: 16))
-                            .foregroundStyle(ticked.contains(index) ? Color.flRestInk : Color.flInkSoft)
+                            .foregroundStyle(ticked.contains(index) ? Color.flRest : Color.flInkSoft)
                         Text(Self.items[index])
                             .font(FLTypography.body)
                             .foregroundStyle(Color.flInk)
                             .strikethrough(ticked.contains(index), color: Color.flInkSoft)
                     }
+                    // The gap between lines belongs to the lines.
+                    .padding(.vertical, 5)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(ticked.contains(index) ? [.isSelected] : [])
             }
         }
     }
@@ -589,7 +602,7 @@ private struct WaterGuide: View {
 
             Text(isFull ? "Glass down. Your head will thank you." : "Have a full glass, then tap Done.")
                 .font(FLTypography.headline)
-                .foregroundStyle(isFull ? Color.flRestInk : Color.flInk)
+                .foregroundStyle(isFull ? Color.flRest : Color.flInk)
             Spacer(minLength: 0)
         }
         .frame(height: 64)
@@ -623,7 +636,7 @@ private struct WalkGuide: View {
             HStack(spacing: 18) {
                 Image(systemName: "figure.walk")
                     .font(.system(size: 40))
-                    .foregroundStyle(Color.flRestInk)
+                    .foregroundStyle(Color.flRest)
                     .offset(y: reduceMotion ? 0 : CGFloat(abs(sin(stride * 3.2))) * -4)
                     .frame(width: 64, height: 64)
 

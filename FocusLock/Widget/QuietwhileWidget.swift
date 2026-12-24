@@ -107,16 +107,19 @@ struct WidgetCommandIntent: AppIntent {
 
 // MARK: - Views
 
-/// DESIGN.md's canvas, deep moss and on-moss: the widget target can't share
-/// the app's design system file.
+/// DESIGN.md's canvas, ink and accent: the widget target can't share the
+/// app's design system file.
 private enum Palette {
-    static let canvas = Color(red: 0xE5 / 255, green: 0xE7 / 255, blue: 0xE1 / 255)
-    static let canvasDark = Color(red: 0x1C / 255, green: 0x1D / 255, blue: 0x1C / 255)
-    static let accent = Color(red: 0x3B / 255, green: 0x61 / 255, blue: 0x48 / 255)
-    static let accentLight = Color(red: 0x8D / 255, green: 0xBB / 255, blue: 0x97 / 255)
+    static let canvas = Color(red: 0xF8 / 255, green: 0xF4 / 255, blue: 0xFF / 255)
+    static let canvasDark = Color(red: 0x16 / 255, green: 0x12 / 255, blue: 0x1F / 255)
+    static let ink = Color(red: 0x1C / 255, green: 0x12 / 255, blue: 0x33 / 255)
+    static let inkDark = Color(red: 0xF1 / 255, green: 0xEC / 255, blue: 0xFC / 255)
+    static let inkSoft = Color(red: 0x5F / 255, green: 0x55 / 255, blue: 0x78 / 255)
+    static let inkSoftDark = Color(red: 0xA9 / 255, green: 0xA0 / 255, blue: 0xBD / 255)
+    static let accent = Color(red: 0x6B / 255, green: 0x3F / 255, blue: 0xD4 / 255)
+    static let accentLight = Color(red: 0xB7 / 255, green: 0x9C / 255, blue: 0xFF / 255)
     static let onAccent = Color.white
-    static let onAccentDark = Color(red: 0x12 / 255, green: 0x20 / 255, blue: 0x16 / 255)
-    static let clay = Color(red: 0.722, green: 0.451, blue: 0.333)
+    static let onAccentDark = ink
 }
 
 struct QuietwhileWidgetView: View {
@@ -142,6 +145,11 @@ struct QuietwhileWidgetView: View {
                 mainColumn
             }
         }
+        // Sets what .primary and .secondary mean for everything inside.
+        .foregroundStyle(
+            colorScheme == .dark ? Palette.inkDark : Palette.ink,
+            colorScheme == .dark ? Palette.inkSoftDark : Palette.inkSoft
+        )
         .containerBackground(for: .widget) {
             colorScheme == .dark ? Palette.canvasDark : Palette.canvas
         }

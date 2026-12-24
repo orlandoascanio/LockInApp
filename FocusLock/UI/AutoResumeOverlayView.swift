@@ -139,7 +139,7 @@ struct AutoResumeOverlayView: View {
                 .buttonStyle(FLLinkButtonStyle(tint: .flInkSoft))
 
             Button("End cycle", action: onEndCycle)
-                .buttonStyle(FLLinkButtonStyle(tint: .flClayInk))
+                .buttonStyle(FLLinkButtonStyle(tint: .flDanger))
         }
     }
 

@@ -2,6 +2,20 @@
 
 What changed in each Quietwhile release (called LockIn up to 0.3.3). Versions come from the git tag the release is built from (`vX.Y.Z`).
 
+## Unreleased
+
+- New colours, the same as quietwhile.app: a pale lilac background, deep violet text and one violet accent, with blue for breaks. Light and dark, in the app, the widget, the notch island and the "Not now." page.
+- A new app icon: a small violet creature, fast asleep.
+- Remove an app or website from Blocked by mistake and "Undo" puts it back, with the behaviour it had. Add several apps in one go. The filter shows up once the list has more than eight apps, and says so when nothing matches.
+- History is grouped by day, with each day's focused time, and a block leads with what it was for.
+- Schedules are shorter: days and hours share a line, and Strict is the same chip as on the Focus page. Switching a schedule off no longer fades the switch that turns it back on.
+- The "Long exhale" break guides you through 4 in and 8 out. It ran box breathing before.
+- During a break, the dots under the timer no longer show a block running.
+- The Focus page no longer cuts off the warning that opening an app will end its calls, or the list of browsers that websites are guarded in.
+- Analytics puts each date under its own bar and always labels today. "Focused days" is gone; it was the same number as "Active days".
+- With scroll bars set to always show, headings line up with the columns under them.
+- Buttons respond to the pointer and give a little more under a click, small ones are easier to hit, and Reduce Motion is respected throughout.
+
 ## 0.3.7 (2026-12-19)
 
 - Long breaks. Every fourth block of a run ends in a 15-minute break instead of the usual one. Settings › Breaks › Long break turns it off or sets it to every 2–6 blocks and 10–30 minutes. A long break never comes out shorter than your usual break, and the count starts over when a run ends.

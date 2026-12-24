@@ -21,6 +21,7 @@ struct BlockedSitesSection: View {
             }
             .padding(.horizontal, FLLayout.pageInset)
             .padding(.bottom, 18)
+            .flPinnedInset()
 
             if controller.config.blockedSites.isEmpty {
                 FLEmptyState(
@@ -31,14 +32,16 @@ struct BlockedSitesSection: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 columnHeaders
-                ScrollView {
+                FLScrollView {
                     LazyVStack(spacing: 0) {
                         ForEach(controller.config.blockedSites) { site in
                             BlockedSiteRow(site: site)
                             FLRowDivider(inset: FLLayout.pageInset)
                         }
                     }
+                    .padding(.bottom, 22)
                 }
+                .flScrollEdges(top: 0)
             }
 
             browserNote
@@ -49,7 +52,11 @@ struct BlockedSitesSection: View {
 
     private var addRow: some View {
         HStack(spacing: 10) {
-            TextField("youtube.com, or reddit.com/r/all for just a section", text: $entry)
+            TextField(
+                "Website to guard",
+                text: $entry,
+                prompt: .flPrompt("youtube.com, or reddit.com/r/all for just a section")
+            )
                 .flField()
                 .frame(maxWidth: 420)
                 .onSubmit(add)
@@ -80,6 +87,7 @@ struct BlockedSitesSection: View {
         .overlay(alignment: .bottom) {
             FLRule().padding(.horizontal, FLLayout.pageInset)
         }
+        .flPinnedInset()
     }
 
     @ViewBuilder
@@ -159,22 +167,15 @@ private struct BlockedSiteRow: View {
 
             Spacer(minLength: 0)
 
-            HStack(spacing: 12) {
+            HStack(spacing: 6) {
                 // Present for the keyboard and VoiceOver; drawn on hover.
-                Button {
+                FLRemoveButton(systemImage: "minus.circle", label: "Remove \(site.pattern)") {
                     controller.removeBlockedSite(site)
-                } label: {
-                    Image(systemName: "minus.circle")
-                        .font(.system(size: 13))
-                        .foregroundStyle(Color.flClayInk)
                 }
-                .buttonStyle(.plain)
                 // Not 0: a fully transparent view drops out of the accessibility tree.
                 .opacity(isHovering || removeFocused ? 1 : 0.001)
                 .allowsHitTesting(isHovering || removeFocused)
                 .focused($removeFocused)
-                .help("Remove \(site.pattern)")
-                .accessibilityLabel("Remove \(site.pattern)")
 
                 FLSwitch(
                     isOn: Binding(

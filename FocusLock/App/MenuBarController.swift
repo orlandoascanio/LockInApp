@@ -44,8 +44,20 @@ final class MenuBarController: NSObject, ObservableObject {
     /// A short confirmation or error under Settings and Blocked. It clears
     /// itself, so "Added gmail.com." doesn't sit there for the rest of the day.
     @Published var settingsMessage: String? {
-        didSet { scheduleSettingsMessageClear() }
+        didSet {
+            // Undo belongs to the message that offers it.
+            removedItem = nil
+            scheduleSettingsMessageClear()
+        }
     }
+    /// What "Removed Discord." can still put back, while it is on screen.
+    @Published private(set) var removedItem: RemovedItem?
+
+    enum RemovedItem: Equatable {
+        case app(BlockedApp)
+        case site(BlockedSite)
+    }
+
     private var settingsMessageClearTask: Task<Void, Never>?
     @Published var exportMessage: String?
     @Published var focusMessage: String?
@@ -917,12 +929,50 @@ final class MenuBarController: NSObject, ObservableObject {
     private func scheduleSettingsMessageClear() {
         settingsMessageClearTask?.cancel()
         guard let message = settingsMessage else { return }
-        let seconds: Double = message.count > 40 ? 10 : 4
+        clearSettingsMessage(message, after: message.count > 40 ? 10 : 4)
+    }
+
+    private func clearSettingsMessage(_ message: String, after seconds: Double) {
+        settingsMessageClearTask?.cancel()
         settingsMessageClearTask = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(seconds))
             guard !Task.isCancelled, let self, self.settingsMessage == message else { return }
             self.settingsMessage = nil
         }
+    }
+
+    /// Says what went and offers it back, for long enough to notice a slip
+    /// and reach the button.
+    private func announceRemoval(of item: RemovedItem, named name: String) {
+        let message = "Removed \(name)."
+        settingsMessage = message
+        removedItem = item
+        clearSettingsMessage(message, after: 10)
+    }
+
+    /// Puts back the app or website just removed, with the behaviour and
+    /// switch it had.
+    func undoRemoval() {
+        guard let item = removedItem else { return }
+        switch item {
+        case .app(let app):
+            guard !config.blockedApps.contains(where: { $0.bundleId == app.bundleId }) else { break }
+            config.blockedApps.append(app)
+            sortBlockedApps()
+            settingsMessage = "\(app.name) is back."
+        case .site(let site):
+            guard !config.blockedSites.contains(where: { $0.pattern == site.pattern }) else { break }
+            config.blockedSites.append(site)
+            config.blockedSites.sort { $0.pattern < $1.pattern }
+            settingsMessage = "\(site.pattern) is back."
+        }
+        removedItem = nil
+        saveConfig()
+        syncBlocker()
+    }
+
+    private func sortBlockedApps() {
+        config.blockedApps.sort { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
     func updateConfirmBeforeEnding(_ enabled: Bool) {
@@ -1326,26 +1376,45 @@ final class MenuBarController: NSObject, ObservableObject {
     func addBlockedAppFromPanel() {
         FocusLockLog.debug("app picker opened")
         let panel = NSOpenPanel()
-        panel.title = "Choose an app to guard"
-        panel.message = "Select an application from your Mac."
+        panel.title = "Choose apps to guard"
+        panel.message = "Select one or more applications. Hold ⌘ to pick several."
         panel.prompt = "Add"
         panel.directoryURL = URL(fileURLWithPath: "/Applications")
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
-        panel.allowsMultipleSelection = false
+        panel.allowsMultipleSelection = true
         panel.resolvesAliases = true
         panel.treatsFilePackagesAsDirectories = false
         panel.allowedContentTypes = [.applicationBundle]
 
-        guard panel.runModal() == .OK, let url = panel.url else {
+        guard panel.runModal() == .OK else {
             return
         }
 
-        FocusLockLog.debug("selected app URL: \(url.path)")
-        addBlockedApp(at: url)
+        addBlockedApps(at: panel.urls)
     }
 
-    func addBlockedApp(at url: URL) {
+    /// Several apps at once, with one line for all of them. The apps that
+    /// couldn't be added are named, with why.
+    func addBlockedApps(at urls: [URL]) {
+        let before = config.blockedApps.count
+        var refused: [String] = []
+        for url in urls {
+            FocusLockLog.debug("selected app URL: \(url.path)")
+            if !addBlockedApp(at: url), let reason = settingsMessage {
+                refused.append("\(url.deletingPathExtension().lastPathComponent): \(reason)")
+            }
+        }
+        // One app already has its own message.
+        guard urls.count > 1 else { return }
+        let added = config.blockedApps.count - before
+        let summary = added > 0 ? ["Added \(added) app\(added == 1 ? "" : "s")."] : []
+        settingsMessage = (summary + refused).joined(separator: " ")
+    }
+
+    /// Returns false if the app can't be guarded; `settingsMessage` says why.
+    @discardableResult
+    func addBlockedApp(at url: URL) -> Bool {
         let app: BlockedApp
 
         switch AppBundleMetadataExtractor.extractBlockedApp(from: url) {
@@ -1355,20 +1424,22 @@ final class MenuBarController: NSObject, ObservableObject {
         case .failure(let error):
             settingsMessage = error.localizedDescription
             FocusLockLog.debug("rejected app reason: \(error.localizedDescription)")
-            return
+            return false
         }
 
         switch AppBlocker.validate(app, existingApps: config.blockedApps) {
         case .success:
             config.blockedApps.append(app)
-            config.blockedApps.sort { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+            sortBlockedApps()
             settingsMessage = "Added \(app.name)."
             saveConfig()
             syncBlocker()
             FocusLockLog.debug("app added successfully: \(app.name) (\(app.bundleId))")
+            return true
         case .failure(let error):
             settingsMessage = error.localizedDescription
             FocusLockLog.debug("rejected app reason: \(error.localizedDescription)")
+            return false
         }
     }
 
@@ -1378,7 +1449,7 @@ final class MenuBarController: NSObject, ObservableObject {
             return
         }
         config.blockedApps.removeAll { $0.bundleId == app.bundleId }
-        settingsMessage = "Removed \(app.name)."
+        announceRemoval(of: .app(app), named: app.name)
         saveConfig()
         syncBlocker()
     }
@@ -1419,7 +1490,7 @@ final class MenuBarController: NSObject, ObservableObject {
             return
         }
         config.blockedSites.removeAll { $0.id == site.id }
-        settingsMessage = "Removed \(site.pattern)."
+        announceRemoval(of: .site(site), named: site.pattern)
         saveConfig()
         syncBlocker()
     }

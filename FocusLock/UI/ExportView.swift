@@ -17,8 +17,9 @@ struct ExportView: View {
             .buttonStyle(FLInlineButtonStyle())
             .accessibilityLabel("Export history as JSON")
         }
+        // As tall as the switcher it sits across from, so the two line up.
+        .frame(height: 30)
         .disabled(controller.history.isEmpty)
-        .opacity(controller.history.isEmpty ? 0.45 : 1)
         .accessibilityElement(children: .contain)
     }
 }

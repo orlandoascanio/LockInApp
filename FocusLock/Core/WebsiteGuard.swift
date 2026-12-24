@@ -328,19 +328,19 @@ public enum BlockedPage {
             .replacingOccurrences(of: "<", with: "&lt;")
             .replacingOccurrences(of: ">", with: "&gt;")
         // The same page as the guard screen, in DESIGN.md's tokens: canvas,
-        // ink and one moss rule, with the name in plain words at the top.
+        // ink and one accent rule, with the name in plain words at the top.
         return """
         <!doctype html><html><head><meta charset="utf-8"><title>Not now · Quietwhile</title>
         <style>
-        :root{color-scheme:light dark;--canvas:#E5E7E1;--ink:#1D211E;--soft:rgba(29,33,30,.68);--moss:#3B6148}
-        @media (prefers-color-scheme:dark){:root{--canvas:#1C1D1C;--ink:#F2F2EF;--soft:rgba(242,242,239,.62);--moss:#8DBB97}}
+        :root{color-scheme:light dark;--canvas:#F8F4FF;--ink:#1C1233;--soft:#5F5578;--accent:#6B3FD4}
+        @media (prefers-color-scheme:dark){:root{--canvas:#16121F;--ink:#F1ECFC;--soft:#A9A0BD;--accent:#B79CFF}}
         html,body{height:100%;margin:0;background:var(--canvas);color:var(--ink);
         font:15px/1.6 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
         header{position:fixed;top:28px;left:34px;font-size:13px;font-weight:600;color:var(--soft)}
         main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
         text-align:center;padding:0 24px}
         h1{font-size:64px;line-height:1.1;margin:0;font-weight:700}
-        hr{width:44px;height:2px;border:0;margin:22px 0;background:var(--moss)}
+        hr{width:44px;height:2px;border:0;margin:22px 0;background:var(--accent)}
         p{margin:0;color:var(--soft);max-width:30em}b{color:var(--ink);font-weight:600}
         </style></head><body><header>Quietwhile</header><main>
         <h1>Not now.</h1><hr>

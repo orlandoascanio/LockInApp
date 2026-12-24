@@ -26,6 +26,26 @@ struct BlockedAppsView: View {
 
     @State private var tab: Tab = .apps
 
+    /// A list you can take in at a glance needs no filter over it.
+    private static let filterThreshold = 8
+
+    private var showsFilter: Bool {
+        controller.config.blockedApps.count > Self.filterThreshold || !filter.isEmpty
+    }
+
+    private var noMatches: some View {
+        VStack(spacing: FLSpacing.md) {
+            FLEmptyState(
+                systemImage: "magnifyingglass",
+                title: "No guarded app matches “\(filter)”",
+                detail: "Try another name, or add the app if it isn’t on the list yet."
+            )
+            Button("Clear filter") { filter = "" }
+                .buttonStyle(FLActionButtonStyle(variant: .secondary, minHeight: 32))
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
@@ -42,25 +62,30 @@ struct BlockedAppsView: View {
             } else {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 10) {
-                        searchField
+                        if showsFilter {
+                            searchField
+                        }
                         behaviourNote
                     }
                     .padding(.horizontal, FLLayout.pageInset)
                     .padding(.bottom, 18)
+                    .flPinnedInset()
 
-                    columnHeaders
-                    appRows
+                    if filteredApps.isEmpty {
+                        noMatches
+                    } else {
+                        columnHeaders
+                        appRows
+                    }
                 }
             }
 
-            if let message = controller.settingsMessage {
-                Text(message)
-                    .font(FLTypography.caption)
-                    .foregroundStyle(Color.flInkSoft)
-                    .padding(.horizontal, FLLayout.pageInset)
-                    .padding(.bottom, 12)
-            }
+            FLStatusMessage()
+                .padding(.horizontal, FLLayout.pageInset)
+                .padding(.top, 8)
+                .padding(.bottom, 12)
         }
+        .animation(FLAnimation.quick, value: controller.settingsMessage)
         .onAppear {
             // Arriving with a browser still unguarded means arriving to fix it.
             if controller.browserPermissionProblem != nil {
@@ -94,24 +119,27 @@ struct BlockedAppsView: View {
 
             Spacer()
 
-            if controller.isStrictLocked {
-                Label("Strict block: you can add, not remove", systemImage: "lock.fill")
-                    .font(FLTypography.callout)
-                    .foregroundStyle(Color.flInkSoft)
-            }
-
-            if tab == .apps {
-                Button {
-                    controller.addBlockedAppFromPanel()
-                } label: {
-                    Label("Add app", systemImage: "plus")
+            HStack(spacing: FLSpacing.md) {
+                if controller.isStrictLocked {
+                    Label("Strict block: you can add, not remove", systemImage: "lock.fill")
+                        .font(FLTypography.callout)
+                        .foregroundStyle(Color.flInkSoft)
                 }
-                .buttonStyle(FLActionButtonStyle(variant: .primary, minHeight: 34))
+
+                if tab == .apps {
+                    Button {
+                        controller.addBlockedAppFromPanel()
+                    } label: {
+                        Label("Add apps", systemImage: "plus")
+                    }
+                    .buttonStyle(FLActionButtonStyle(variant: .primary, minHeight: 34))
+                }
             }
         }
         .padding(.horizontal, FLLayout.pageInset)
         .padding(.top, 14)
         .padding(.bottom, 18)
+        .flPinnedInset()
     }
 
     private var subtitle: String {
@@ -145,18 +173,33 @@ struct BlockedAppsView: View {
                 .font(.system(size: 11.5))
                 .foregroundStyle(Color.flInkSoft)
 
-            TextField("Filter applications", text: $filter)
+            TextField("Filter apps", text: $filter, prompt: .flPrompt("Filter apps"))
                 .textFieldStyle(.plain)
                 .font(FLTypography.body)
                 .foregroundStyle(Color.flInk)
                 .focused($filterFocused)
+                .onExitCommand { filter = "" }
+
+            if !filter.isEmpty {
+                Button {
+                    filter = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Color.flInkSoft)
+                        .frame(width: 24, height: 30)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(FLChipButtonStyle())
+                .accessibilityLabel("Clear filter")
+            }
         }
         .padding(.horizontal, 10)
         .frame(height: 30)
-        .background(Color.flSunken, in: RoundedRectangle(cornerRadius: FLRadius.md + 1, style: .continuous))
+        .background(Color.flSunken, in: RoundedRectangle(cornerRadius: FLRadius.md, style: .continuous))
         .overlay(
-            // The same moss ring as every other field, not the Mac's accent.
-            RoundedRectangle(cornerRadius: FLRadius.md + 1, style: .continuous)
+            // The same violet ring as every other field, not the Mac's accent.
+            RoundedRectangle(cornerRadius: FLRadius.md, style: .continuous)
                 .strokeBorder(filterFocused ? Color.flAccentDeep : .clear, lineWidth: 1.5)
         )
         .animation(.easeOut(duration: 0.12), value: filterFocused)
@@ -184,17 +227,20 @@ struct BlockedAppsView: View {
         .overlay(alignment: .bottom) {
             FLRule().padding(.horizontal, FLLayout.pageInset)
         }
+        .flPinnedInset()
     }
 
     private var appRows: some View {
-        ScrollView {
+        FLScrollView {
             LazyVStack(spacing: 0) {
                 ForEach(filteredApps) { app in
                     BlockedAppRow(app: app)
                     FLRowDivider(inset: FLLayout.pageInset)
                 }
             }
+            .padding(.bottom, 22)
         }
+        .flScrollEdges(top: 0)
     }
 }
 
@@ -235,17 +281,14 @@ private struct BlockedAppRow: View {
                     if quitsCalls {
                         Text("Quitting ends its calls")
                             .font(.system(size: 11))
-                            .foregroundStyle(Color.flClayInk)
+                            .foregroundStyle(Color.flDanger)
                             .lineLimit(1)
-                    } else if isHovering {
-                        Text(app.bundleId)
-                            .font(.system(size: 11))
-                            .foregroundStyle(Color.flInkSoft)
-                            .lineLimit(1)
-                            .textSelection(.enabled)
                     }
                 }
             }
+            // On the pointer's own time, not as a second line that pushes
+            // the name up as you pass over the row.
+            .help(app.bundleId)
             .frame(width: 230, alignment: .leading)
 
             behaviorPicker
@@ -259,23 +302,16 @@ private struct BlockedAppRow: View {
 
             Spacer(minLength: 0)
 
-            HStack(spacing: 12) {
+            HStack(spacing: 6) {
                 // Always present for the keyboard and VoiceOver; only drawn
                 // (and clickable) while the pointer is on the row.
-                Button {
+                FLRemoveButton(systemImage: "minus.circle", label: "Remove \(app.name)") {
                     controller.removeBlockedApp(app)
-                } label: {
-                    Image(systemName: "minus.circle")
-                        .font(.system(size: 13))
-                        .foregroundStyle(Color.flClayInk)
                 }
-                .buttonStyle(.plain)
                 // Not 0: a fully transparent view drops out of the accessibility tree.
                 .opacity(isHovering || removeFocused ? 1 : 0.001)
                 .allowsHitTesting(isHovering || removeFocused)
                 .focused($removeFocused)
-                .help("Remove \(app.name)")
-                .accessibilityLabel("Remove \(app.name)")
 
                 FLSwitch(
                     isOn: Binding(
@@ -357,10 +393,10 @@ private struct BlockedAppRow: View {
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.system(size: 8, weight: .semibold))
             }
-            .foregroundStyle(app.isEnabled ? (quitsCalls ? Color.flClayInk : Color.flInk) : Color.flInkSoft)
+            .foregroundStyle(app.isEnabled ? (quitsCalls ? Color.flDanger : Color.flInk) : Color.flInkSoft)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
-            .background(Capsule().fill(quitsCalls && app.isEnabled ? Color.flClay.opacity(0.12) : Color.flSunken))
+            .background(Capsule().fill(quitsCalls && app.isEnabled ? Color.flDanger.opacity(0.12) : Color.flSunken))
             .contentShape(Capsule())
         }
         // `.button` with a plain style keeps the whole label, outline and

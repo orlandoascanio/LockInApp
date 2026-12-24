@@ -35,7 +35,7 @@ struct FocusDial: View {
             VStack(spacing: 2) {
                 Text(phaseLabel)
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(isBreak ? Color.flRestInk : isActive ? Color.flAccentDeep : Color.flInkSoft)
+                    .foregroundStyle(isBreak ? Color.flRest : isActive ? Color.flAccentDeep : Color.flInkSoft)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .frame(maxWidth: diameter - 60)
@@ -150,7 +150,7 @@ struct TodayBlocks: View {
         switch status {
         case .completed: return .flAccentDeep
         case .cancelled: return .flInkSoft
-        case .abandoned: return .flClay
+        case .abandoned: return .flDanger
         }
     }
 }
@@ -169,10 +169,11 @@ struct FocusGoalBar: View {
     var body: some View {
         VStack(spacing: 8) {
             HStack(spacing: 10) {
-                TextField(controller.isSessionActive ? "Next block's goal" : "What's this block for?", text: Binding(
+                let question = controller.isSessionActive ? "Next block's goal" : "What's this block for?"
+                TextField(question, text: Binding(
                     get: { controller.config.task.goal },
                     set: { value in controller.updateTask { $0.goal = String(value.prefix(160)) } }
-                ))
+                ), prompt: .flPrompt(question))
                 .focused($goalFieldFocused)
                 .flField(focused: goalFieldFocused)
                 .frame(maxWidth: .infinity)
@@ -196,7 +197,7 @@ struct FocusGoalBar: View {
             // The field only exists while you are actually naming one.
             if isNamingCategory {
                 HStack(spacing: 8) {
-                    TextField("Name it", text: $newCategory)
+                    TextField("Name it", text: $newCategory, prompt: .flPrompt("Name it"))
                         .flField(width: 180)
                         .focused($categoryFieldFocused)
                         .onSubmit(addCategory)
@@ -266,7 +267,7 @@ struct BreakSuggestionGuide: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Try this")
                     .font(FLTypography.headline)
-                    .foregroundStyle(Color.flRestInk)
+                    .foregroundStyle(Color.flRest)
                 BreakGuideView(
                     suggestion: suggestion,
                     breakEndsAt: controller.snapshot.phase == .break ? controller.snapshot.phaseEndsAt : nil,
@@ -328,7 +329,7 @@ private struct CheckInView: View {
             )
 
             if isWritingNote {
-                TextField("A note for next time", text: $note, axis: .vertical)
+                TextField("A note for next time", text: $note, prompt: .flPrompt("A note for next time"), axis: .vertical)
                     .lineLimit(1...3)
                     .flField()
                     .onChange(of: note) { _, value in note = String(value.prefix(500)) }
@@ -396,7 +397,7 @@ struct StrictEscapeSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Emergency exit")
                 .font(FLTypography.micro)
-                .foregroundStyle(Color.flClayInk)
+                .foregroundStyle(Color.flDanger)
             Text("End this strict block early?")
                 .font(FLTypography.display)
                 .foregroundStyle(Color.flInk)
@@ -438,14 +439,14 @@ struct StrictEscapeSheet: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color.flSunken, in: RoundedRectangle(cornerRadius: FLRadius.lg, style: .continuous))
 
-                TextField("Type it here", text: $typed)
+                TextField("Type it here", text: $typed, prompt: .flPrompt("Type it here"))
                     .flField()
                     .onSubmit(submit)
 
                 if rejected {
                     Text("That isn't the sentence. Every word counts.")
                         .font(FLTypography.caption)
-                        .foregroundStyle(Color.flClayInk)
+                        .foregroundStyle(Color.flDanger)
                 }
 
                 HStack {
@@ -478,13 +479,13 @@ struct StrictEscapeSheet: View {
 }
 
 extension CheckInOutcome {
-    /// Done in moss, progress in amber, stuck in clay: how it went, at a
+    /// Done in violet, progress in amber, stuck in the danger red: how it went, at a
     /// glance, and never "stuck" in the colour of success.
     var tint: Color {
         switch self {
         case .done: return .flAccentDeep
         case .progress: return .flWarningInk
-        case .stuck: return .flClayInk
+        case .stuck: return .flDanger
         }
     }
 }

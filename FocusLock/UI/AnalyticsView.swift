@@ -101,7 +101,7 @@ struct AnalyticsView: View {
     }
 
     private var dashboard: some View {
-        ScrollView {
+        FLScrollView {
             // Bands on the page divided by hairlines, as on Focus.
             VStack(spacing: 0) {
                 FLRule()
@@ -195,7 +195,7 @@ struct AnalyticsView: View {
                         y: .value("Focus minutes", point.minutes),
                         width: barWidth
                     )
-                    .foregroundStyle(isCurrent(point) ? Color.flAccentDeep : Color.flAccent.opacity(0.62))
+                    .foregroundStyle(isCurrent(point) ? Color.flAccentDeep : Color.flAccentMuted)
                     // Rounded on top only, so bars stand on the baseline.
                     .clipShape(UnevenRoundedRectangle(topLeadingRadius: 5, topTrailingRadius: 5, style: .continuous))
                     .annotation(position: .top, spacing: 4) {
@@ -211,19 +211,26 @@ struct AnalyticsView: View {
                 }
             }
             .chartYScale(domain: 0...chartMaximum)
-            .chartXAxis {
-                AxisMarks(values: xAxisDates) { value in
-                    // Each mark sits at the middle of its own bar's period,
-                    // and the label hangs centred under it. Centring in the
-                    // span to the next mark put "Oct 7" under Oct 9.
-                    AxisValueLabel(anchor: .top) {
-                        if let date = value.as(Date.self) {
-                            Text(axisLabel(for: date))
-                                .font(.system(size: 10.5, weight: isCurrentPeriod(date) ? .semibold : .regular))
-                                .foregroundStyle(isCurrentPeriod(date) ? Color.flInk : Color.flInkSoft)
+            // Drawn by hand under the plot: Charts starts a label at its mark
+            // instead of centring it, and drops the last one, which is today.
+            .chartXAxis(.hidden)
+            .chartOverlay { proxy in
+                GeometryReader { geometry in
+                    if let plotFrame = proxy.plotFrame {
+                        let plot = geometry[plotFrame]
+                        ForEach(xAxisDates, id: \.self) { date in
+                            if let x = proxy.position(forX: date) {
+                                Text(axisLabel(for: date))
+                                    .font(.system(size: 10.5, weight: isCurrentPeriod(date) ? .semibold : .regular))
+                                    .foregroundStyle(isCurrentPeriod(date) ? Color.flInk : Color.flInkSoft)
+                                    .fixedSize()
+                                    .position(x: plot.minX + x, y: plot.maxY + 13)
+                            }
                         }
                     }
                 }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             }
             .chartYAxis {
                 AxisMarks(position: .leading, values: yAxisValues) { value in
@@ -239,7 +246,8 @@ struct AnalyticsView: View {
                     }
                 }
             }
-            .frame(height: 200)
+            .frame(height: 184)
+            .padding(.bottom, 16)
             .accessibilityLabel("Focus over time")
             .accessibilityHint("A bar chart of completed focus minutes for \(periodDescription.lowercased()).")
 
@@ -251,6 +259,10 @@ struct AnalyticsView: View {
                 chartFootnote(
                     label: "Best day",
                     value: bestDaySummary
+                )
+                chartFootnote(
+                    label: "Average block",
+                    value: formatted(minutes: analytics.averageSessionMinutes)
                 )
                 chartFootnote(
                     label: "Longest block",
@@ -337,17 +349,8 @@ struct AnalyticsView: View {
             outcomeRow(
                 title: "Abandoned",
                 count: analytics.outcomes.abandoned,
-                tint: .flClay
+                tint: .flDanger
             )
-
-            FLRule()
-                .padding(.top, 2)
-
-            HStack {
-                insight(label: "Average block", value: formatted(minutes: analytics.averageSessionMinutes))
-                Spacer()
-                insight(label: "Focused days", value: "\(analytics.activeDays)")
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -380,19 +383,6 @@ struct AnalyticsView: View {
                 }
             }
             .frame(height: 7)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func insight(label: String, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label)
-                .font(FLTypography.micro)
-                .foregroundStyle(Color.flInkSoft)
-            Text(value)
-                .font(.system(size: 13, weight: .semibold))
-                .monospacedDigit()
-                .foregroundStyle(Color.flInk)
         }
         .accessibilityElement(children: .combine)
     }
@@ -475,8 +465,6 @@ struct AnalyticsView: View {
         Array(stride(from: 0, through: chartMaximum, by: yAxisStep))
     }
 
-    /// Every day for a week; otherwise every few periods, so labels never
-    /// crowd.
     /// Every nth bar, counted back from the newest so today is always
     /// labelled, each at the middle of its period.
     private var xAxisDates: [Date] {

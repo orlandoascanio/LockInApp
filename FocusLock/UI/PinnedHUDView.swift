@@ -22,7 +22,7 @@ enum HUDTone: Equatable {
     var digits: Color {
         switch self {
         case .focus: return .flInk
-        case .rest: return .flRestInk
+        case .rest: return .flRest
         case .finalMinute: return .flWarningInk
         }
     }
@@ -147,7 +147,7 @@ struct PinnedHUDView: View {
             if model.showsControls {
                 if model.canEnd {
                     Button("End session", action: onEnd)
-                        .buttonStyle(FLLinkButtonStyle(tint: .flClayInk))
+                        .buttonStyle(FLLinkButtonStyle(tint: .flDanger))
                         .fixedSize()
                 } else {
                     Image(systemName: "lock.fill")

@@ -1,43 +1,41 @@
 ---
 name: Quietwhile
-description: A native macOS focus app in SF Pro, laid open on one soft grey-green canvas, with moss as its only accent and hairlines instead of boxes.
+description: A native macOS focus app in SF Pro, laid open on one pale lilac canvas, with violet as its only accent and hairlines instead of boxes.
 colors:
-  moss: "#618C69"
-  moss-dark: "#7FAE88"
-  moss-deep: "#3B6148"
-  moss-deep-dark: "#8DBB97"
-  lichen: "#E3ECE1"
-  lichen-dark: "#26332A"
-  on-moss: "#FFFFFF"
-  on-moss-dark: "#122016"
-  canvas: "#E5E7E1"
-  canvas-dark: "#1C1D1C"
-  surface: "#EFF1EB"
-  surface-dark: "#272927"
-  ink: "#1D211E"
-  ink-dark: "#F2F2EF"
-  thinned-ink: "rgba(29, 33, 30, 0.68)"
-  thinned-ink-dark: "rgba(242, 242, 239, 0.62)"
-  hairline: "rgba(29, 33, 30, 0.10)"
-  hairline-dark: "rgba(255, 255, 255, 0.10)"
-  field: "#F7F8F4"
-  field-dark: "rgba(255, 255, 255, 0.07)"
-  field-edge: "rgba(29, 33, 30, 0.17)"
-  field-edge-dark: "rgba(255, 255, 255, 0.14)"
-  sunken: "rgba(29, 33, 30, 0.055)"
-  sunken-dark: "rgba(255, 255, 255, 0.07)"
-  chip: "#F7F8F4"
-  chip-dark: "#4A4D4A"
-  clay: "#B87355"
-  clay-dark: "#D4906F"
-  clay-ink: "#8A4A30"
-  clay-ink-dark: "#D4906F"
-  slate-rest: "#56788B"
-  slate-rest-dark: "#8EB1C4"
-  slate-rest-ink: "#3E5E70"
-  slate-rest-ink-dark: "#8EB1C4"
-  rest-surface: "#E8EEF0"
-  rest-surface-dark: "#232A2E"
+  violet: "#6B3FD4"
+  violet-dark: "#B79CFF"
+  violet-quiet: "#8159DE"
+  violet-quiet-dark: "#9D80EC"
+  violet-muted: "#BDA7EF"
+  violet-muted-dark: "#5A4986"
+  violet-wash: "#E1D7F8"
+  violet-wash-dark: "#302843"
+  on-violet: "#FFFFFF"
+  on-violet-dark: "#1C1233"
+  canvas: "#F8F4FF"
+  canvas-dark: "#16121F"
+  surface: "#FFFFFF"
+  surface-dark: "#221C30"
+  ink: "#1C1233"
+  ink-dark: "#F1ECFC"
+  soft-ink: "#5F5578"
+  soft-ink-dark: "#A9A0BD"
+  hairline: "rgba(28, 18, 51, 0.14)"
+  hairline-dark: "rgba(241, 236, 252, 0.14)"
+  field: "#FFFFFF"
+  field-dark: "#221C30"
+  field-edge: "rgba(28, 18, 51, 0.24)"
+  field-edge-dark: "rgba(241, 236, 252, 0.24)"
+  sunken: "rgba(28, 18, 51, 0.07)"
+  sunken-dark: "rgba(241, 236, 252, 0.07)"
+  chip: "#FFFFFF"
+  chip-dark: "#3A3350"
+  danger: "#A8174F"
+  danger-dark: "#FF9DBB"
+  rest: "#1F5E8C"
+  rest-dark: "#8FC7F0"
+  rest-surface: "#E9F1FA"
+  rest-surface-dark: "#1E2638"
   amber: "#B8874A"
   amber-dark: "#D2A862"
   amber-ink: "#76531E"
@@ -102,13 +100,13 @@ spacing:
   xl: "32px"
 components:
   button-primary:
-    backgroundColor: "{colors.moss-deep}"
-    textColor: "{colors.on-moss}"
+    backgroundColor: "{colors.violet}"
+    textColor: "{colors.on-violet}"
     rounded: "{rounded.capsule}"
     padding: "0 22px"
     height: "40px"
   button-primary-pressed:
-    backgroundColor: "{colors.moss}"
+    backgroundColor: "{colors.violet-quiet}"
   button-secondary:
     backgroundColor: "{colors.chip}"
     textColor: "{colors.ink}"
@@ -118,16 +116,16 @@ components:
     height: "40px"
   button-destructive:
     backgroundColor: "{colors.chip}"
-    textColor: "{colors.clay-ink}"
+    textColor: "{colors.danger}"
     borderColor: "{colors.hairline}"
     rounded: "{rounded.capsule}"
   button-quiet:
     backgroundColor: "transparent"
-    textColor: "{colors.thinned-ink}"
+    textColor: "{colors.soft-ink}"
     padding: "0 10px"
   button-text:
     backgroundColor: "transparent"
-    textColor: "{colors.moss-deep}"
+    textColor: "{colors.violet}"
   segmented-track:
     backgroundColor: "{colors.sunken}"
     rounded: "9px"
@@ -156,7 +154,7 @@ components:
     padding: "0 14px"
     height: "30px"
   callout:
-    backgroundColor: "amber at 13%, clay at 11%, or lichen at 70%"
+    backgroundColor: "amber at 13%, danger at 11%, or violet-wash at 70%"
     rounded: "{rounded.lg}"
     padding: "10px 12px"
 ---
@@ -167,66 +165,67 @@ components:
 
 **Creative North Star: "A Mac app, laid open"**
 
-Quietwhile should feel like it shipped with the Mac. It is set in SF Pro and nothing else, and it builds hierarchy the way Apple's own apps do: bold titles, semibold headings, regular body text, and secondary text in a thinned ink. The window is one soft grey-green canvas on every page. It is never paper white, because the window stays open for hours. Moss is the only accent.
+Quietwhile should feel like it shipped with the Mac. It is set in SF Pro and nothing else, and it builds hierarchy the way Apple's own apps do: bold titles, semibold headings, regular body text, and secondary text in a soft ink. The window is one pale lilac canvas on every page, with deep violet text. Violet is the only accent. The colours are the same as the website's (`site/src/styles/base.css`); change them together.
 
 Nothing sits in a box. A page is a stack of bands lying on the canvas, divided by full-width hairlines. Two things side by side are divided by a vertical hairline. Settings are rows on the canvas with hairlines between them. The structure comes from type, alignment, hairlines and air, not from containers.
 
 The feel is calm and exact. Generous space, nothing shouting, and one filled button per screen. The countdown is the loudest thing in the app and should stay that way.
 
-It must never look like productivity SaaS (blue-purple dashboards, gradient hero numbers, grids of cards), like a web page (underlined links, spaced capitals as headings, a serif posing as editorial), or like a dashboard of white boxes.
+It must never look like productivity SaaS (gradient dashboards, gradient hero numbers, grids of cards), like a web page (underlined links, spaced capitals as headings, a serif posing as editorial), or like a dashboard of white boxes.
 
 **Key characteristics:**
 - SF Pro throughout, with tabular figures for anything that counts.
-- One canvas on every page, soft grey-green by day and charcoal after dark. No pure white anywhere large.
+- One canvas on every page, pale lilac by day and deep violet after dark. White is for things that sit on it, never for the page.
 - Bands and hairlines, never cards. The only tinted containers are callouts that need an answer.
-- Controls drawn the way AppKit draws them (raised segments on a sunken track, pop-up buttons, stock switches), but in moss instead of the Mac's accent colour.
+- Controls drawn the way AppKit draws them (raised segments on a sunken track, pop-up buttons, stock switches), but in violet instead of the Mac's accent colour.
 - A unified-toolbar top: the app's name beside the traffic lights, and a four-place tab bar under it.
 
 ## Colors
 
-A low-chroma palette: one moss accent, clay for regret, slate for rest, and amber for "needs your answer", on a canvas that only ever changes with the appearance, never with the page.
+The Lilac palette: one violet accent, raspberry for danger, blue for breaks, and amber for "needs your answer", on a canvas that only ever changes with the appearance, never with the page.
 
 ### Primary
-- **Deep Moss** (`moss-deep`, `moss-deep-dark`): the one voice. The filled primary button, the dial's progress arc, today's bar, text buttons ("Manage ›", "Open Quietwhile"), switches when on, selected schedule days.
-- **Moss** (`moss`, `moss-dark`): pressed primary buttons, past days' bars (at half strength), the current session bead.
-- **Lichen** (`lichen`, `lichen-dark`): pale moss for the Strict chip when on, selected break-suggestion chips, and the info callout.
-- **On Moss** (`on-moss`, `on-moss-dark`): words on a moss fill. White by day; near-black after dark, where the moss is light.
+- **Violet** (`violet`, `violet-dark`; `flAccentDeep`): the one voice. The filled primary button, focus outlines, the dial's progress arc, today's bar, text buttons ("Manage ›", "Open Quietwhile"), switches when on, selected schedule days.
+- **Quiet Violet** (`violet-quiet`, `violet-quiet-dark`; `flAccent`): pressed primary buttons, a hovered day's bar, the current session bead.
+- **Muted Violet** (`violet-muted`, `violet-muted-dark`; `flAccentMuted`): past days' bars. It is Quiet Violet at half strength on the canvas, mixed ahead rather than drawn translucent, so a goal or grid line passes behind a bar instead of showing through it. With Increase Contrast on it becomes Quiet Violet.
+- **Violet Wash** (`violet-wash`, `violet-wash-dark`; `flAccentSoft`): the accent at 16% on the canvas, for the Strict chip when on, selected break-suggestion chips, and the info callout.
+- **On Violet** (`on-violet`, `on-violet-dark`): words on a violet fill. White by day; ink after dark, where the violet is light.
 
 ### Secondary
-- **Clay** (fill) and **Clay Ink** (words): anything you would regret. Destructive buttons, the emergency exit, "Got stuck", abandoned blocks, "quitting ends its calls".
-- **Slate Rest** (fill) and **Slate Rest Ink** (words): breaks. The dial's arc and label during a break, the break guide, the status corner during a break. **Rest Surface** sits behind the break-guide preview in Settings.
+- **Danger** (`danger`, `danger-dark`), as fill and as words: anything you would regret. Destructive buttons, the emergency exit, "Got stuck", abandoned blocks, "quitting ends its calls".
+- **Rest** (`rest`, `rest-dark`), as fill and as words: breaks. The dial's arc and label during a break, the break guide, the status corner during a break. **Rest Surface** sits behind the break-guide preview in Settings.
 
 ### Tertiary
 - **Amber** (fill) and **Amber Ink** (words): needs your answer. A browser that hasn't allowed guarding (the dot on the Blocked tab, the line in the Focus page's guard row), the login hint on Schedules, "Made progress".
 
 ### Neutral
-- **Canvas** (`canvas`, `canvas-dark`): the window, every page, the same everywhere. `#E5E7E1` by day: a soft grey with moss in it, at about OKLCH L 0.92, well short of white.
+- **Canvas** (`canvas`, `canvas-dark`): the window, every page, the same everywhere. `#F8F4FF` by day, `#16121F` after dark.
 - **Surface** (`surface`, `surface-dark`): one step towards you, for the few things that float: the weekly chart's hover card and the floating HUD.
 - **Ink** (`ink`, `ink-dark`): primary text.
-- **Thinned Ink** (`thinned-ink`, `thinned-ink-dark`): secondary text, unselected tabs, column headings, captions. Ink at 68% by day and 62% after dark, which holds at least 4.5:1 on the canvas.
-- **Hairline**: every divider, band rule and column rule. Ink (or white) at 10%.
+- **Soft Ink** (`soft-ink`, `soft-ink-dark`): secondary text, unselected tabs, column headings, captions. Holds at least 4.5:1 on the canvas.
+- **Hairline**: every divider, band rule and column rule. Ink at 14%.
 - **Field** and **Field Edge**: text fields, pop-up buttons, the shortcut recorder. The edge is firmer than a hairline because it marks something you can type in or click.
 - **Sunken**: tracks pressed into the canvas. The tab bar, segmented controls, the search field, behaviour pills, unselected day chips, hovered rows.
-- **Chip** (`chip`, `chip-dark`): the selected tab or segment, and secondary buttons. A raised off-white, never pure white.
+- **Chip** (`chip`, `chip-dark`): the selected tab or segment, and secondary buttons. White by day.
 
 ### Named Rules
-**The No White Rule.** Nothing large is pure white. The canvas is grey-green, and the lightest thing on it (a chip, a field) is `#F7F8F4`. A page that glares has failed, however clean it looks.
+**The White Is Raised Rule.** White means something sits on the canvas: a field, a chip, a hover card. The page itself is always lilac.
 
 **The One Canvas Rule.** Every page has the same canvas. A page doesn't announce itself with a colour; its title and its tab do.
 
-**The One Voice Rule.** Deep Moss is the only filled accent on a screen, and a screen has one filled button. Everything else is a raised chip, quiet text, or a text button.
+**The One Voice Rule.** Violet is the only filled accent on a screen, and a screen has one filled button. Everything else is a raised chip, quiet text, or a text button.
 
-**The Ink Shade Rule.** Clay, amber and slate are fill colours. As words, glyphs or small dots, use their `-ink` shade, which clears 4.5:1 on the canvas.
+**The Ink Shade Rule.** Amber is a fill colour. As words, glyphs or small dots, use `amber-ink`, which clears 4.5:1 on the canvas. Danger and rest clear it as they are.
 
-**The Meaning Holds Rule.** Clay always means regret, slate always means rest, amber always means "needs your answer", and moss means focus and success. A check-in's outcome follows it: "Goal done" in moss, "Made progress" in amber, "Got stuck" in clay, never stuck in the colour of success.
+**The Meaning Holds Rule.** Danger always means regret, rest blue always means a break, amber always means "needs your answer", and violet means focus and success. A check-in's outcome follows it: "Goal done" in violet, "Made progress" in amber, "Got stuck" in danger, never stuck in the colour of success.
 
-**The Increase Contrast Rule.** With Increase Contrast on, thinned ink rises to 86%, hairlines to 40% and field edges to 50%. The faintness is a choice for calm, never a requirement.
+**The Increase Contrast Rule.** With Increase Contrast on, soft ink becomes ink at 86%, hairlines to 40% and field edges to 50%. The faintness is a choice for calm, never a requirement.
 
 ## Typography
 
 **Font:** SF Pro, the macOS system font, at every size. No serif, no custom face, no spaced capitals.
 
-**Character:** Apple's own hierarchy: weight and size together. Bold for titles and the time, semibold for headings, regular for everything you read, thinned ink for everything secondary. Numbers that count use tabular figures, so they never jitter.
+**Character:** Apple's own hierarchy: weight and size together. Bold for titles and the time, semibold for headings, regular for everything you read, soft ink for everything secondary. Numbers that count use tabular figures, so they never jitter.
 
 ### Hierarchy
 - **Timer** (700, tabular): the countdown. 64px in the dial and on overlays, 46px in the menu-bar popover, 30px in the HUD.
@@ -251,19 +250,19 @@ The main window (minimum 860 × 600, default 980 × 720) has no sidebar. The can
 
 **The top.** A 32px titlebar row holds the app's name (13px semibold) beside the traffic lights, where a unified toolbar puts its title; AppKit's own centred title is hidden. Under it, a 46px row holds the tab bar centred, with the status corner and the Settings gear on the right, 20px from the edge.
 
-**Pages.** Content is inset 28px from the window's sides. A page header is a large title, an optional callout-size subtitle, any switcher under it, and at most one primary action on the right. Below it, the page is a stack of bands with 22px of air above and below, divided by full-width hairlines. Two columns in a band sit 24px either side of a vertical hairline. Lists are tables: micro column headings over a hairline, rows 46–50px tall, a hairline under each row, a sunken background on hover.
+**Pages.** Content is inset 28px from the window's sides. A page header is a large title, an optional callout-size subtitle, any switcher under it, and at most one primary action on the right. Below it, the page is a stack of bands with 22px of air above and below, divided by full-width hairlines. Two columns in a band sit 24px either side of a vertical hairline. Lists are tables: micro column headings over a hairline, rows 46–50px tall, a hairline under each row, a sunken background on hover. A row never changes height or moves its text on hover. History groups its rows by day: the day and its focused time head the group and hold at the top while it scrolls, and a row leads with what the block was for.
 
 **Focus.** One open band: the dial and its beads on the left, and a 420px column on the right that reads top to bottom as set-up-then-commit: block length and Strict, goal and category, what the block guards, the full-width Start button, then a plain line saying what pressing it means. Below a hairline, the last 7 days and today's blocks sit side by side, divided by a vertical hairline.
 
 **Settings.** One 660px column, centred, as System Settings keeps its panes. Groups are separated by full-width hairlines; inside a group, rows have their title and description on the left and their control on the right.
 
-**Scrolling.** Scroll views fade their content out at the edges instead of cutting it, so nothing looks sliced where it passes under the header.
+**Scrolling.** Scroll views fade their content out at the edges instead of cutting it, so nothing looks sliced where it passes under the header. When macOS is set to always show scroll bars, the bar takes its width from what scrolls and not from the header above it. Use `FLScrollView`, and `flPinnedInset()` on anything pinned over it, so headings stay above their columns.
 
 Spacing follows a 4/8/16/24/32 scale.
 
 ## Elevation & Depth
 
-Mostly flat. Depth comes from tone: tracks are sunken into the canvas, and chips and fields sit a shade above it. Shadows are small, soft and only on things that are raised or float. Nothing glows. After dark, shadows go and edges do the work.
+Mostly flat. Depth comes from tone: tracks are sunken into the canvas, and chips and fields sit a shade above it, in white by day. Shadows are small, soft and only on things that are raised or float. Nothing glows. After dark, shadows go and edges do the work.
 
 ### Shadow Vocabulary
 - **Raised chip** (black 12–14%, 2–3px blur, 1px down): the selected tab or segment.
@@ -277,33 +276,37 @@ Mostly flat. Depth comes from tone: tracks are sunken into the canvas, and chips
 
 ## Shapes
 
-Anything you press is a capsule: buttons, the tab bar and its chips, badges, schedule day chips, behaviour pills. A segmented control is a rounded rectangle (9px track, 7px segment), as AppKit draws one. Fields, pop-ups and the shortcut recorder are 7px. Callouts are 10px. Corners are continuous curves throughout.
+Anything you press is a capsule: buttons, the tab bar and its chips, badges, schedule day chips, behaviour pills. A segmented control is a rounded rectangle (9px track, 7px segment, 2px between them), as AppKit draws one. Fields, the filter, pop-ups and the shortcut recorder are 7px. In the app pile, the gap cut around each icon follows the icon's own corner. Callouts are 10px. Corners are continuous curves throughout.
 
 The dial is a 9px ring with a round-capped arc. Chart bars are slim with 5px rounded tops only.
 
 ## Components
 
 ### Buttons
-- **Primary:** Deep Moss capsule, On Moss text, 40px (44px and full width for Start focus, 34px in page headers), the primary shadow; Moss when pressed; shrinks to 98% while held.
-- **Secondary:** a raised chip with a hairline edge and ink text (or slate for a break's own actions).
-- **Destructive:** as Secondary with Clay Ink text.
-- **Quiet:** thinned-ink text, no chrome; a sunken capsule while pressed.
-- **Text button:** Deep Moss, 13px medium, never underlined ("Manage ›", "Allow…", "Open Quietwhile"). It is a button, not a link.
+- **Primary:** Violet capsule, On Violet text, 40px (44px and full width for Start focus, 34px in page headers), the primary shadow; Quiet Violet when pressed.
+- **Secondary:** a raised chip with a hairline edge and ink text (or rest blue for a break's own actions).
+- **Destructive:** as Secondary with Danger text.
+- **Quiet:** soft ink text, no chrome; a sunken capsule under the pointer. One that starts a column has its words on the column's edge (`flFlushLeading()`), and the capsule hangs into the margin.
+- **Text button:** Violet, 13px medium, never underlined ("Manage ›", "Allow…", "Open Quietwhile"), with a sunken shape under the pointer. It is a button, not a link.
 - **Inline:** a small raised capsule, 26px, for actions inside a row ("Show me", "Check Now", "Export CSV").
-- **Disabled:** a sunken fill with faint thinned ink. It never looks pressable.
+- **Disabled:** a sunken fill with faint soft ink. It never looks pressable.
+- **Remove:** an icon in soft ink that turns Danger under the pointer (`FLRemoveButton`), so a list is never a column of red. Removing an app or a website offers Undo for ten seconds; deleting a schedule asks first.
+- **Press:** a button shrinks to 96% while held, or 98% when it is as wide as its column. With Reduce Motion on, only the colour changes.
+- **Reach:** small buttons take clicks past their edge: 6px around a text button, 4px around inline buttons, the Strict chip and the Settings gear. Use `flReach` inside the label and `flReachCancelled` on the button; a larger content shape alone does nothing on macOS. Two buttons' reach must never overlap.
 
 ### Segmented Controls
-- A sunken rounded track with a 2px inset; the selection is a raised chip with ink semibold text and the chip shadow, 26px tall. Unselected segments are thinned-ink medium.
+- A sunken rounded track with a 2px inset; the selection is a raised chip with ink semibold text and the chip shadow, 26px tall. Unselected segments are soft ink medium. Every segment is as wide as its semibold title, so the control keeps its size.
+- The chip slides to the new choice on the tab bar's spring, and just moves with Reduce Motion on. What the choice shows swaps at once.
 - An optional 6px Amber Ink dot after a segment's title means "needs your answer".
 - Arrow keys step through the choices; VoiceOver hears one picker.
 - Used instead of the stock picker, which paints the selection in the Mac's accent colour.
 
 ### Fields and Pop-ups
-- Field fill, 1px Field Edge, 7px radius, body text in ink. On focus the edge becomes Deep Moss at 1.5px over 0.12s, never the system accent.
+- Field fill, 1px Field Edge, 7px radius, body text in ink, placeholder in soft ink (`.flPrompt`). On focus the edge becomes Violet at 1.5px over 0.12s, never the system accent.
 - Pop-up buttons share the chrome, add the up-down chevron and a push-button shadow, and open a native menu. Lists of more than about five choices are pop-ups, not segmented controls.
 
 ### Switches
-The stock switch at small size, tinted Deep Moss.
+The stock switch at small size, tinted Violet.
 
 ### Navigation
 - **Tab bar:** four places in a sunken capsule: Focus, Blocked, Schedules, Stats. Each tab is an SF Symbol and a 13px semibold title, 30px tall. The selected tab is a raised chip that slides between tabs on a critically damped spring (0.32s), and just moves with Reduce Motion on.
@@ -312,48 +315,49 @@ The stock switch at small size, tinted Deep Moss.
 - **Settings:** a 32px round gear in the top right, sunken at rest, a raised chip when selected.
 
 ### Status Corner
-Where you stand, set as type. The streak figure in 13px bold, then "day streak · 1h 40m today" in thinned ink, shortening to fit beside the tabs. During focus, "Guarding" or "Strict" in Deep Moss and the countdown; during a break, "Break" in slate. Someone coming back gets "Last focus Fri · 2h 55m", never a verdict. Clicking goes to Focus.
+Where you stand, set as type. The streak figure in 13px bold, then "day streak · 1h 40m today" in soft ink, shortening to fit beside the tabs. During focus, "Guarding" or "Strict" in Violet and the countdown; during a break, "Break" in rest blue. Someone coming back gets "Last focus Fri · 2h 55m", never a verdict. Clicking goes to Focus.
 
 ### Focus Dial (signature)
-A 264px ring: a 9px track in ink at 7%, and a round-capped Deep Moss arc (slate during a break) from twelve o'clock. Inside, the phase ("Ready · 50 / 10") in 13px semibold, then the countdown at 64px bold with tabular figures and numeric transitions. The arc moves in 0.5s linear steps and holds still with Reduce Motion on. Below, session beads: 3px capsules in Deep Moss for done, Moss for current, hairline for to come.
+A 264px ring: a 9px track in ink at 7%, and a round-capped Violet arc (rest blue during a break) from twelve o'clock. Inside, the phase ("Ready · 50 / 10") in 13px semibold, then the countdown at 64px bold with tabular figures and numeric transitions. The arc moves in 0.5s linear steps and holds still with Reduce Motion on. Below, session beads: 3px capsules in Violet for done, a longer one in Quiet Violet for the focus block running now (never during a break), hairline for to come.
 
 ### Guard Row
-Directly above Start: the app pile, "Guards 3 apps and 3 websites" in 13px semibold (counts, because the icons already say which), the behaviour in one line ("Guard Screen · calls keep going"), and where websites are guarded. "Manage ›" on the right. An unguarded browser adds an amber line with "Allow…". During a break the row says what is free and until when.
+Directly above Start: the app pile, "Guards 3 apps and 3 websites" in 13px semibold (counts, because the icons already say which), the behaviour ("Guard Screen · calls keep going"), and where websites are guarded. These lines wrap; they are never cut, because the end is the part that matters ("ends its calls", "only"). "Manage ›" on the right. An unguarded browser adds an amber line with "Allow…". During a break the row says what is free and until when.
 
 ### Weekly Rhythm Chart
-Seven slim bars on a hairline baseline against a dotted daily-goal line labelled in the right gutter. Today is Deep Moss, past days Moss at half strength, future days dashed empty slots. A bar's value sits on a canvas-coloured pill, so the goal line passes behind it instead of through it. Hovering a day raises the hover card. Analytics' "Focus over time" follows the same grammar.
+Seven slim bars on a hairline baseline against a dotted daily-goal line labelled in the right gutter. Today is Violet, past days Muted Violet, future days dashed empty slots. A bar's value sits on a canvas-coloured pill, so the goal line passes behind it instead of through it. Hovering a day raises the hover card. Analytics' "Focus over time" follows the same grammar, with each date centred under its bar and today always labelled.
 
 ### Groups and Rows (Settings)
-A group is a 15px semibold heading, then rows on the canvas with hairlines between them, then a caption footnote. A row is a 13px title with an optional 12px thinned-ink description on the left, and its control (switch, pop-up, segmented control, inline button) on the right, at least 44px tall.
+A group is a 15px semibold heading, then rows on the canvas with hairlines between them, then a caption footnote. A row is a 13px title with an optional 12px soft ink description on the left, and its control (switch, pop-up, segmented control, inline button) on the right, at least 44px tall.
 
 ### Figures
 A label in micro, the number in Figure, an optional caption under it. A row of figures is divided by vertical hairlines, not boxed.
 
 ### Callouts
-The one tinted container: a 10px panel in amber (needs an answer), clay (something is wrong) or lichen (information), with its glyph, a headline, an optional description, and the one action that settles it. Used for browser permission and the schedules login hint.
+The one tinted container: a 10px panel in amber (needs an answer), danger (something is wrong) or violet wash (information), with its glyph, a headline, an optional description, and the one action that settles it. Used for browser permission and the schedules login hint.
 
 ### Menu-bar Popover
 A small Focus page, 300px wide, on the system's own popover material (so the panel and its arrow are one surface), following the app's appearance setting. The phase, the countdown at 46px, a progress bar while a block runs, the guard row, one full-width action (Start focus, End session, or a plain line when strict), then Today and Streak as figures divided by a hairline, and "Open Quietwhile" / "Pin HUD" as text buttons.
 
 ### Start and Strict
 - **Start focus** is the page's one filled button and answers Return, except while the goal is being typed.
-- **Strict** is a chip beside the block length: sunken with an open lock, or lichen with a closed moss lock when on. It is disabled when a strict run or schedule makes the block strict anyway.
+- **Strict** is a chip beside the block length, and beside a schedule's name: sunken with an open lock, or violet wash with a closed violet lock when on. It is disabled when a strict run or schedule makes the block strict anyway.
 - When the next block is strict, the button reads **Start strict block**, Return does nothing, and the line under it says when the block can be ended and how long the emergency exit waits.
 - While a block runs, the countdown is the loud thing: End session is secondary, Skip to break and +5 min are quiet.
 
 ### The Break
 - The right column becomes the break: "Try this" and its guide, what's free and until when, then quiet "Start next block" and "End session". Nothing during a break is a filled button.
-- The guide offers its own slate Start first; "Did it" appears once there is something to have done.
+- The guide does what its words say: a breathing suggestion carries its own count, and the circle follows it.
+- The guide offers its own rest blue Start first; "Did it" appears once there is something to have done.
 - The check-in is one tap: three outcomes, nothing preselected, saved on the pick.
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** set everything in SF Pro, with weight and size doing the hierarchy.
-- **Do** keep one canvas on every page and nothing large in pure white.
+- **Do** keep one lilac canvas on every page.
 - **Do** separate with hairlines and air: full-width rules between bands, vertical rules between columns, row rules in lists and groups.
 - **Do** put a setting's title and description on the left and its control on the right.
-- **Do** keep one filled Deep Moss button per screen.
+- **Do** keep one filled Violet button per screen.
 - **Do** use the app's controls (FLSegmentedControl, FLMenuPicker, FLSwitch, the field modifier, FLActionButtonStyle) so nothing shows up in the Mac's accent colour.
 - **Do** give every colour a light and a dark value and check both, including the popover.
 - **Do** say what a block guards, and that calls keep going, directly above Start.
@@ -361,11 +365,11 @@ A small Focus page, 300px wide, on the system's own popover material (so the pan
 
 ### Don't:
 - **Don't** put content in cards or boxes. A callout that needs an answer is the only tinted container.
-- **Don't** use pure white for a background, a page, or a large surface.
+- **Don't** use white for a page or a window background.
 - **Don't** change the canvas colour per page.
 - **Don't** use a serif, or uppercase-and-tracked labels, for headings.
-- **Don't** underline actions; a text button is moss text, nothing more.
-- **Don't** use clay, slate or amber for decoration; they mean regret, rest and needs-an-answer.
+- **Don't** underline actions; a text button is violet text, nothing more.
+- **Don't** use danger, rest or amber for decoration; they mean regret, rest and needs-an-answer.
 - **Don't** cut content off under the header; fade it.
 - **Don't** let a strict block start on Return, or make a running block's loudest control a way out.
 - **Don't** greet a returning person with zeros or a lapsed streak; lead with what they last did.

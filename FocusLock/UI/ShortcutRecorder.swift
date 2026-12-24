@@ -23,7 +23,7 @@ struct ShortcutRecorder: View {
                 if controller.hotkeyFailures.contains(action) {
                     Text("Another app already uses this")
                         .font(FLTypography.callout)
-                        .foregroundStyle(Color.flClayInk)
+                        .foregroundStyle(Color.flDanger)
                 } else if let hint {
                     Text(hint)
                         .font(FLTypography.callout)
@@ -38,8 +38,10 @@ struct ShortcutRecorder: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(Color.flInkSoft.opacity(0.7))
+                        .flReach(7)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(FLChipButtonStyle())
+                .flReachCancelled(7)
                 .help("Clear this shortcut")
                 .accessibilityLabel("Clear the \(action.title) shortcut")
             }

@@ -12,10 +12,10 @@ struct NotchMoment: Equatable, Identifiable {
         /// The island is always black, so these are the dark-mode pigments.
         var color: Color {
             switch self {
-            case .focus: return Color(red: 0x7F / 255, green: 0xAE / 255, blue: 0x88 / 255)
-            case .rest: return Color(red: 0x8E / 255, green: 0xB1 / 255, blue: 0xC4 / 255)
+            case .focus: return Color(red: 0xB7 / 255, green: 0x9C / 255, blue: 0xFF / 255)
+            case .rest: return Color(red: 0x8F / 255, green: 0xC7 / 255, blue: 0xF0 / 255)
             case .finalMinute: return Color(red: 0xD2 / 255, green: 0xA8 / 255, blue: 0x62 / 255)
-            case .done: return Color(red: 0xE9 / 255, green: 0xE5 / 255, blue: 0xD9 / 255)
+            case .done: return Color(red: 0xF1 / 255, green: 0xEC / 255, blue: 0xFC / 255)
             }
         }
     }
@@ -249,7 +249,7 @@ private struct IslandButtonStyle: ButtonStyle {
 
     private var foreground: Color {
         switch role {
-        case .primary: return .black
+        case .primary: return Color(red: 0x1C / 255, green: 0x12 / 255, blue: 0x33 / 255)
         case .secondary: return .white
         case .quiet: return .white.opacity(0.55)
         }

@@ -23,7 +23,7 @@ struct SchedulesView: View {
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ScrollView {
+                FLScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         if !controller.launchAtLogin {
                             loginHint
@@ -39,7 +39,7 @@ struct SchedulesView: View {
 
                         FLRule()
 
-                        Text("Inside a window, each break rolls straight into the next block. Stopping a session skips the rest of that window; the next one starts as normal. A block still running when the window closes gets to finish.")
+                        Text("Inside a window, each break rolls straight into the next block. Stopping a session skips the rest of that window; the next one starts as normal. A block still running when the window closes gets to finish. Strict means its focus blocks can’t be ended, skipped or quit.")
                             .font(FLTypography.caption)
                             .foregroundStyle(Color.flInkSoft)
                             .fixedSize(horizontal: false, vertical: true)
@@ -82,63 +82,73 @@ private struct ScheduleRow: View {
     private static let weekdayOrder = [2, 3, 4, 5, 6, 7, 1]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 12) {
-                TextField("Name", text: binding(\.name))
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                TextField("Name", text: binding(\.name), prompt: .flPrompt("Name"))
                     .font(.system(size: 15, weight: .semibold))
                     .flField(width: 220)
 
-                Spacer()
+                FLStrictChip(isOn: schedule.strict, accessibilityLabel: "Strict blocks for \(schedule.name)") {
+                    binding(\.strict).wrappedValue.toggle()
+                }
+                .help(schedule.strict
+                      ? "This schedule’s focus blocks can’t be ended early. Click to make them normal blocks."
+                      : "Make this schedule’s focus blocks strict: they can’t be ended early")
 
                 if controller.activeScheduleOccurrence?.schedule.id == schedule.id {
                     FLBadge(text: "On now")
                 }
 
-                Button {
+                Spacer()
+
+                FLRemoveButton(systemImage: "trash", label: "Delete \(schedule.name)") {
                     controller.requestRemoveSchedule(schedule)
-                } label: {
-                    Image(systemName: "trash")
-                        .font(.system(size: 12.5))
-                        .foregroundStyle(Color.flClayInk)
-                        .frame(width: 28, height: 28)
-                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .help("Delete \(schedule.name)")
-                .accessibilityLabel("Delete \(schedule.name)")
 
                 FLSwitch(isOn: binding(\.isEnabled), label: "Enable \(schedule.name)")
             }
 
-            HStack(spacing: 6) {
-                ForEach(Self.weekdayOrder, id: \.self) { weekday in
-                    dayChip(weekday)
+            // The days and the hours are one sentence, so one line while the
+            // window has room for it.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: FLSpacing.lg) {
+                    days
+                    hours
+                }
+                VStack(alignment: .leading, spacing: 12) {
+                    days
+                    hours
                 }
             }
+            // Only the plan fades when it's off; its switch stays plain to
+            // see, being the way back on.
+            .opacity(schedule.isEnabled ? 1 : 0.55)
+        }
+        .animation(FLAnimation.quick, value: schedule.isEnabled)
+    }
 
-            HStack(spacing: 18) {
-                timePicker("From", minute: binding(\.startMinute))
-                timePicker("To", minute: binding(\.endMinute))
-                Text(durationLabel)
-                    .font(FLTypography.caption)
-                    .foregroundStyle(Color.flInkSoft)
-                Spacer()
-            }
-
-            HStack(alignment: .center, spacing: FLSpacing.md) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Strict blocks")
-                        .font(FLTypography.body)
-                        .foregroundStyle(Color.flInk)
-                    Text("No ending, skipping, or quitting during this schedule's focus blocks.")
-                        .font(FLTypography.callout)
-                        .foregroundStyle(Color.flInkSoft)
-                }
-                Spacer(minLength: FLSpacing.md)
-                FLSwitch(isOn: binding(\.strict), label: "Strict blocks for \(schedule.name)")
+    private var days: some View {
+        HStack(spacing: 6) {
+            ForEach(Self.weekdayOrder, id: \.self) { weekday in
+                dayChip(weekday)
             }
         }
-        .opacity(schedule.isEnabled ? 1 : 0.6)
+    }
+
+    private var hours: some View {
+        HStack(spacing: 10) {
+            FLTimePicker(label: "From", minute: binding(\.startMinute), showsLabel: false)
+            Text("to")
+                .font(FLTypography.body)
+                .foregroundStyle(Color.flInkSoft)
+                .accessibilityHidden(true)
+            FLTimePicker(label: "To", minute: binding(\.endMinute), showsLabel: false)
+            Text(durationLabel)
+                .font(FLTypography.callout)
+                .monospacedDigit()
+                .foregroundStyle(Color.flInkSoft)
+                .fixedSize()
+        }
     }
 
     private var durationLabel: String {
@@ -164,15 +174,14 @@ private struct ScheduleRow: View {
                 .foregroundStyle(isOn ? Color.flOnAccent : Color.flInkSoft)
                 .frame(width: 44, height: 26)
                 .background(Capsule().fill(isOn ? Color.flAccentDeep : Color.flSunken))
-                .contentShape(Capsule())
+                // To the middle of the gaps either side, and taller.
+                .flReach(3)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(FLChipButtonStyle())
+        .flReachCancelled(3)
+        .animation(FLAnimation.quick, value: isOn)
         .accessibilityLabel(Calendar.current.weekdaySymbols[weekday - 1])
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
-    }
-
-    private func timePicker(_ label: String, minute: Binding<Int>) -> some View {
-        FLTimePicker(label: label, minute: minute)
     }
 
     private func binding<Value>(_ keyPath: WritableKeyPath<FocusSchedule, Value>) -> Binding<Value> {

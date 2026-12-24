@@ -227,6 +227,51 @@ final class BreakSuggestionTests: XCTestCase {
         XCTAssertEqual(kind(Context(cycle: 3, breakMinutes: 5, previous: .water, passedOver: [.water]), settings), .water)
     }
 
+    /// The guide acts out the count the words promise, so each breathing
+    /// suggestion carries its own.
+    func testEachBreathingSuggestionCarriesItsOwnCount() {
+        let first = BreakSuggestions.suggestion(of: .breathe, cycle: 1)
+        let second = BreakSuggestions.suggestion(of: .breathe, cycle: 2)
+        XCTAssertEqual(first?.title, "Box breathing")
+        XCTAssertEqual(first?.breathing, .box)
+        XCTAssertEqual(second?.title, "Long exhale")
+        XCTAssertEqual(second?.breathing, .longExhale)
+        XCTAssertNil(BreakSuggestions.suggestion(of: .water, cycle: 1)?.breathing)
+    }
+
+    func testBreathingCounts() {
+        XCTAssertEqual(BreathingPattern.box.count, "4·4·4·4")
+        XCTAssertEqual(BreathingPattern.box.duration, 64)
+        XCTAssertEqual(BreathingPattern.longExhale.count, "4·8")
+        XCTAssertEqual(BreathingPattern.longExhale.duration, 60)
+    }
+
+    func testBoxBreathingStepsThroughTheFourSides() {
+        let steps = [0, 4, 8, 12].map { BreathingPattern.box.moment(at: TimeInterval($0)).step }
+        XCTAssertEqual(steps, [.breatheIn, .holdFull, .breatheOut, .holdEmpty])
+    }
+
+    func testLongExhaleSkipsTheHoldsItDoesNotHave() {
+        let pattern = BreathingPattern.longExhale
+        XCTAssertEqual(pattern.moment(at: 3.5).step, .breatheIn)
+        let out = pattern.moment(at: 4)
+        XCTAssertEqual(out.step, .breatheOut)
+        XCTAssertEqual(out.secondsLeft, 8)
+        XCTAssertEqual(pattern.moment(at: 12).step, .breatheIn)
+        XCTAssertEqual(pattern.moment(at: 12).round, 2)
+    }
+
+    func testBreathingEndsInItsLastRound() {
+        for pattern in [BreathingPattern.box, .longExhale] {
+            for elapsed in [pattern.duration, pattern.duration + 30] {
+                let end = pattern.moment(at: elapsed)
+                XCTAssertEqual(end.round, pattern.rounds)
+                XCTAssertEqual(end.secondsLeft, 1)
+            }
+            XCTAssertEqual(pattern.moment(at: -1).round, 1)
+        }
+    }
+
     func testEveryoneWithAllSixOnGetsPushUpsAndSquats() throws {
         let allSix = #"{"enabled":true,"kinds":["breathe","eyes","posture","stretch","walk","water"]}"#
         let upgraded = try JSONDecoder().decode(BreakSuggestionSettings.self, from: Data(allSix.utf8))

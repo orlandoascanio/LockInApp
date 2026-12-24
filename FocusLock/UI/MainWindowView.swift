@@ -91,6 +91,7 @@ struct MainWindowView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .flScrollGutterHost()
         }
         // The top bar starts at the window's top edge, so the title shares
         // the titlebar with the traffic lights.
@@ -149,7 +150,7 @@ extension MainPage {
 /// or streak) and Settings on the right.
 private struct MainTopBar: View {
     @EnvironmentObject private var controller: MenuBarController
-    @Namespace private var selection
+    @Namespace private var tabs
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Stats opens on whichever of its views you last had.
     @State private var lastStatsPage: MainPage = .analytics
@@ -202,17 +203,26 @@ private struct MainTopBar: View {
                 tab(page)
             }
         }
+        // One chip behind the tabs, moved to whichever is open.
+        .background {
+            if MainPage.tabBar.contains(controller.page.tab) {
+                Capsule()
+                    .fill(Color.flTabSelected)
+                    .shadow(color: .black.opacity(0.12), radius: 3, y: 1)
+                    .matchedGeometryEffect(id: controller.page.tab, in: tabs, isSource: false)
+            }
+        }
         .padding(3)
         .background(
             Capsule()
                 .fill(Color.flSunken)
         )
         .onMoveCommand { direction in
-            let tabs = MainPage.tabBar
-            guard let index = tabs.firstIndex(of: controller.page.tab) else { return }
+            let pages = MainPage.tabBar
+            guard let index = pages.firstIndex(of: controller.page.tab) else { return }
             switch direction {
-            case .left where index > 0: select(tabs[index - 1])
-            case .right where index < tabs.count - 1: select(tabs[index + 1])
+            case .left where index > 0: select(pages[index - 1])
+            case .right where index < pages.count - 1: select(pages[index + 1])
             default: break
             }
         }
@@ -261,14 +271,7 @@ private struct MainTopBar: View {
             .foregroundStyle(isSelected ? Color.flTabSelectedInk : Color.flInkSoft)
             .padding(.horizontal, 14)
             .frame(height: 30)
-            .background {
-                if isSelected {
-                    Capsule()
-                        .fill(Color.flTabSelected)
-                        .shadow(color: .black.opacity(0.12), radius: 3, y: 1)
-                        .matchedGeometryEffect(id: "tab", in: selection)
-                }
-            }
+            .matchedGeometryEffect(id: page, in: tabs)
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -302,6 +305,7 @@ private struct MainTopBar: View {
     }
 
     @State private var isStatusHovered = false
+    @State private var isSettingsHovered = false
 
     private func statusLine(_ after: String?) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 5) {
@@ -342,9 +346,9 @@ private struct MainTopBar: View {
             let label = controller.snapshot.isStrict ? "Strict" : "Guarding"
             return Status(before: label, figure: countdown, tint: .flAccentDeep)
         case .break:
-            return Status(before: "Break", figure: countdown, tint: .flRestInk)
+            return Status(before: "Break", figure: countdown, tint: .flRest)
         case .breakEnded:
-            return Status(before: "Break done", tint: .flRestInk)
+            return Status(before: "Break done", tint: .flRest)
         default:
             let streak = controller.streak
             let minutes = controller.sessionStats.focusMinutesToday
@@ -386,16 +390,20 @@ private struct MainTopBar: View {
         } label: {
             Image(systemName: "gearshape")
                 .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(isSelected ? Color.flTabSelectedInk : Color.flInkSoft)
+                .foregroundStyle(isSelected || isSettingsHovered ? Color.flTabSelectedInk : Color.flInkSoft)
                 .frame(width: 32, height: 32)
                 .background(
                     Circle()
                         .fill(isSelected ? Color.flTabSelected : Color.flSunken)
                         .shadow(color: .black.opacity(isSelected ? 0.12 : 0), radius: 3, y: 1)
                 )
-                .contentShape(Circle())
+                // 40px to click; the status beside it stops 8px short.
+                .flReach(4)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(FLChipButtonStyle())
+        .flReachCancelled(4)
+        .onHover { isSettingsHovered = $0 }
+        .animation(FLAnimation.quick, value: isSettingsHovered)
         .help("Settings (⌘,)")
         .accessibilityLabel("Settings")
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
@@ -431,6 +439,7 @@ struct StatsHeader<Trailing: View>: View {
         .padding(.horizontal, FLLayout.pageInset)
         .padding(.top, 14)
         .padding(.bottom, 18)
+        .flPinnedInset()
     }
 }
 
@@ -481,6 +490,7 @@ struct FocusPageView: View {
 
 
     @State private var showingEscape = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// While the goal is being typed, Return belongs to the text field.
     @State private var isTypingGoal = false
 
@@ -523,7 +533,7 @@ struct FocusPageView: View {
                 FLSessionBeads(
                     total: beadTotal,
                     completed: controller.sessionStats.sessionsCompletedToday,
-                    isRunning: controller.isSessionActive
+                    isRunning: controller.snapshot.phase == .focus
                 )
             }
             .frame(maxWidth: .infinity)
@@ -559,20 +569,21 @@ struct FocusPageView: View {
                 if let message = controller.focusMessage {
                     Text(message)
                         .font(FLTypography.callout)
-                        .foregroundStyle(Color.flClayInk)
+                        .foregroundStyle(Color.flDanger)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(width: 420, alignment: .leading)
         }
         .padding(.horizontal, FLLayout.pageInset)
-        .padding(.top, 14)
-        .padding(.bottom, 30)
+        // Even above and below: the dial hangs clear of the tab bar.
+        .padding(.top, 22)
+        .padding(.bottom, 24)
     }
 
     private var beadTotal: Int {
         let completed = controller.sessionStats.sessionsCompletedToday
-        return max(4, completed + (controller.isSessionActive ? 1 : 0))
+        return max(4, completed + (controller.snapshot.phase == .focus ? 1 : 0))
     }
 
     private var phaseLabel: String {
@@ -618,7 +629,12 @@ struct FocusPageView: View {
                     options: FocusPreset.allCases,
                     selection: Binding(
                         get: { controller.preset },
-                        set: { controller.selectPreset($0) }
+                        set: { preset in
+                            // Custom adds a row; the ones under it make room.
+                            withAnimation(reduceMotion ? nil : FLAnimation.standard) {
+                                controller.selectPreset(preset)
+                            }
+                        }
                     ),
                     title: \.title,
                     accessibilityLabel: "Block length"
@@ -649,6 +665,7 @@ struct FocusPageView: View {
                         range: 0...60
                     )
                 }
+                .transition(.opacity)
             }
         }
     }
@@ -660,30 +677,14 @@ struct FocusPageView: View {
         let isOn = controller.nextBlockIsStrict
         let isForced = controller.nextBlockStrictIsForced
 
-        return Button {
+        return FLStrictChip(isOn: isOn, accessibilityLabel: "Strict block") {
             controller.nextBlockStrictChoice = !isOn
-        } label: {
-            HStack(spacing: 5) {
-                Image(systemName: isOn ? "lock.fill" : "lock.open")
-                    .font(.system(size: 10.5, weight: .semibold))
-                Text("Strict")
-                    .font(.system(size: 12.5, weight: .semibold))
-            }
-            .foregroundStyle(isOn ? Color.flAccentDeep : Color.flInkSoft)
-            .padding(.horizontal, 12)
-            .frame(height: 28)
-            .background(Capsule().fill(isOn ? Color.flAccentSoft : Color.flSunken))
-            .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
         .disabled(isForced)
         .help(isForced
               ? "This block is strict because the run or schedule it belongs to is"
               : isOn ? "This block can’t be ended early. Click to make it a normal block."
                      : "Make this block strict: it can’t be ended early")
-        .accessibilityLabel("Strict block")
-        .accessibilityValue(isOn ? "On" : "Off")
-        .accessibilityAddTraits(.isToggle)
     }
 
     /// What the block takes away, said before you start it, in one well:
@@ -735,10 +736,11 @@ struct FocusPageView: View {
 
                     Text(guardPromise.text)
                         .font(FLTypography.callout)
-                        .foregroundStyle(guardPromise.isWarning ? Color.flClayInk : Color.flInkSoft)
-                        .lineLimit(isOnBreak ? 2 : 1)
-                        .truncationMode(.tail)
-                        .fixedSize(horizontal: false, vertical: isOnBreak)
+                        .foregroundStyle(guardPromise.isWarning ? Color.flDanger : Color.flInkSoft)
+                        // Never cut: the end of the line is the part that
+                        // says what happens to your call.
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
 
                     if !isOnBreak {
                         WebsiteProtectionAvailabilityNote(permissions: controller.permissions)
@@ -809,7 +811,7 @@ struct FocusPageView: View {
         if let caller = controller.activeBlockedApps.first(where: {
             $0.isCallingApp && $0.effectiveBehavior(default: mode) == .quitApp
         }) {
-            return ("\(caller.name) quits if opened, which ends any call it’s on", true)
+            return ("Opening \(caller.name) ends its calls", true)
         }
         switch mode {
         case .guardScreen:
@@ -890,6 +892,7 @@ struct FocusPageView: View {
                         controller.requestSkipPhase()
                     }
                     .buttonStyle(FLActionButtonStyle(variant: .quiet, minHeight: 32))
+                    .flFlushLeading()
 
                     Button("End session") {
                         controller.requestStopSession()
