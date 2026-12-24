@@ -1226,6 +1226,9 @@ final class MenuBarController: NSObject, ObservableObject {
             activeScheduleOccurrence = occurrence
         }
         guard let occurrence, !dismissedScheduleKeys.contains(occurrence.key), !scheduleWaitsForEdits else { return }
+        // An empty desk gets no focus logged; the block starts when someone is
+        // back at it.
+        guard !isUnattended else { return }
 
         switch snapshot.phase {
         case .idle, .completed, .cancelled:
@@ -2083,7 +2086,7 @@ final class MenuBarController: NSObject, ObservableObject {
         }
 
         // Inside a schedule window the next block is the schedule's call.
-        if scheduleWantsNextBlock {
+        if scheduleWantsNextBlock, !isUnattended {
             startFocus()
             return
         }
@@ -2149,7 +2152,7 @@ final class MenuBarController: NSObject, ObservableObject {
             // the desk is empty. Starting a block now would log focus that never
             // happened, so hold the takeover and hand out a fresh countdown when
             // they come back to it.
-            guard systemIdleSeconds < Self.unattendedIdleSeconds else {
+            guard !isUnattended else {
                 autoResumeAnchor = now.addingTimeInterval(-config.autoResume.graceSeconds)
                 FocusLockLog.debug("autopilot held: no input for \(Int(systemIdleSeconds))s")
                 return
@@ -2165,6 +2168,10 @@ final class MenuBarController: NSObject, ObservableObject {
     /// Long enough that sitting through a video without touching anything does
     /// not read as absence.
     private static let unattendedIdleSeconds: TimeInterval = 25 * 60
+
+    private var isUnattended: Bool {
+        systemIdleSeconds >= Self.unattendedIdleSeconds
+    }
 
     private var systemIdleSeconds: TimeInterval {
         guard let anyInputEvent = CGEventType(rawValue: ~0) else {
