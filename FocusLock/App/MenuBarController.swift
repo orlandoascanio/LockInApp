@@ -170,6 +170,10 @@ final class MenuBarController: NSObject, ObservableObject {
     /// When the Mac was last put to sleep by someone at it. Falling asleep on
     /// its own leaves this empty: they may be reading, with the timer running.
     private var sleptAt: Date?
+    private var isAsleep = false
+    /// Set by a sleep, however it came about; cleared once autopilot has made
+    /// sure of a full countdown.
+    private var autoResumeSleptThrough = false
     private var sleepObservers: [NSObjectProtocol] = []
     private var statusItem: NSStatusItem?
     private let popover = NSPopover()
@@ -1935,13 +1939,17 @@ final class MenuBarController: NSObject, ObservableObject {
         sleepObservers = [
             center.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated {
-                    guard let self, self.systemIdleSeconds < 60 else { return }
-                    self.sleptAt = Date()
+                    guard let self else { return }
+                    self.isAsleep = true
+                    if self.systemIdleSeconds < 60 {
+                        self.sleptAt = Date()
+                    }
                 }
             },
             center.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated {
                     self?.tick()
+                    self?.isAsleep = false
                     self?.sleptAt = nil
                 }
             }
@@ -1951,8 +1959,11 @@ final class MenuBarController: NSObject, ObservableObject {
     private func tick(now: Date = Date()) {
         let phaseBeforeTick = timerEngine.snapshot.phase
         // The first tick after a sleep can come before the wake notice does.
-        if let sleptAt, now.timeIntervalSince(lastTickAt) > 60 {
-            timerEngine.endFocusAsleep(since: sleptAt, now: now)
+        if isAsleep, now.timeIntervalSince(lastTickAt) > 60 {
+            autoResumeSleptThrough = true
+            if let sleptAt {
+                timerEngine.endFocusAsleep(since: sleptAt, now: now)
+            }
         }
         lastTickAt = now
         timerEngine.refresh()
@@ -2087,7 +2098,13 @@ final class MenuBarController: NSObject, ObservableObject {
             return
         }
 
-        let anchor = autoResumeAnchor ?? breakEndedAt
+        var anchor = autoResumeAnchor ?? breakEndedAt
+        // Nobody saw a countdown that ran out in the Mac's sleep, so opening
+        // the lid gets a whole one instead of a block that has already begun.
+        if autoResumeSleptThrough {
+            anchor = max(anchor, now.addingTimeInterval(-config.autoResume.graceSeconds))
+            autoResumeSleptThrough = false
+        }
         autoResumeAnchor = anchor
 
         let awayMinutes = Int(max(0, now.timeIntervalSince(breakEndedAt)) / 60)
