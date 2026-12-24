@@ -650,15 +650,17 @@ final class MenuBarController: NSObject, ObservableObject {
 
     /// Quitting mid-session ends it: stop guarding and record an interrupted
     /// focus block as abandoned before the process exits. A strict block is
-    /// left on disk instead, so the relaunch picks it back up.
+    /// left on disk instead, so the relaunch picks it back up. Its break is
+    /// not: quitting there ends the run, and nothing may reopen it.
     func handleAppWillTerminate() {
         flushFocusTime()
         blocker.stop()
         websiteGuard.stop(waitUntilRestored: true)
         pinnedHUD.dismiss()
         hotkeys.unregisterAll()
-        if !snapshot.isStrict {
+        if !isStrictLocked {
             timerEngine.recordAbandonmentIfNeeded()
+            watchdog.disarm()
         }
     }
 
