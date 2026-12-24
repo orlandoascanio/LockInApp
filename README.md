@@ -160,7 +160,7 @@ Every release must attach three files: the versioned DMG, `Quietwhile.dmg` (the 
 
 ```bash
 git push origin main vX.Y.Z
-gh release create vX.Y.Z build/release/Quietwhile-X.Y.Z.dmg build/release/Quietwhile.dmg build/release/appcast.xml --title "Quietwhile X.Y.Z"
+gh release create vX.Y.Z build/release/Quietwhile-X.Y.Z.dmg build/release/Quietwhile.dmg build/release/appcast.xml --title "Quietwhile X.Y.Z" --notes-file build/release/Quietwhile-X.Y.Z.md
 ```
 
 ## Blocking behavior

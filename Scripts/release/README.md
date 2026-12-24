@@ -43,21 +43,26 @@ them.
 
 ## 4. Each release
 
+In `CHANGELOG.md`, rename `## Unreleased` to `## X.Y.Z (YYYY-MM-DD)` and commit
+it. People see that section when the app offers them the update. Then:
+
 ```bash
 git tag vX.Y.Z
 Scripts/release.sh
 git push origin main vX.Y.Z
-gh release create vX.Y.Z build/release/Quietwhile-X.Y.Z.dmg build/release/Quietwhile.dmg build/release/appcast.xml --title "Quietwhile X.Y.Z"
+gh release create vX.Y.Z build/release/Quietwhile-X.Y.Z.dmg build/release/Quietwhile.dmg build/release/appcast.xml --title "Quietwhile X.Y.Z" --notes-file build/release/Quietwhile-X.Y.Z.md
 ```
 
 Push the tag before `gh release create`. Otherwise `gh` creates the tag on
 whatever `main` is on GitHub, which may not be the commit the DMG was built
 from.
 
-`release.sh` refuses to run on uncommitted changes, an untagged commit, or
-missing credentials, before it spends any time building. It archives with
-Developer ID and a secure timestamp, packages a DMG, notarizes and staples it,
-signs it for Sparkle, and writes `appcast.xml`.
+`release.sh` refuses to run on uncommitted changes, an untagged commit, a
+version with no section in `CHANGELOG.md`, or missing credentials, before it
+spends any time building. It archives with Developer ID and a secure timestamp,
+packages a DMG, notarizes and staples it, signs it for Sparkle, and writes
+`appcast.xml` with the changelog section inside. The same section goes to
+`Quietwhile-X.Y.Z.md`, which `--notes-file` uses as the GitHub release notes.
 
 `Quietwhile.dmg` is the same DMG without the version in its name. Attaching it to
 every release keeps
