@@ -307,7 +307,6 @@ public final class TimerEngine {
         try? stateStore.saveSessionState(breakState)
 
         if lastPersistedPhase != .break {
-            notificationService.focusCompleted()
             notificationService.breakStarted(minutes: breakState.breakMinutes, cycle: breakState.currentCycle)
         }
 

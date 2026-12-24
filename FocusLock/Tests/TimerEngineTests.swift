@@ -43,7 +43,7 @@ final class TimerEngineTests: XCTestCase {
         XCTAssertEqual(history.first?.durationMinutes, 25)
         XCTAssertEqual(history.first?.blockedAppsCount, 3)
         XCTAssertEqual(history.first?.strictMode, true)
-        XCTAssertTrue(notifications.events.contains("breakEnded"))
+        XCTAssertEqual(notifications.events, ["focusStarted:25", "breakStarted:5", "breakEnded"], "each moment gets one banner")
     }
 
     func testRelaunchDuringFocusLogsAbandonedSessionAndStartsFresh() throws {
