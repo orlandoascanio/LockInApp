@@ -334,11 +334,13 @@ private struct CheckInView: View {
                     .flField()
                     .onChange(of: note) { _, value in note = String(value.prefix(500)) }
                 Button("Save note") {
-                    controller.saveCheckIn(outcome: outcome ?? .progress, note: note)
+                    if let outcome {
+                        controller.saveCheckIn(outcome: outcome, note: note)
+                    }
                     isWritingNote = false
                 }
                 .buttonStyle(FLInlineButtonStyle())
-            } else {
+            } else if outcome != nil {
                 Button(note.isEmpty ? "Add a note" : "Edit note") {
                     isWritingNote = true
                 }
