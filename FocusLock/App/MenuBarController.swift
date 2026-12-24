@@ -162,6 +162,10 @@ final class MenuBarController: NSObject, ObservableObject {
     private var lastWebsiteCheck = Date.distantPast
     private var unreadableBrowsersNoticed: Set<SupportedBrowser> = []
     private var lastScheduleCheck = Date.distantPast
+    /// A schedule that covers this moment waits this long after its last
+    /// change, or adding one would start focus while its hours are being set.
+    private static let scheduleEditGrace: TimeInterval = 60
+    @Published private var lastScheduleEditAt: Date?
     private var lastWidgetSnapshot: WidgetSnapshot?
     private var widgetCommandObserver: DarwinNotificationObserver?
 
@@ -1143,7 +1147,15 @@ final class MenuBarController: NSObject, ObservableObject {
 
     // MARK: - Schedules
 
+    /// The open window is holding its first block back because a schedule was
+    /// only just changed.
+    var scheduleWaitsForEdits: Bool {
+        guard let lastScheduleEditAt, !isSessionActive, scheduleWantsNextBlock else { return false }
+        return Date().timeIntervalSince(lastScheduleEditAt) < Self.scheduleEditGrace
+    }
+
     func addSchedule() {
+        lastScheduleEditAt = Date()
         config.schedules.append(FocusSchedule(name: config.schedules.isEmpty ? "Work" : "Schedule \(config.schedules.count + 1)"))
         saveConfig()
         publishWidgetSnapshot()
@@ -1158,6 +1170,7 @@ final class MenuBarController: NSObject, ObservableObject {
             return
         }
         config.schedules[index] = schedule
+        lastScheduleEditAt = Date()
         saveConfig()
         syncWatchdog()
         publishWidgetSnapshot()
@@ -1212,7 +1225,7 @@ final class MenuBarController: NSObject, ObservableObject {
         if occurrence != activeScheduleOccurrence {
             activeScheduleOccurrence = occurrence
         }
-        guard let occurrence, !dismissedScheduleKeys.contains(occurrence.key) else { return }
+        guard let occurrence, !dismissedScheduleKeys.contains(occurrence.key), !scheduleWaitsForEdits else { return }
 
         switch snapshot.phase {
         case .idle, .completed, .cancelled:

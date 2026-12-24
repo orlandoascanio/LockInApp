@@ -53,6 +53,9 @@ struct SchedulesView: View {
 
     private var subtitle: String {
         if let active = controller.activeScheduleOccurrence {
+            if controller.scheduleWaitsForEdits {
+                return "\(active.schedule.name) starts a minute after your last change"
+            }
             return "\(active.schedule.name) is on until \(MenuBarController.shortTime(active.end))"
         }
         if let next = controller.nextScheduleOccurrence {
