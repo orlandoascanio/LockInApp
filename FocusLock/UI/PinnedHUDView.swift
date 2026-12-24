@@ -56,6 +56,10 @@ struct PinnedHUDView: View {
     let menu: () -> NSMenu
 
     @State private var pulse = 0.0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// How far the time swells with the pulse; its colour still flashes.
+    private var swell: Double { reduceMotion ? 1 : 1 + 0.12 * pulse }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: model.isExpanded ? FLRadius.xl : Self.compactSize.height / 2, style: .continuous)
@@ -107,7 +111,7 @@ struct PinnedHUDView: View {
                 .font(FLTypography.timer(18))
                 .monospacedDigit()
                 .foregroundStyle(model.tone.digits)
-                .scaleEffect(1 + 0.12 * pulse)
+                .scaleEffect(swell)
                 .accessibilityLabel("\(model.countdown) remaining")
         }
         .allowsHitTesting(false)
@@ -122,7 +126,7 @@ struct PinnedHUDView: View {
                 .font(FLTypography.timer(24))
                 .monospacedDigit()
                 .foregroundStyle(model.tone.digits)
-                .scaleEffect(1 + 0.12 * pulse)
+                .scaleEffect(swell)
                 .accessibilityLabel("\(model.countdown) remaining")
                 .allowsHitTesting(false)
 
