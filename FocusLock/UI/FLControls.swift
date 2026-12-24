@@ -202,7 +202,6 @@ struct FLTimePicker: View {
 }
 
 /// Strict, on or off: an open lock on a sunken chip, or a closed violet one.
-/// The same chip wherever a block or a schedule is set up.
 struct FLStrictChip: View {
     let isOn: Bool
     let accessibilityLabel: String

@@ -32,7 +32,7 @@ struct MenuBarPopoverView: View {
             HStack(spacing: 14) {
                 tile(
                     label: "Today",
-                    value: FLWeeklyRhythm.duration(controller.sessionStats.focusMinutesToday),
+                    value: RunRecap.duration(controller.sessionStats.focusMinutesToday),
                     detail: blocksToday
                 )
                 FLColumnRule()

@@ -4,16 +4,12 @@ import SwiftUI
 
 /// A break suggestion you can do along with, rather than read about: a
 /// breathing circle, a 20-second ring for your eyes, paced moves and reps, a
-/// checklist, a glass to fill, a countdown for a walk.
+/// checklist, a glass to fill.
 struct BreakGuideView: View {
     let suggestion: BreakSuggestion
     /// In Settings: shows what the guide looks like, records nothing.
     var isPreview = false
-    /// When the break ends, for the walk's countdown.
-    var breakEndsAt: Date?
     var isDone = false
-    /// "You stretched 4 times this week", once there is something to count.
-    var tally: String?
     var onDone: () -> Void = {}
     var onAnother: (() -> Void)?
 
@@ -33,6 +29,37 @@ struct BreakGuideView: View {
     }
 
     var body: some View {
+        Group {
+            if isPreview {
+                preview
+            } else {
+                // The page already shows the title, the detail and the time
+                // left, so this is only the doing, with its buttons beside it.
+                HStack(spacing: 16) {
+                    runningGuide
+                    buttons
+                }
+                // Close together until it runs; then a steady width, so the
+                // row doesn't shift with every step's words.
+                .fixedSize(horizontal: !hasStarted, vertical: false)
+                .animation(reduceMotion ? nil : FLAnimation.standard, value: hasStarted)
+            }
+        }
+        .onChange(of: suggestion.kind) { _, _ in hasStarted = false }
+    }
+
+    /// A walk has none: it is only the time until the break ends.
+    @ViewBuilder
+    private var runningGuide: some View {
+        if suggestion.kind != .walk {
+            guide
+                .id(suggestion.kind)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .environment(\.guideDidStart) { hasStarted = true }
+        }
+    }
+
+    private var preview: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
                 Image(systemName: suggestion.systemImage)
@@ -49,15 +76,7 @@ struct BreakGuideView: View {
                 .foregroundStyle(Color.flInkSoft)
                 .fixedSize(horizontal: false, vertical: true)
 
-            guide
-                .id(suggestion.kind)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .environment(\.guideDidStart) { hasStarted = true }
-                .onChange(of: suggestion.kind) { _, _ in hasStarted = false }
-
-            if !isPreview {
-                footer
-            }
+            runningGuide
         }
     }
 
@@ -77,7 +96,7 @@ struct BreakGuideView: View {
         case .water:
             WaterGuide(isFull: isDone)
         case .walk:
-            WalkGuide(endsAt: isPreview ? nil : breakEndsAt)
+            EmptyView()
         case .pushups:
             RepsGuide(reps: 10, secondsPerRep: 3, systemImage: suggestion.kind.systemImage, onFinish: finished)
         case .squats:
@@ -85,40 +104,29 @@ struct BreakGuideView: View {
         }
     }
 
-    private var footer: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            // One thing to do first (the guide's own Start); "Did it" once
-            // there is something to have done, and a quiet way to swap.
-            HStack(spacing: 10) {
-                if offersDone {
-                    Button {
-                        onDone()
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: isDone ? "checkmark.circle.fill" : "checkmark")
-                                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
-                            Text(isDone || suggestion.kind == .water ? "Done" : "Did it")
-                        }
+    /// One thing to do first (the guide's own Start); "Did it" once there is
+    /// something to have done, and a quiet way to swap.
+    private var buttons: some View {
+        HStack(spacing: 10) {
+            if offersDone {
+                Button {
+                    onDone()
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: isDone ? "checkmark.circle.fill" : "checkmark")
+                            .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
+                        Text(isDone || suggestion.kind == .water ? "Done" : "Did it")
                     }
-                    .buttonStyle(FLActionButtonStyle(variant: .secondary, minHeight: 32, tint: .flRest))
-                    .disabled(isDone)
                 }
-
-                if let onAnother, !isDone {
-                    Button("Something else", action: onAnother)
-                        .buttonStyle(FLActionButtonStyle(variant: .quiet, minHeight: 32))
-                        .flFlushLeading(!offersDone)
-                }
+                .buttonStyle(FLActionButtonStyle(variant: .secondary, minHeight: 32, tint: .flRest))
+                .disabled(isDone)
             }
 
-            if let tally {
-                Text(tally)
-                    .font(FLTypography.caption)
-                    .foregroundStyle(Color.flRest)
-                    .transition(.opacity)
+            if let onAnother, !isDone {
+                Button("Something else", action: onAnother)
+                    .buttonStyle(FLActionButtonStyle(variant: .quiet, minHeight: 32))
             }
         }
-        .animation(FLAnimation.standard, value: isDone)
     }
 
     /// A guide that ran to its end counts as done.
@@ -619,45 +627,5 @@ private struct WaterGuide: View {
                 path.closeSubpath()
             }
         }
-    }
-}
-
-// MARK: - Walk
-
-/// A walking figure and the time until the break ends.
-private struct WalkGuide: View {
-    let endsAt: Date?
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        TimelineView(.animation) { context in
-            let stride = context.date.timeIntervalSinceReferenceDate
-            HStack(spacing: 18) {
-                Image(systemName: "figure.walk")
-                    .font(.system(size: 40))
-                    .foregroundStyle(Color.flRest)
-                    .offset(y: reduceMotion ? 0 : CGFloat(abs(sin(stride * 3.2))) * -4)
-                    .frame(width: 64, height: 64)
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Back in \(remaining(at: context.date))")
-                        .font(FLTypography.timer(24))
-                        .monospacedDigit()
-                        .foregroundStyle(Color.flInk)
-                    Text("Your phone can stay here.")
-                        .font(FLTypography.caption)
-                        .foregroundStyle(Color.flInkSoft)
-                }
-                Spacer(minLength: 0)
-            }
-        }
-        .frame(height: 64)
-    }
-
-    private func remaining(at date: Date) -> String {
-        guard let endsAt else { return "5:00" }
-        let seconds = max(0, Int(endsAt.timeIntervalSince(date).rounded(.up)))
-        return String(format: "%d:%02d", seconds / 60, seconds % 60)
     }
 }

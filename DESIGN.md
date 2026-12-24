@@ -185,7 +185,7 @@ It must never look like productivity SaaS (gradient dashboards, gradient hero nu
 The Lilac palette: one violet accent, raspberry for danger, blue for breaks, and amber for "needs your answer", on a canvas that only ever changes with the appearance, never with the page.
 
 ### Primary
-- **Violet** (`violet`, `violet-dark`; `flAccentDeep`): the one voice. The filled primary button, focus outlines, the dial's progress arc, today's bar, text buttons ("Manage ›", "Open Quietwhile"), switches when on, selected schedule days.
+- **Violet** (`violet`, `violet-dark`; `flAccentDeep`): the one voice. The filled primary button, focus outlines, the minute ruler's needle and the minutes under it, today's bar, text buttons ("Allow…", "Open Quietwhile"), switches when on, selected schedule days.
 - **Quiet Violet** (`violet-quiet`, `violet-quiet-dark`; `flAccent`): pressed primary buttons, a hovered day's bar, the current session bead.
 - **Muted Violet** (`violet-muted`, `violet-muted-dark`; `flAccentMuted`): past days' bars. It is Quiet Violet at half strength on the canvas, mixed ahead rather than drawn translucent, so a goal or grid line passes behind a bar instead of showing through it. With Increase Contrast on it becomes Quiet Violet.
 - **Violet Wash** (`violet-wash`, `violet-wash-dark`; `flAccentSoft`): the accent at 16% on the canvas, for the Strict chip when on, selected break-suggestion chips, and the info callout.
@@ -193,10 +193,10 @@ The Lilac palette: one violet accent, raspberry for danger, blue for breaks, and
 
 ### Secondary
 - **Danger** (`danger`, `danger-dark`), as fill and as words: anything you would regret. Destructive buttons, the emergency exit, "Got stuck", abandoned blocks, "quitting ends its calls".
-- **Rest** (`rest`, `rest-dark`), as fill and as words: breaks. The dial's arc and label during a break, the break guide, the status corner during a break. **Rest Surface** sits behind the break-guide preview in Settings.
+- **Rest** (`rest`, `rest-dark`), as fill and as words: breaks. The minute ruler during a break, the break guide, the status corner during a break. **Rest Surface** sits behind the break-guide preview in Settings.
 
 ### Tertiary
-- **Amber** (fill) and **Amber Ink** (words): needs your answer. A browser that hasn't allowed guarding (the dot on the Blocked tab, the line in the Focus page's guard row), the login hint on Schedules, "Made progress".
+- **Amber** (fill) and **Amber Ink** (words): needs your answer. A browser that hasn't allowed guarding (the dot on the Blocked tab, the line above the Focus page's guard line), the login hint on Schedules, "Made progress".
 
 ### Neutral
 - **Canvas** (`canvas`, `canvas-dark`): the window, every page, the same everywhere. `#F8F4FF` by day, `#16121F` after dark.
@@ -228,10 +228,10 @@ The Lilac palette: one violet accent, raspberry for danger, blue for breaks, and
 **Character:** Apple's own hierarchy: weight and size together. Bold for titles and the time, semibold for headings, regular for everything you read, soft ink for everything secondary. Numbers that count use tabular figures, so they never jitter.
 
 ### Hierarchy
-- **Timer** (700, tabular): the countdown. 64px in the dial and on overlays, 46px in the menu-bar popover, 30px in the HUD.
+- **Timer** (700, tabular): the countdown. 136px semibold on the Focus page, tracked −3.5% (92px during a break in a short window), 64px on overlays, 46px in the menu-bar popover, 30px in the HUD.
 - **Large Title** (700, 26px): page titles: "Blocked", "Schedules", "Stats", "Settings".
-- **Display** (700, 20px): sheet titles and empty states.
-- **Title** (600, 15px): section headings inside a page ("Last 7 days", "When time is up", "What pulls you away").
+- **Display** (700, 20px): sheet titles and empty states. The Focus page's title, the goal, is 20px semibold.
+- **Title** (600, 15px): section headings inside a page ("When time is up", "What pulls you away").
 - **Figure** (700, 24px, tabular): a number standing alone with its label, as on Analytics and History.
 - **Headline** (600, 13px): emphasised labels and callout titles.
 - **Body** (400, 13px): rows, fields, most copy.
@@ -252,7 +252,7 @@ The main window (minimum 860 × 600, default 980 × 720) has no sidebar. The can
 
 **Pages.** Content is inset 28px from the window's sides. A page header is a large title, an optional callout-size subtitle, any switcher under it, and at most one primary action on the right. Below it, the page is a stack of bands with 22px of air above and below, divided by full-width hairlines. Two columns in a band sit 24px either side of a vertical hairline. Lists are tables: micro column headings over a hairline, rows 46–50px tall, a hairline under each row, a sunken background on hover. A row never changes height or moves its text on hover. History groups its rows by day: the day and its focused time head the group and hold at the top while it scrolls, and a row leads with what the block was for.
 
-**Focus.** One open band: the dial and its beads on the left, and a 420px column on the right that reads top to bottom as set-up-then-commit: block length and Strict, goal and category, what the block guards, the full-width Start button, then a plain line saying what pressing it means. Below a hairline, the last 7 days and today's blocks sit side by side, divided by a vertical hairline.
+**Focus.** One centre line, like a player: the goal as the title with its category under it, the time, the minute ruler, then one wide button between two round ones. The time, the ruler and the controls keep their places from setting a block up to the end of its break; only what they say changes. What is guarded sits on one line pinned to the foot of the page. Nothing here is a statistic: today's total and the streak are in the corner, the days and the blocks are in Stats. In the smallest window the usual states fit without scrolling.
 
 **Settings.** One 660px column, centred, as System Settings keeps its panes. Groups are separated by full-width hairlines; inside a group, rows have their title and description on the left and their control on the right.
 
@@ -278,16 +278,17 @@ Mostly flat. Depth comes from tone: tracks are sunken into the canvas, and chips
 
 Anything you press is a capsule: buttons, the tab bar and its chips, badges, schedule day chips, behaviour pills. A segmented control is a rounded rectangle (9px track, 7px segment, 2px between them), as AppKit draws one. Fields, the filter, pop-ups and the shortcut recorder are 7px. In the app pile, the gap cut around each icon follows the icon's own corner. Callouts are 10px. Corners are continuous curves throughout.
 
-The dial is a 9px ring with a round-capped arc. Chart bars are slim with 5px rounded tops only.
+Chart bars are slim with 5px rounded tops only.
 
 ## Components
 
 ### Buttons
-- **Primary:** Violet capsule, On Violet text, 40px (44px and full width for Start focus, 34px in page headers), the primary shadow; Quiet Violet when pressed.
+- **Primary:** Violet capsule, On Violet text, 40px (52px by 208px for Start focus, 34px in page headers), the primary shadow; Quiet Violet when pressed.
 - **Secondary:** a raised chip with a hairline edge and ink text (or rest blue for a break's own actions).
 - **Destructive:** as Secondary with Danger text.
 - **Quiet:** soft ink text, no chrome; a sunken capsule under the pointer. One that starts a column has its words on the column's edge (`flFlushLeading()`), and the capsule hangs into the margin.
-- **Text button:** Violet, 13px medium, never underlined ("Manage ›", "Allow…", "Open Quietwhile"), with a sunken shape under the pointer. It is a button, not a link.
+- **Round:** a 52px sunken circle with a 17px glyph in ink and its caption under it in soft ink, for the two controls beside the Focus page's wide button. Violet wash with a violet glyph when it is a toggle that is on.
+- **Text button:** Violet, 13px medium, never underlined ("Allow…", "Open Quietwhile"), with a sunken shape under the pointer. It is a button, not a link.
 - **Inline:** a small raised capsule, 26px, for actions inside a row ("Show me", "Check Now", "Export CSV").
 - **Disabled:** a sunken fill with faint soft ink. It never looks pressable.
 - **Remove:** an icon in soft ink that turns Danger under the pointer (`FLRemoveButton`), so a list is never a column of red. Removing an app or a website offers Undo for ten seconds; deleting a schedule asks first.
@@ -317,14 +318,19 @@ The stock switch at small size, tinted Violet.
 ### Status Corner
 Where you stand, set as type. The streak figure in 13px bold, then "day streak · 1h 40m today" in soft ink, shortening to fit beside the tabs. During focus, "Guarding" or "Strict" in Violet and the countdown; during a break, "Break" in rest blue. Someone coming back gets "Last focus Fri · 2h 55m", never a verdict. Clicking goes to Focus.
 
-### Focus Dial (signature)
-A 264px ring: a 9px track in ink at 7%, and a round-capped Violet arc (rest blue during a break) from twelve o'clock. Inside, the phase ("Ready · 50 / 10") in 13px semibold, then the countdown at 64px bold with tabular figures and numeric transitions. The arc moves in 0.5s linear steps and holds still with Reduce Motion on. Below, session beads: 3px capsules in Violet for done, a longer one in Quiet Violet for the focus block running now (never during a break), hairline for to come.
+### Minute Ruler (signature)
+A strip of minutes under the time, 520px wide and 9px to the minute, with a fixed 4px needle at the centre. Ticks are 2px wide: 10px tall, 18px on the fives, with a numeral under each ten. Minutes up to the needle are Violet (rest blue during a break), the rest soft ink, and both fall away towards the ends.
 
-### Guard Row
-Directly above Start: the app pile, "Guards 3 apps and 3 websites" in 13px semibold (counts, because the icons already say which), the behaviour ("Guard Screen · calls keep going"), and where websites are guarded. These lines wrap; they are never cut, because the end is the part that matters ("ends its calls", "only"). "Manage ›" on the right. An unguarded browser adds an amber line with "Allow…". During a break the row says what is free and until when.
+- **Before a block** it sets the length. It follows the pointer exactly, by drag or two-finger swipe. A throw carries on at the speed it was let go and lands on a five; placed by hand, it stays on the minute. It can be caught mid-flight, and past 1 and 240 minutes it gives way less and less. The trackpad taps on each five.
+- **While a block or break runs** it winds down with the time and can't be moved.
+- Arrow keys move it a minute. VoiceOver hears an adjustable value in fives. With Reduce Motion on, it goes straight to where it would land.
+- Clicking the time opens the exact lengths: 25 / 5, 50 / 10, and fields for focus and break.
 
-### Weekly Rhythm Chart
-Seven slim bars on a hairline baseline against a dotted daily-goal line labelled in the right gutter. Today is Violet, past days Muted Violet, future days dashed empty slots. A bar's value sits on a canvas-coloured pill, so the goal line passes behind it instead of through it. Hovering a day raises the hover card. Analytics' "Focus over time" follows the same grammar, with each date centred under its bar and today always labelled.
+### Guard Line
+One line at the foot of the Focus page, always in view: the app pile, "Guards 3 apps, and 3 websites in Safari only." in ink, then the behaviour in soft ink ("Calls keep going."). Counts, because the icons already say which. What needs care is said in Danger in the same place ("Opening Discord ends its calls."). It wraps; it is never cut, because the end is the part that matters. The whole line opens Blocked. An unguarded browser adds an amber line above it with "Allow…". During a break it says what is free and until when.
+
+### Daily Bars (Analytics)
+Slim bars on a hairline baseline against a dotted daily-goal line labelled in the right gutter. Today is Violet, past days Muted Violet, future days dashed empty slots. A bar's value sits on a canvas-coloured pill, so the goal line passes behind it instead of through it. Hovering a day raises the hover card. Analytics' "Focus over time" follows the same grammar, with each date centred under its bar and today always labelled.
 
 ### Groups and Rows (Settings)
 A group is a 15px semibold heading, then rows on the canvas with hairlines between them, then a caption footnote. A row is a 13px title with an optional 12px soft ink description on the left, and its control (switch, pop-up, segmented control, inline button) on the right, at least 44px tall.
@@ -339,16 +345,16 @@ The one tinted container: a 10px panel in amber (needs an answer), danger (somet
 A small Focus page, 300px wide, on the system's own popover material (so the panel and its arrow are one surface), following the app's appearance setting. The phase, the countdown at 46px, a progress bar while a block runs, the guard row, one full-width action (Start focus, End session, or a plain line when strict), then Today and Streak as figures divided by a hairline, and "Open Quietwhile" / "Pin HUD" as text buttons.
 
 ### Start and Strict
-- **Start focus** is the page's one filled button and answers Return, except while the goal is being typed.
-- **Strict** is a chip beside the block length, and beside a schedule's name: sunken with an open lock, or violet wash with a closed violet lock when on. It is disabled when a strict run or schedule makes the block strict anyway.
-- When the next block is strict, the button reads **Start strict block**, Return does nothing, and the line under it says when the block can be ended and how long the emergency exit waits.
-- While a block runs, the countdown is the loud thing: End session is secondary, Skip to break and +5 min are quiet.
+- **Start focus** is the page's one filled button and answers Return, except while the goal is being typed. Under it, when the block would end.
+- To its left, the break after the block; to its right, **Strict**: an open lock, or a closed violet one on violet wash when on. It is disabled when a strict run or schedule makes the block strict anyway. A schedule has the same choice as a chip beside its name.
+- When the next block is strict, the button reads **Start strict block**, Return does nothing, and the line under it says when the block can be ended and how long the emergency exit waits. Room for that line is always kept, so nothing moves when Strict is switched.
+- While a block runs, the time is the loud thing: End session is secondary, with 5 more minutes on its left and Skip to break on its right. In a strict block the middle is a plain line, "Strict until 7:34 PM", and the right is the emergency exit.
 
 ### The Break
-- The right column becomes the break: "Try this" and its guide, what's free and until when, then quiet "Start next block" and "End session". Nothing during a break is a filled button.
+- The suggestion takes the title's place, with how to do it underneath, and once it is done, how often you have. Its guide sits between the ruler and the controls. Nothing during a break is a filled button.
 - The guide does what its words say: a breathing suggestion carries its own count, and the circle follows it.
 - The guide offers its own rest blue Start first; "Did it" appears once there is something to have done.
-- The check-in is one tap: three outcomes, nothing preselected, saved on the pick.
+- The check-in is one row at the top, and one tap: three outcomes, nothing preselected, saved on the pick.
 
 ## Do's and Don'ts
 

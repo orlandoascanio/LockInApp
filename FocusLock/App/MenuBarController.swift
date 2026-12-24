@@ -76,8 +76,6 @@ final class MenuBarController: NSObject, ObservableObject {
     /// redraw but only change when a session ends.
     @Published private(set) var weeklyRhythm: [DailyFocus] = []
     @Published private(set) var weekSummary = WeekFocusSummary(totalMinutes: 0, lastWeekSoFarMinutes: 0, elapsedDays: 1)
-    /// The last seven days ending today, for the Focus page's chart.
-    @Published private(set) var recentRhythm: [DailyFocus] = []
     @Published private(set) var recentSummary = RecentFocusSummary(totalMinutes: 0, previousMinutes: 0)
     /// The most recent day with a completed block, for welcoming someone back.
     @Published private(set) var lastActiveDay: DailyFocus?
@@ -211,7 +209,7 @@ final class MenuBarController: NSObject, ObservableObject {
         StrictPolicy.isLocked(phase: snapshot.phase, sessionIsStrict: snapshot.isStrict)
     }
 
-    /// The Focus page's Strict chip: this one block, overriding the Settings
+    /// The Focus page's Strict button: this one block, overriding the Settings
     /// default. `nil` follows the default; cleared once a block starts.
     @Published var nextBlockStrictChoice: Bool?
 
@@ -528,7 +526,6 @@ final class MenuBarController: NSObject, ObservableObject {
         sessionStats = historyStore.stats()
         weeklyRhythm = historyStore.weeklyRhythm()
         weekSummary = historyStore.weekSummary()
-        recentRhythm = historyStore.recentRhythm()
         recentSummary = historyStore.recentSummary()
         lastActiveDay = historyStore.lastActiveDay()
         streak = historyStore.focusStreak()
