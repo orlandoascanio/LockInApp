@@ -9,6 +9,7 @@ public protocol NotificationSending: AnyObject {
     func breakEnded()
     func sessionCancelled()
     func blockedAppHidden(name: String)
+    func blockedAppQuit(name: String)
 }
 
 public final class NotificationService: NSObject, NotificationSending, UNUserNotificationCenterDelegate {
@@ -98,7 +99,11 @@ public final class NotificationService: NSObject, NotificationSending, UNUserNot
     }
 
     public func blockedAppHidden(name: String) {
-        send(title: "\(name) is guarded during focus mode.", body: "It keeps running in the background.")
+        send(title: "\(name) is guarded during focus mode.", body: "It keeps running in the background.", sound: false)
+    }
+
+    public func blockedAppQuit(name: String) {
+        send(title: "\(name) is guarded during focus mode.", body: "It was asked to quit.", sound: false)
     }
 
     public func userNotificationCenter(
@@ -160,5 +165,9 @@ public final class NoopNotificationService: NotificationSending {
 
     public func blockedAppHidden(name: String) {
         events.append("blockedAppHidden:\(name)")
+    }
+
+    public func blockedAppQuit(name: String) {
+        events.append("blockedAppQuit:\(name)")
     }
 }

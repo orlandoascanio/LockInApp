@@ -3,7 +3,7 @@ import FocusLockCore
 import SwiftUI
 
 enum AppLinks {
-    static let website = URL(string: "https://www.orlandoascanio.com/products/quietwhile")!
+    static let website = URL(string: "https://quietwhile.app")!
     static let source = URL(string: "https://github.com/orlandoascanio/LockInApp")!
     static let releases = URL(string: "https://github.com/orlandoascanio/LockInApp/releases")!
 }

@@ -102,6 +102,11 @@ public enum SitePattern {
     /// `mail.google.com`, so guarding one has to guard where it really lives.
     static let aliases: [String: [String]] = [
         "gmail.com": ["mail.google.com"],
+        "outlook.com": ["outlook.live.com"],
+        "hotmail.com": ["outlook.live.com"],
+        "youtu.be": ["youtube.com"],
+        "fb.com": ["facebook.com"],
+        "discord.gg": ["discord.com"],
         "twitter.com": ["x.com"],
         "x.com": ["twitter.com"]
     ]

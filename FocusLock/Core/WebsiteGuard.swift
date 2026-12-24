@@ -344,7 +344,7 @@ public enum BlockedPage {
         p{margin:0;color:var(--soft);max-width:30em}b{color:var(--ink);font-weight:600}
         </style></head><body><header>Quietwhile</header><main>
         <h1>Not now.</h1><hr>
-        <p><b>\(safeHost)</b> is guarded \(until). Close this tab and get back to the thing you sat down to do.</p>
+        <p><b>\(safeHost)</b> is guarded \(until), and this tab comes back by itself then. Get back to the thing you sat down to do.</p>
         </main></body></html>
         """
     }

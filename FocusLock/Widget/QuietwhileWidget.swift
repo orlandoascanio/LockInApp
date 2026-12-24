@@ -118,6 +118,8 @@ private enum Palette {
     static let inkSoftDark = Color(red: 0xA9 / 255, green: 0xA0 / 255, blue: 0xBD / 255)
     static let accent = Color(red: 0x6B / 255, green: 0x3F / 255, blue: 0xD4 / 255)
     static let accentLight = Color(red: 0xB7 / 255, green: 0x9C / 255, blue: 0xFF / 255)
+    static let rest = Color(red: 0x1F / 255, green: 0x5E / 255, blue: 0x8C / 255)
+    static let restLight = Color(red: 0x8F / 255, green: 0xC7 / 255, blue: 0xF0 / 255)
     static let onAccent = Color.white
     static let onAccentDark = ink
 }
@@ -132,6 +134,9 @@ struct QuietwhileWidgetView: View {
     private var family: WidgetFamily { familyOverride ?? environmentFamily }
 
     private var accent: Color { colorScheme == .dark ? Palette.accentLight : Palette.accent }
+    private var rest: Color { colorScheme == .dark ? Palette.restLight : Palette.rest }
+
+    private var isOnBreak: Bool { isRunning && snapshot?.phase == .break }
 
     var body: some View {
         Group {
@@ -165,13 +170,13 @@ struct QuietwhileWidgetView: View {
     private var mainColumn: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 4) {
-                if snapshot?.isStrict == true && isRunning {
+                if snapshot?.isStrict == true && isRunning && !isOnBreak {
                     Image(systemName: "lock.fill")
                 }
                 Text(phaseLabel)
             }
             .font(.system(size: 11.5, weight: .semibold))
-            .foregroundStyle(accent)
+            .foregroundStyle(isOnBreak ? rest : accent)
 
             clock
                 .font(.system(size: family == .systemMedium ? 34 : 30, weight: .bold))
@@ -218,7 +223,7 @@ struct QuietwhileWidgetView: View {
             Link(destination: URL(string: "quietwhile://")!) {
                 pill("Open Quietwhile", systemImage: "arrow.up.forward.app")
             }
-        } else if isRunning, snapshot?.phase == .break {
+        } else if isOnBreak {
             Button(intent: WidgetCommandIntent("skip")) {
                 pill("Next block", systemImage: "forward.end.fill")
             }
@@ -287,6 +292,6 @@ struct QuietwhileWidgetView: View {
     }
 
     private func duration(_ minutes: Int) -> String {
-        minutes >= 60 ? "\(minutes / 60)h \(minutes % 60)m" : "\(minutes)m"
+        RunRecap.duration(minutes)
     }
 }

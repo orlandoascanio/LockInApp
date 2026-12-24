@@ -181,6 +181,17 @@ public final class TimerEngine {
         snapshot = makeSnapshot(for: breakState, now: currentDate)
     }
 
+    /// The Mac was put to sleep at `sleptAt`. A focus block that ran out while
+    /// it slept ends there instead, with the minutes worked before it, and its
+    /// break runs from then. A block with time left just carries on.
+    public func endFocusAsleep(since sleptAt: Date, now: Date? = nil) {
+        guard let state = stateStore.loadSessionState(), state.state == .focus else { return }
+        let focusEndsAt = state.startedAt.addingTimeInterval(TimeInterval(state.focusMinutes * 60))
+        guard sleptAt >= state.startedAt, focusEndsAt.timeIntervalSince(sleptAt) >= 60,
+              (now ?? clock()) >= focusEndsAt else { return }
+        skipFocus(now: sleptAt)
+    }
+
     public func endCycle() {
         try? stateStore.clearSessionState()
         lastPersistedPhase = .idle
@@ -203,8 +214,11 @@ public final class TimerEngine {
         }
 
         // A strict session is the exception: being quit is exactly what it
-        // exists to survive, so it picks up where it was.
-        if state.strictMode {
+        // exists to survive, so it picks up where it was. Once its break would
+        // be over too (a Mac shut down for the night) there is nothing left to
+        // pick up, and resuming would hand autopilot a new strict block.
+        let runEndsAt = state.startedAt.addingTimeInterval(TimeInterval((state.focusMinutes + state.breakMinutes) * 60))
+        if state.strictMode, state.state != .breakEnded, currentDate < runEndsAt {
             refresh(now: currentDate)
             return
         }
@@ -293,7 +307,6 @@ public final class TimerEngine {
         try? stateStore.saveSessionState(breakState)
 
         if lastPersistedPhase != .break {
-            notificationService.focusCompleted()
             notificationService.breakStarted(minutes: breakState.breakMinutes, cycle: breakState.currentCycle)
         }
 

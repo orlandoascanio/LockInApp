@@ -15,6 +15,8 @@ struct SettingsView: View {
     @Environment(\.flScrollGutter) private var scrollGutter
     /// The break suggestion being previewed, if any.
     @State private var previewKind: BreakSuggestionKind?
+    /// "Quit App for everything" waiting on "this ends your calls".
+    @State private var confirmsQuitDefault = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -110,7 +112,13 @@ struct SettingsView: View {
                     options: BlockerMode.allCases,
                     selection: Binding(
                         get: { controller.config.blockerMode },
-                        set: { controller.updateBlockerMode($0) }
+                        set: { mode in
+                            if mode == .quitApp, controller.config.blockerMode != .quitApp, !callersOnDefault.isEmpty {
+                                confirmsQuitDefault = true
+                            } else {
+                                controller.updateBlockerMode(mode)
+                            }
+                        }
                     ),
                     title: \.displayName,
                     accessibilityLabel: "Default guarding behaviour"
@@ -125,6 +133,21 @@ struct SettingsView: View {
             }
             .padding(.vertical, 8)
         }
+        .alert("Quit \(callersOnDefault) during focus?", isPresented: $confirmsQuitDefault) {
+            Button("Keep \(controller.config.blockerMode.displayName)", role: .cancel) {}
+            Button("Quit Anyway", role: .destructive) { controller.updateBlockerMode(.quitApp) }
+        } message: {
+            Text("Quitting an app ends any call it’s on. Guard Screen keeps the call going and just keeps the window out of reach.")
+        }
+    }
+
+    /// The apps people take calls in that would start quitting along with the
+    /// default, by name.
+    private var callersOnDefault: String {
+        controller.activeBlockedApps
+            .filter { $0.isCallingApp && $0.behavior == nil }
+            .map(\.name)
+            .formatted(.list(type: .and))
     }
 
     private var longBreakSection: some View {

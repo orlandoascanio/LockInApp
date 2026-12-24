@@ -162,10 +162,23 @@ final class MenuBarController: NSObject, ObservableObject {
     private var lastWebsiteCheck = Date.distantPast
     private var unreadableBrowsersNoticed: Set<SupportedBrowser> = []
     private var lastScheduleCheck = Date.distantPast
+    /// A schedule that covers this moment waits this long after its last
+    /// change, or adding one would start focus while its hours are being set.
+    private static let scheduleEditGrace: TimeInterval = 60
+    @Published private var lastScheduleEditAt: Date?
     private var lastWidgetSnapshot: WidgetSnapshot?
     private var widgetCommandObserver: DarwinNotificationObserver?
 
     private var tickTimer: Timer?
+    private var lastTickAt = Date()
+    /// When the Mac was last put to sleep by someone at it. Falling asleep on
+    /// its own leaves this empty: they may be reading, with the timer running.
+    private var sleptAt: Date?
+    private var isAsleep = false
+    /// Set by a sleep, however it came about; cleared once autopilot has made
+    /// sure of a full countdown.
+    private var autoResumeSleptThrough = false
+    private var sleepObservers: [NSObjectProtocol] = []
     private var statusItem: NSStatusItem?
     private let popover = NSPopover()
     private var mainWindow: NSWindow?
@@ -429,7 +442,8 @@ final class MenuBarController: NSObject, ObservableObject {
             self?.recordInterception(key: Self.activityKey(for: visit.site), reach: (visit.site.host, visit.site.host, .site))
             self?.notificationService.notice(
                 title: "\(visit.site.host) is guarded",
-                body: "Quietwhile swapped the page out in \(visit.browser.displayName)."
+                body: "Quietwhile swapped the page out in \(visit.browser.displayName).",
+                sound: false
             )
         }
         websiteGuard.onPermissionDenied = { [weak self] browser in
@@ -594,6 +608,7 @@ final class MenuBarController: NSObject, ObservableObject {
             }
         }
 
+        observeSleep()
         QuietwhileCommandCenter.shared.controller = self
         applyAppearance()
         setupMainMenu()
@@ -613,6 +628,7 @@ final class MenuBarController: NSObject, ObservableObject {
         if let reopenObserver {
             NotificationCenter.default.removeObserver(reopenObserver)
         }
+        sleepObservers.forEach(NSWorkspace.shared.notificationCenter.removeObserver)
         if let statusItem {
             NSStatusBar.system.removeStatusItem(statusItem)
         }
@@ -650,15 +666,17 @@ final class MenuBarController: NSObject, ObservableObject {
 
     /// Quitting mid-session ends it: stop guarding and record an interrupted
     /// focus block as abandoned before the process exits. A strict block is
-    /// left on disk instead, so the relaunch picks it back up.
+    /// left on disk instead, so the relaunch picks it back up. Its break is
+    /// not: quitting there ends the run, and nothing may reopen it.
     func handleAppWillTerminate() {
         flushFocusTime()
         blocker.stop()
         websiteGuard.stop(waitUntilRestored: true)
         pinnedHUD.dismiss()
         hotkeys.unregisterAll()
-        if !snapshot.isStrict {
+        if !isStrictLocked {
             timerEngine.recordAbandonmentIfNeeded()
+            watchdog.disarm()
         }
     }
 
@@ -1130,7 +1148,15 @@ final class MenuBarController: NSObject, ObservableObject {
 
     // MARK: - Schedules
 
+    /// The open window is holding its first block back because a schedule was
+    /// only just changed.
+    var scheduleWaitsForEdits: Bool {
+        guard let lastScheduleEditAt, !isSessionActive, scheduleWantsNextBlock else { return false }
+        return Date().timeIntervalSince(lastScheduleEditAt) < Self.scheduleEditGrace
+    }
+
     func addSchedule() {
+        lastScheduleEditAt = Date()
         config.schedules.append(FocusSchedule(name: config.schedules.isEmpty ? "Work" : "Schedule \(config.schedules.count + 1)"))
         saveConfig()
         publishWidgetSnapshot()
@@ -1145,6 +1171,7 @@ final class MenuBarController: NSObject, ObservableObject {
             return
         }
         config.schedules[index] = schedule
+        lastScheduleEditAt = Date()
         saveConfig()
         syncWatchdog()
         publishWidgetSnapshot()
@@ -1199,7 +1226,10 @@ final class MenuBarController: NSObject, ObservableObject {
         if occurrence != activeScheduleOccurrence {
             activeScheduleOccurrence = occurrence
         }
-        guard let occurrence, !dismissedScheduleKeys.contains(occurrence.key) else { return }
+        guard let occurrence, !dismissedScheduleKeys.contains(occurrence.key), !scheduleWaitsForEdits else { return }
+        // An empty desk gets no focus logged; the block starts when someone is
+        // back at it.
+        guard !isUnattended else { return }
 
         switch snapshot.phase {
         case .idle, .completed, .cancelled:
@@ -1921,8 +1951,38 @@ final class MenuBarController: NSObject, ObservableObject {
         }
     }
 
+    private func observeSleep() {
+        let center = NSWorkspace.shared.notificationCenter
+        sleepObservers = [
+            center.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.isAsleep = true
+                    if self.systemIdleSeconds < 60 {
+                        self.sleptAt = Date()
+                    }
+                }
+            },
+            center.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.tick()
+                    self?.isAsleep = false
+                    self?.sleptAt = nil
+                }
+            }
+        ]
+    }
+
     private func tick(now: Date = Date()) {
         let phaseBeforeTick = timerEngine.snapshot.phase
+        // The first tick after a sleep can come before the wake notice does.
+        if isAsleep, now.timeIntervalSince(lastTickAt) > 60 {
+            autoResumeSleptThrough = true
+            if let sleptAt {
+                timerEngine.endFocusAsleep(since: sleptAt, now: now)
+            }
+        }
+        lastTickAt = now
         timerEngine.refresh()
         if TimerEndSound.timerRanOut(from: phaseBeforeTick, to: timerEngine.snapshot.phase) {
             playTimerEndSound(ranOutOf: phaseBeforeTick)
@@ -2027,7 +2087,7 @@ final class MenuBarController: NSObject, ObservableObject {
         }
 
         // Inside a schedule window the next block is the schedule's call.
-        if scheduleWantsNextBlock {
+        if scheduleWantsNextBlock, !isUnattended {
             startFocus()
             return
         }
@@ -2055,7 +2115,13 @@ final class MenuBarController: NSObject, ObservableObject {
             return
         }
 
-        let anchor = autoResumeAnchor ?? breakEndedAt
+        var anchor = autoResumeAnchor ?? breakEndedAt
+        // Nobody saw a countdown that ran out in the Mac's sleep, so opening
+        // the lid gets a whole one instead of a block that has already begun.
+        if autoResumeSleptThrough {
+            anchor = max(anchor, now.addingTimeInterval(-config.autoResume.graceSeconds))
+            autoResumeSleptThrough = false
+        }
         autoResumeAnchor = anchor
 
         let awayMinutes = Int(max(0, now.timeIntervalSince(breakEndedAt)) / 60)
@@ -2087,7 +2153,7 @@ final class MenuBarController: NSObject, ObservableObject {
             // the desk is empty. Starting a block now would log focus that never
             // happened, so hold the takeover and hand out a fresh countdown when
             // they come back to it.
-            guard systemIdleSeconds < Self.unattendedIdleSeconds else {
+            guard !isUnattended else {
                 autoResumeAnchor = now.addingTimeInterval(-config.autoResume.graceSeconds)
                 FocusLockLog.debug("autopilot held: no input for \(Int(systemIdleSeconds))s")
                 return
@@ -2103,6 +2169,10 @@ final class MenuBarController: NSObject, ObservableObject {
     /// Long enough that sitting through a video without touching anything does
     /// not read as absence.
     private static let unattendedIdleSeconds: TimeInterval = 25 * 60
+
+    private var isUnattended: Bool {
+        systemIdleSeconds >= Self.unattendedIdleSeconds
+    }
 
     private var systemIdleSeconds: TimeInterval {
         guard let anyInputEvent = CGEventType(rawValue: ~0) else {

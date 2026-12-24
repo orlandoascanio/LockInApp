@@ -46,8 +46,9 @@ final class AppBlockerTests: XCTestCase {
 
     func testQuitAppModeRequestsTermination() {
         let slack = MockRunningApplication(name: "Slack", bundleId: "com.tinyspeck.slackmacgap")
+        let notifications = NoopNotificationService()
         let blocker = AppBlocker(
-            notificationService: NoopNotificationService(),
+            notificationService: notifications,
             activationMonitor: MockActivationMonitor(),
             frontmostApplicationProvider: { nil }
         )
@@ -60,6 +61,7 @@ final class AppBlockerTests: XCTestCase {
 
         XCTAssertEqual(slack.terminateCallCount, 1)
         XCTAssertEqual(slack.hideCallCount, 0)
+        XCTAssertEqual(notifications.events, ["blockedAppQuit:Slack"], "it must not claim the app is still running")
     }
 
     func testNonBlockedAppIsIgnored() {

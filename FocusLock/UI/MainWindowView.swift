@@ -569,7 +569,7 @@ struct FocusPageView: View {
                 if let message = controller.focusMessage {
                     Text(message)
                         .font(FLTypography.callout)
-                        .foregroundStyle(Color.flDanger)
+                        .foregroundStyle(Color.flInk)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
