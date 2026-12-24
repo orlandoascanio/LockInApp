@@ -82,7 +82,10 @@ private struct ScheduleRow: View {
     @EnvironmentObject private var controller: MenuBarController
     let schedule: FocusSchedule
 
-    private static let weekdayOrder = [2, 3, 4, 5, 6, 7, 1]
+    /// From the first day of the week as set for this Mac.
+    private static var weekdayOrder: [Int] {
+        (0..<7).map { (Calendar.current.firstWeekday - 1 + $0) % 7 + 1 }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
