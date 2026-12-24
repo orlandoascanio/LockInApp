@@ -15,6 +15,15 @@ What changed in each Quietwhile release (called LockIn up to 0.3.3). Versions co
 - Analytics puts each date under its own bar and always labels today. "Focused days" is gone; it was the same number as "Active days".
 - With scroll bars set to always show, headings line up with the columns under them.
 - Buttons respond to the pointer and give a little more under a click, small ones are easier to hit, and Reduce Motion is respected throughout.
+- Close the lid during a block and it's logged with the minutes you worked, not the whole block. Autopilot gives you its full countdown after the Mac wakes.
+- Quitting during a strict run's break ends the run, and a strict run left overnight no longer starts again in the morning.
+- A schedule waits until a minute after your last change before it starts, and doesn't start at an empty desk. The week begins on your Mac's first day.
+- Reaching for a guarded app or site no longer makes a sound, and the end of a block sends one banner instead of two.
+- Guarding outlook.com, hotmail.com, youtu.be, fb.com or discord.gg now covers the site it opens.
+- Making Quit App the default asks first when it would end your calls.
+- The "Not now." page says the tab comes back by itself.
+- The widget shows breaks in blue.
+- The update window shows what changed.
 
 ## 0.3.7 (2026-12-19)
 
