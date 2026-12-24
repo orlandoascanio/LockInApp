@@ -35,6 +35,9 @@ TAG="$(git describe --tags --exact-match --match 'v[0-9]*' 2>/dev/null)" \
 VERSION="${TAG#v}"
 BUILD_NUMBER="$(git rev-list --count HEAD)"
 COMMIT="$(git rev-parse --short HEAD)"
+NOTES="$(awk -v version="$VERSION" '/^## /{found = ($2 == version); next} found' CHANGELOG.md)"
+[[ -n "${NOTES//[[:space:]]/}" ]] \
+    || fail "CHANGELOG.md has nothing under '## $VERSION'. People see that text when the app offers them the update."
 
 IDENTITY="$(security find-identity -v -p codesigning | grep "Developer ID Application: .*($TEAM_ID)" | head -1 | awk '{print $2}')"
 [[ -n "$IDENTITY" ]] \
@@ -104,7 +107,12 @@ STABLE_DMG="$OUT/$APP_NAME.dmg"
 rm -f "$STABLE_DMG"
 SPARKLE_BIN="$(find "$DERIVED/SourcePackages/artifacts" -type d -path '*Sparkle/bin' | head -1)"
 [[ -x "$SPARKLE_BIN/generate_appcast" ]] || fail "Sparkle's tools weren't found in $DERIVED/SourcePackages."
+# Named after the DMG, so generate_appcast takes it as this version's notes.
+NOTES_FILE="$OUT/$APP_NAME-$VERSION.md"
+printf '%s\n' "$NOTES" > "$NOTES_FILE"
 "$SPARKLE_BIN/generate_appcast" \
+    --embed-release-notes \
+    --full-release-notes-url "https://github.com/$REPO/releases" \
     --download-url-prefix "https://github.com/$REPO/releases/download/$TAG/" \
     -o "$OUT/appcast.xml" \
     "$OUT"
@@ -119,4 +127,4 @@ echo
 echo "Next: push the tag, then create the GitHub release $TAG with all three files."
 echo "Pushing first keeps gh from tagging whatever main is on GitHub instead of this build."
 echo "  git push origin main $TAG"
-echo "  gh release create $TAG \"$DMG\" \"$STABLE_DMG\" \"$OUT/appcast.xml\" --title \"$APP_NAME $VERSION\""
+echo "  gh release create $TAG \"$DMG\" \"$STABLE_DMG\" \"$OUT/appcast.xml\" --title \"$APP_NAME $VERSION\" --notes-file \"$NOTES_FILE\""
