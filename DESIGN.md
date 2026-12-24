@@ -304,6 +304,7 @@ Chart bars are slim with 5px rounded tops only.
 
 ### Fields and Pop-ups
 - Field fill, 1px Field Edge, 7px radius, body text in ink, placeholder in soft ink (`.flPrompt`). On focus the edge becomes Violet at 1.5px over 0.12s, never the system accent.
+- The Focus page's title and category are the exception: they are typed where they are read, with no fill, edge or hover, only a Violet caret. Nothing moves when you click in. With no goal yet, the caret stands before the question instead of in the middle of it. Return, Escape or a click elsewhere on the page finishes.
 - Pop-up buttons share the chrome, add the up-down chevron and a push-button shadow, and open a native menu. Lists of more than about five choices are pop-ups, not segmented controls.
 
 ### Switches

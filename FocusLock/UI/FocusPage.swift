@@ -65,6 +65,12 @@ struct FocusPageView: View {
                 .padding(.horizontal, FLLayout.pageInset)
                 .padding(.vertical, 12)
                 .frame(maxWidth: .infinity, minHeight: height)
+                // With no box to leave, a click anywhere else finishes typing.
+                .background {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture { NSApp.keyWindow?.makeFirstResponder(nil) }
+                }
             }
             .scrollBounceBehavior(.basedOnSize)
             .onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0 }
@@ -200,7 +206,6 @@ private struct BlockTitle: View {
     @EnvironmentObject private var controller: MenuBarController
     @FocusState private var isEditing: Bool
     @FocusState private var isNamingFocused: Bool
-    @State private var isHovered = false
     @State private var isNaming = false
     @State private var newCategory = ""
 
@@ -230,45 +235,35 @@ private struct BlockTitle: View {
     private var goalField: some View {
         let goal = controller.config.task.goal
         return ZStack {
-            // At rest the goal is a title: centred, on two lines when it needs
-            // them. A text field can do neither, so it only draws its text
-            // while you type.
-            Text(goal.isEmpty ? "What are you working on?" : goal)
-                .foregroundStyle(goal.isEmpty ? Color.flInkSoft : Color.flInk)
-                .lineLimit(2)
-                .multilineTextAlignment(.center)
-                .opacity(isEditing && !goal.isEmpty ? 0 : 1)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-
-            TextField("What are you working on?", text: Binding(
-                get: { controller.config.task.goal },
-                set: { value in controller.updateTask { $0.goal = String(value.prefix(160)) } }
-            ), prompt: Text(""))
-            .textFieldStyle(.plain)
+            // At rest a long goal ends in an ellipsis, which a text field
+            // can't draw, so the field only shows its text while you type.
+            if !goal.isEmpty {
+                Text(goal)
+                    .foregroundStyle(Color.flInk)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    .opacity(isEditing ? 0 : 1)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            TitleField(
+                prompt: "What are you working on?",
+                text: Binding(
+                    get: { controller.config.task.goal },
+                    set: { value in controller.updateTask { $0.goal = String(value.prefix(160)) } }
+                ),
+                isEditing: $isEditing
+            )
             .foregroundStyle(isEditing ? Color.flInk : .clear)
-            .multilineTextAlignment(.center)
-            .focused($isEditing)
             .onSubmit { isEditing = false }
+            .onExitCommand { isEditing = false }
         }
         .font(.system(size: 20, weight: .semibold))
-        .padding(.horizontal, 14)
-        .frame(width: 520)
+        .frame(width: 492)
         .frame(minHeight: 34)
         .contentShape(Rectangle())
         .onTapGesture { isEditing = true }
-        .background(
-            RoundedRectangle(cornerRadius: FLRadius.lg, style: .continuous)
-                .fill(isEditing ? Color.flField : isHovered ? Color.flSunken : .clear)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: FLRadius.lg, style: .continuous)
-                .strokeBorder(isEditing ? Color.flAccentDeep : .clear, lineWidth: 1.5)
-        )
-        .onHover { isHovered = $0 }
-        .animation(FLAnimation.quick, value: isHovered)
-        .animation(FLAnimation.quick, value: isEditing)
-        .help(controller.config.task.goal)
+        .help(goal)
     }
 
     private var categoryMenu: some View {
@@ -306,14 +301,10 @@ private struct BlockTitle: View {
     }
 
     private var nameField: some View {
-        TextField("New category", text: $newCategory, prompt: .flPrompt("New category"))
-            .textFieldStyle(.plain)
+        TitleField(prompt: "New category", text: $newCategory, isEditing: $isNamingFocused)
             .font(FLTypography.body)
-            .multilineTextAlignment(.center)
-            .focused($isNamingFocused)
-            .frame(width: 160, height: 24)
-            .background(RoundedRectangle(cornerRadius: FLRadius.md, style: .continuous).fill(Color.flField))
-            .overlay(RoundedRectangle(cornerRadius: FLRadius.md, style: .continuous).strokeBorder(Color.flAccentDeep, lineWidth: 1.5))
+            .foregroundStyle(Color.flInk)
+            .frame(width: 240, height: 24)
             .onAppear { isNamingFocused = true }
             .onSubmit { finishNaming(saves: true) }
             .onExitCommand { finishNaming(saves: false) }
@@ -325,6 +316,36 @@ private struct BlockTitle: View {
         newCategory = ""
         isNaming = false
         if saves { controller.updateTask { _ = $0.addCategory(name) } }
+    }
+}
+
+/// Text edited where it is read: no box, only a caret, so nothing on the page
+/// moves or changes when you click into it.
+private struct TitleField: View {
+    let prompt: String
+    @Binding var text: String
+    var isEditing: FocusState<Bool>.Binding
+    @State private var promptWidth: CGFloat = 0
+
+    var body: some View {
+        ZStack {
+            if text.isEmpty {
+                Text(prompt)
+                    .foregroundStyle(Color.flInkSoft)
+                    .onGeometryChange(for: CGFloat.self, of: \.size.width) { promptWidth = $0 }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            TextField(prompt, text: $text, prompt: Text(""), axis: .vertical)
+                .lineLimit(1...2)
+                .textFieldStyle(.plain)
+                .multilineTextAlignment(.center)
+                .tint(Color.flAccentDeep)
+                .focused(isEditing)
+                // A centred field puts its caret in the middle of the prompt;
+                // this puts it where the first letter goes.
+                .offset(x: text.isEmpty ? -promptWidth / 2 - 1 : 0)
+        }
     }
 }
 
