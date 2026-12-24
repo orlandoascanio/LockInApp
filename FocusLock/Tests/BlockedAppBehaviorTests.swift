@@ -189,6 +189,7 @@ private final class NoopNotifications: NotificationSending {
     func breakEnded() {}
     func sessionCancelled() {}
     func blockedAppHidden(name: String) {}
+    func blockedAppQuit(name: String) {}
 }
 
 private final class SpyDelegate: AppBlockerDelegate {

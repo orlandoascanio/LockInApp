@@ -307,15 +307,17 @@ public final class AppBlocker {
         case .guardScreen, .hideOnly:
             _ = app.hide()
             schedulePostInterceptionHideRetries(for: app, bundleId: bundleId, name: name)
+            notificationService.blockedAppHidden(name: name)
             FocusLockLog.debug("blocked app hidden: \(name) (\(bundleId)), mode=\(mode.rawValue)")
         case .quitApp:
-            if !app.terminate() {
+            if app.terminate() {
+                notificationService.blockedAppQuit(name: name)
+            } else {
                 _ = app.hide()
+                notificationService.blockedAppHidden(name: name)
             }
             FocusLockLog.debug("blocked app quit requested: \(name) (\(bundleId))")
         }
-
-        notificationService.blockedAppHidden(name: name)
 
         let intercepted = InterceptedApp(name: name, bundleId: bundleId)
         onInterception?(intercepted)
