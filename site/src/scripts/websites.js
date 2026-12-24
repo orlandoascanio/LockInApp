@@ -1,7 +1,16 @@
 // Websites: the app's own matching rules.
 import { $, $$ } from './dom.js';
 
-const aliases = { 'gmail.com': ['mail.google.com'], 'twitter.com': ['x.com'], 'x.com': ['twitter.com'] };
+const aliases = {
+  'gmail.com': ['mail.google.com'],
+  'outlook.com': ['outlook.live.com'],
+  'hotmail.com': ['outlook.live.com'],
+  'youtu.be': ['youtube.com'],
+  'fb.com': ['facebook.com'],
+  'discord.gg': ['discord.com'],
+  'twitter.com': ['x.com'],
+  'x.com': ['twitter.com'],
+};
 const covers = (pattern, host) => host === pattern || host.endsWith(`.${pattern}`);
 const splitRule = (rule) => {
   const slash = rule.indexOf('/');

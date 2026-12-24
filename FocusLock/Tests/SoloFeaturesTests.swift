@@ -14,6 +14,14 @@ final class BlockedSiteTests: XCTestCase {
         XCTAssertTrue(BlockedSite(pattern: "x.com").matches(URL(string: "https://twitter.com/home")!))
     }
 
+    func testShortAddressesCoverTheSiteTheyOpen() throws {
+        let shared = try XCTUnwrap(BlockedSite(input: "https://youtu.be/dQw4w9WgXcQ"))
+        XCTAssertTrue(shared.matches(URL(string: "https://www.youtube.com/watch?v=dQw4w9WgXcQ")!))
+        XCTAssertTrue(BlockedSite(pattern: "hotmail.com").matches(URL(string: "https://outlook.live.com/mail/0/")!))
+        XCTAssertTrue(BlockedSite(pattern: "fb.com").matches(URL(string: "https://www.facebook.com/")!))
+        XCTAssertTrue(BlockedSite(pattern: "discord.gg").matches(URL(string: "https://discord.com/channels/@me")!))
+    }
+
     func testNormalizesWhateverIsPasted() {
         XCTAssertEqual(SitePattern.normalize("YouTube.com"), "youtube.com")
         XCTAssertEqual(SitePattern.normalize("https://www.youtube.com/"), "youtube.com")
