@@ -530,6 +530,33 @@ final class TimerStrictAndSkipTests: XCTestCase {
         XCTAssertEqual(stateStore.loadSessionState()?.focusMinutes, 50)
     }
 
+    func testBlockThatRanOutAsleepLogsTheMinutesBeforeTheLidClosed() throws {
+        let directory = try temporaryDirectory()
+        let start = Date(timeIntervalSince1970: 60_000)
+        let (engine, _, historyStore) = makeEngine(directory, at: start)
+        engine.startFocus(focusMinutes: 50, breakMinutes: 10, blockedAppsCount: 0, strictMode: false, now: start)
+
+        let sleptAt = start.addingTimeInterval(12 * 60)
+        engine.endFocusAsleep(since: sleptAt, now: start.addingTimeInterval(3 * 3600))
+        engine.refresh(now: start.addingTimeInterval(3 * 3600))
+
+        XCTAssertEqual(engine.snapshot.phase, .breakEnded)
+        XCTAssertEqual(historyStore.loadHistory().map(\.focusMinutes), [12])
+        XCTAssertEqual(historyStore.loadHistory().first?.endedAt, sleptAt)
+    }
+
+    func testBlockWithTimeLeftCarriesOnAfterASleep() throws {
+        let directory = try temporaryDirectory()
+        let start = Date(timeIntervalSince1970: 60_000)
+        let (engine, _, historyStore) = makeEngine(directory, at: start)
+        engine.startFocus(focusMinutes: 50, breakMinutes: 10, blockedAppsCount: 0, strictMode: false, now: start)
+
+        engine.endFocusAsleep(since: start.addingTimeInterval(12 * 60), now: start.addingTimeInterval(20 * 60))
+
+        XCTAssertEqual(engine.snapshot.phase, .focus)
+        XCTAssertTrue(historyStore.loadHistory().isEmpty)
+    }
+
     func testSkipInTheFirstMinuteCountsAsCancelled() throws {
         let directory = try temporaryDirectory()
         let start = Date(timeIntervalSince1970: 70_000)

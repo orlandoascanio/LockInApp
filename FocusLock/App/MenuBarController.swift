@@ -166,6 +166,11 @@ final class MenuBarController: NSObject, ObservableObject {
     private var widgetCommandObserver: DarwinNotificationObserver?
 
     private var tickTimer: Timer?
+    private var lastTickAt = Date()
+    /// When the Mac was last put to sleep by someone at it. Falling asleep on
+    /// its own leaves this empty: they may be reading, with the timer running.
+    private var sleptAt: Date?
+    private var sleepObservers: [NSObjectProtocol] = []
     private var statusItem: NSStatusItem?
     private let popover = NSPopover()
     private var mainWindow: NSWindow?
@@ -594,6 +599,7 @@ final class MenuBarController: NSObject, ObservableObject {
             }
         }
 
+        observeSleep()
         QuietwhileCommandCenter.shared.controller = self
         applyAppearance()
         setupMainMenu()
@@ -613,6 +619,7 @@ final class MenuBarController: NSObject, ObservableObject {
         if let reopenObserver {
             NotificationCenter.default.removeObserver(reopenObserver)
         }
+        sleepObservers.forEach(NSWorkspace.shared.notificationCenter.removeObserver)
         if let statusItem {
             NSStatusBar.system.removeStatusItem(statusItem)
         }
@@ -1923,8 +1930,31 @@ final class MenuBarController: NSObject, ObservableObject {
         }
     }
 
+    private func observeSleep() {
+        let center = NSWorkspace.shared.notificationCenter
+        sleepObservers = [
+            center.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self, self.systemIdleSeconds < 60 else { return }
+                    self.sleptAt = Date()
+                }
+            },
+            center.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.tick()
+                    self?.sleptAt = nil
+                }
+            }
+        ]
+    }
+
     private func tick(now: Date = Date()) {
         let phaseBeforeTick = timerEngine.snapshot.phase
+        // The first tick after a sleep can come before the wake notice does.
+        if let sleptAt, now.timeIntervalSince(lastTickAt) > 60 {
+            timerEngine.endFocusAsleep(since: sleptAt, now: now)
+        }
+        lastTickAt = now
         timerEngine.refresh()
         if TimerEndSound.timerRanOut(from: phaseBeforeTick, to: timerEngine.snapshot.phase) {
             playTimerEndSound(ranOutOf: phaseBeforeTick)

@@ -181,6 +181,17 @@ public final class TimerEngine {
         snapshot = makeSnapshot(for: breakState, now: currentDate)
     }
 
+    /// The Mac was put to sleep at `sleptAt`. A focus block that ran out while
+    /// it slept ends there instead, with the minutes worked before it, and its
+    /// break runs from then. A block with time left just carries on.
+    public func endFocusAsleep(since sleptAt: Date, now: Date? = nil) {
+        guard let state = stateStore.loadSessionState(), state.state == .focus else { return }
+        let focusEndsAt = state.startedAt.addingTimeInterval(TimeInterval(state.focusMinutes * 60))
+        guard sleptAt >= state.startedAt, focusEndsAt.timeIntervalSince(sleptAt) >= 60,
+              (now ?? clock()) >= focusEndsAt else { return }
+        skipFocus(now: sleptAt)
+    }
+
     public func endCycle() {
         try? stateStore.clearSessionState()
         lastPersistedPhase = .idle
