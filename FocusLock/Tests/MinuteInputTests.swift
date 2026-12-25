@@ -26,4 +26,9 @@ final class MinuteInputTests: XCTestCase {
         XCTAssertTrue(AppConfig.focusMinutesRange.contains(270))
         XCTAssertEqual(AppConfig.normalizedFocusMinutes(270), 270)
     }
+
+    func testFocusStopsAtEightHours() {
+        XCTAssertEqual(AppConfig.normalizedFocusMinutes(480), 480)
+        XCTAssertEqual(AppConfig.normalizedFocusMinutes(1_120), 480)
+    }
 }

@@ -120,7 +120,9 @@ public final class TimerEngine {
 
         switch state.state {
         case .focus:
-            state.focusMinutes = min(AppConfig.focusMinutesRange.upperBound, state.focusMinutes + minutes)
+            // Past the longest block you can set, too: this is asked for five
+            // minutes at a time, never mistyped.
+            state.focusMinutes += minutes
         case .break:
             state.breakMinutes += minutes
         case .breakEnded:

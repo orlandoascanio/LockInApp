@@ -48,9 +48,9 @@ public enum AppearancePreference: String, Codable, Equatable, CaseIterable, Iden
 }
 
 public struct AppConfig: Codable, Equatable {
-    /// Focus blocks can span a full day while still keeping timer arithmetic
-    /// and accidental input within a practical bound.
-    public static let focusMinutesRange = 1...1_440
+    /// Up to a working day. A longer number is a slip of the keyboard, and a
+    /// strict block would hold you to it.
+    public static let focusMinutesRange = 1...480
 
     public var focusMinutes: Int
     public var breakMinutes: Int

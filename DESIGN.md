@@ -363,10 +363,10 @@ Where you stand, set as type. The streak figure in 13px bold, then "day streak Â
 ### Minute Ruler (signature)
 A strip of minutes under the time, 520px wide and 9px to the minute, with a fixed 4px needle at the centre. Ticks are 2px wide: 10px tall, 18px on the fives, with a numeral under each ten. Minutes up to the needle are Violet (rest blue during a break), the rest soft ink, and both fall away towards the ends.
 
-- **Before a block** it sets the length. It follows the pointer exactly, by drag or two-finger swipe. A throw carries on at the speed it was let go and lands on a five; placed by hand, it stays on the minute. It can be caught mid-flight, and past 1 and 240 minutes it gives way less and less. The trackpad taps on each five.
+- **Before a block** it sets the length. It follows the pointer exactly, by drag or two-finger swipe. A throw carries on at the speed it was let go and lands on a five; placed by hand, it stays on the minute. It can be caught mid-flight, and past 1 and 480 minutes it gives way less and less. The trackpad taps on each five.
 - **While a block or break runs** it winds down with the time and can't be moved.
 - Arrow keys move it a minute. VoiceOver hears an adjustable value in fives. With Reduce Motion on, it goes straight to where it would land.
-- Clicking the time opens the exact lengths: 25 / 5, 50 / 10, and a field for focus. The break is set from the cup.
+- Clicking the time opens the exact lengths: 25 / 5, 50 / 10, and a field for focus. The break is set from the cup. A field waits for a pause in the typing, then the time changes at once and the ruler slides to meet it.
 
 ### Category Picker
 The block's category, under the goal: one word on its own wash. A click slides the other categories out beside it, in one line or two even ones, with a plus at the end for a new one. Choosing one puts the wash on it at once and folds the rest away on the 0.32s spring. Escape, a click elsewhere on the page or typing in the title folds them too. It opens in the gap above the time, so nothing is covered and nothing moves; only a third line would make room. With Reduce Motion on, the words fade and don't slide. While a block runs, it is the word alone.

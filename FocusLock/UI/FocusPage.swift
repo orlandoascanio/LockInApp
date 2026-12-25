@@ -147,9 +147,10 @@ struct FocusPageView: View {
         isRunning ? CGFloat(controller.snapshot.remainingSeconds / 60) : CGFloat(controller.config.focusMinutes)
     }
 
-    /// The ruler's own reading while it is being moved.
+    /// The ruler's own reading while it is moved by hand. A length typed or
+    /// picked shows at once, and the ruler catches up.
     private var shownMinutes: Int {
-        !isRunning && ruler.isMoving ? ruler.minutes : controller.config.focusMinutes
+        !isRunning && ruler.isLeading ? ruler.minutes : controller.config.focusMinutes
     }
 
     private var shownTime: String {

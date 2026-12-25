@@ -9,7 +9,7 @@ struct StartFocusIntent: AppIntent {
     static let description = IntentDescription("Starts a Quietwhile focus block.")
 
     @Parameter(title: "Minutes", description: "Leave empty to use your usual length.",
-               inclusiveRange: (1, 1_440))
+               inclusiveRange: (1, 480))
     var minutes: Int?
 
     @Parameter(title: "Strict", description: "Run this block in strict mode.", default: false)

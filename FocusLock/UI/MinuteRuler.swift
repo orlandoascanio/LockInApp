@@ -1,4 +1,5 @@
 import AppKit
+import FocusLockCore
 import SwiftUI
 
 /// Minutes on a strip you drag, with the needle at the middle. The needle
@@ -92,10 +93,13 @@ struct MinuteRuler: View {
 @MainActor
 final class MinuteRulerModel: NSObject, ObservableObject {
     @Published private(set) var value: CGFloat = 50
-    /// Held, thrown or settling. The page shows this value instead of the
-    /// saved one meanwhile.
+    /// Held, thrown or settling.
     @Published private(set) var isMoving = false
-    private(set) var range: ClosedRange<CGFloat> = 1...240
+    /// Moving because it was moved by hand, not to catch up with a length set
+    /// elsewhere. Only then does the page read the time off the ruler.
+    @Published private(set) var isLeading = false
+    private static let longest = CGFloat(AppConfig.focusMinutesRange.upperBound)
+    private(set) var range: ClosedRange<CGFloat> = 1...longest
 
     /// Told once, with where it will come to rest.
     var onCommit: (Int) -> Void = { _ in }
@@ -111,10 +115,13 @@ final class MinuteRulerModel: NSObject, ObservableObject {
 
     /// Follows the clock while a block runs, and the settings between blocks.
     func follow(_ newValue: CGFloat, springing: Bool) {
-        guard !isMoving, abs(newValue - value) > 0.0001 else { return }
-        range = 1...max(240, newValue)
-        if springing, abs(newValue - value) >= 0.5 {
-            settle(at: newValue, velocity: 0, commits: false)
+        // In your hand, it answers to nothing else.
+        if isMoving, target == nil { return }
+        guard abs(newValue - (target ?? value)) > 0.0001 else { return }
+        range = 1...max(Self.longest, newValue)
+        // Already on its way somewhere, it turns from where it is.
+        if springing, isMoving || abs(newValue - value) >= 0.5 {
+            settle(at: newValue, velocity: velocity, commits: false)
         } else {
             value = newValue
             lastDetent = Int(newValue.rounded())
@@ -124,6 +131,7 @@ final class MinuteRulerModel: NSObject, ObservableObject {
     func grab() {
         stop()
         isMoving = true
+        isLeading = true
     }
 
     /// 1:1 with the pointer, giving way less and less past either end.
@@ -159,6 +167,7 @@ final class MinuteRulerModel: NSObject, ObservableObject {
         target = landing
         self.velocity = velocity
         isMoving = true
+        isLeading = commits
         guard displayLink == nil else { return }
         lastFrame = CACurrentMediaTime()
         let link = view.displayLink(target: self, selector: #selector(step(_:)))
@@ -172,6 +181,7 @@ final class MinuteRulerModel: NSObject, ObservableObject {
         target = nil
         velocity = 0
         isMoving = false
+        isLeading = false
     }
 
     /// A critically damped spring, 0.38 s: arrives without bouncing.
