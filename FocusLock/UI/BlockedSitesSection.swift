@@ -48,7 +48,12 @@ struct BlockedSitesSection: View {
                 FLRowDivider()
             }
 
-            browserNote.padding(.top, 10)
+            BrowserAccessNote(
+                permissions: controller.permissions,
+                asks: !isEmpty,
+                alreadyAsking: controller.browserPermissionProblem
+            )
+            .padding(.top, 10)
         }
     }
 
@@ -119,13 +124,6 @@ struct BlockedSitesSection: View {
                 .buttonStyle(FLLinkButtonStyle(tint: .flInkSoft))
         }
     }
-
-    private var browserNote: some View {
-        Text("Works in Safari, Chrome, Arc, Brave, Edge, Vivaldi, Opera, and Chromium — macOS asks once per browser for permission. Firefox can’t be guarded.")
-            .font(FLTypography.caption)
-            .foregroundStyle(Color.flInkSoft)
-            .fixedSize(horizontal: false, vertical: true)
-    }
 }
 
 private struct BlockedSiteRow: View {
@@ -174,5 +172,67 @@ private struct BrowserPermissionBanner<Content: View>: View {
 
     var body: some View {
         content()
+    }
+}
+
+/// Which browsers work, and a button for each installed one that has yet to
+/// allow it. It says what the permission is for, because the button brings up
+/// the macOS dialog.
+private struct BrowserAccessNote: View {
+    @ObservedObject var permissions: PermissionCenter
+    /// There is nothing to allow until a website is guarded.
+    let asks: Bool
+    /// The browser the callout above is already asking about.
+    let alreadyAsking: SupportedBrowser?
+
+    private var waiting: [SupportedBrowser] {
+        guard asks else { return [] }
+        return permissions.installedBrowsers.filter {
+            $0 != alreadyAsking && permissions.state(for: $0) != .granted
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(note)
+                .font(FLTypography.caption)
+                .foregroundStyle(Color.flInkSoft)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if !waiting.isEmpty {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { buttons }
+                    VStack(alignment: .leading, spacing: 8) { buttons }
+                }
+            }
+        }
+        .onAppear { permissions.refresh() }
+    }
+
+    private var note: String {
+        let support = "Works in Safari, Chrome, Arc, Brave, Edge, Vivaldi, Opera, and Chromium. Firefox can’t be guarded."
+        guard !waiting.isEmpty else { return support }
+        return support + " Quietwhile reads the address of the tab in front, only during focus, and macOS asks you to allow that once per browser."
+    }
+
+    private var buttons: some View {
+        ForEach(waiting) { browser in
+            Group {
+                if permissions.pendingBrowser == browser {
+                    Text("Waiting for your answer…")
+                        .font(FLTypography.caption)
+                        .foregroundStyle(Color.flInkSoft)
+                        .frame(minHeight: 28)
+                } else if permissions.state(for: browser) == .denied {
+                    Button("Turn on \(browser.displayName) in Settings…") { permissions.openAutomationSettings() }
+                        .buttonStyle(FLActionButtonStyle(variant: .secondary, minHeight: 28))
+                } else {
+                    Button("Allow \(browser.displayName)…") { permissions.requestBrowser(browser) }
+                        .buttonStyle(FLActionButtonStyle(variant: .secondary, minHeight: 28))
+                        .disabled(permissions.pendingBrowser != nil)
+                }
+            }
+            .fixedSize()
+        }
     }
 }

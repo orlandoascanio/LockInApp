@@ -390,6 +390,7 @@ One row per app or website, 62px: a 38px icon, the name in 14px semibold, and a 
 - A well-known website shows its logo on a tile in its own colours, drawn like an app icon (`FLSiteIcon`, `SiteBrand`); any other shows its first letter. All of them ship with the app: fetching one would tell someone else what is guarded. Insights uses the same icons.
 - "Add website" opens a field under the heading that stays for the next one until Done or Escape.
 - An unguarded browser's callout sits at the top of Websites, and the page opens scrolled to it.
+- Under the list, the note on supported browsers says what the permission is for, with a secondary button for each installed browser that hasn't allowed it yet ("Allow Safari…"). A button goes away once its browser is allowed.
 
 ### Callouts
 The one tinted container: a 10px panel in amber (needs an answer), danger (something is wrong) or violet wash (information), with its glyph, a headline, an optional description, and the one action that settles it. Used for browser permission and the schedules login hint.

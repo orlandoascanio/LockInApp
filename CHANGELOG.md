@@ -18,6 +18,7 @@ What changed in each Quietwhile release (called LockIn up to 0.3.3). Versions co
 - Schedules are shorter: days and hours share a line, and Strict is a small chip. Switching a schedule off no longer fades the switch that turns it back on.
 - The "Long exhale" break guides you through 4 in and 8 out. It ran box breathing before.
 - The Focus page no longer cuts off the warning that opening an app will end its calls, or the list of browsers that websites are guarded in.
+- Blocked has a button under your websites for each browser that still needs permission, so you can allow it before your first block.
 - Analytics puts each date under its own bar and always labels today. "Focused days" is gone; it was the same number as "Active days".
 - With scroll bars set to always show, headings line up with the columns under them.
 - Buttons respond to the pointer and give a little more under a click, small ones are easier to hit, and Reduce Motion is respected throughout.
