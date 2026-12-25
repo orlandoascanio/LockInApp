@@ -544,6 +544,7 @@ private struct BlockControls: View {
     let minutes: Int
     let isTyping: Bool
     @Binding var showsEscape: Bool
+    @State private var showsCustomBreak = false
     @EnvironmentObject private var controller: MenuBarController
 
     private static let centreWidth: CGFloat = 208
@@ -667,6 +668,8 @@ private struct BlockControls: View {
                         if choice == current { Label(title, systemImage: "checkmark") } else { Text(title) }
                     }
                 }
+                Divider()
+                Button("Custom…") { showsCustomBreak = true }
             } label: {
                 Image(systemName: "cup.and.saucer").modifier(RoundFace())
             }
@@ -674,6 +677,16 @@ private struct BlockControls: View {
             .buttonStyle(FLChipButtonStyle())
             .menuIndicator(.hidden)
             .fixedSize()
+            .popover(isPresented: $showsCustomBreak, arrowEdge: .top) {
+                FLDurationField(
+                    label: "Break",
+                    minutes: Binding(get: { controller.config.breakMinutes }, set: { controller.updateBreakMinutes($0) }),
+                    range: 0...60
+                )
+                .padding(16)
+            }
+            // A schedule can start a block while it is open.
+            .onDisappear { showsCustomBreak = false }
             .help("How long the break after this block is")
             .accessibilityLabel("Break after this block")
             .accessibilityValue(current == 0 ? "No break" : "\(current) minutes")
@@ -746,7 +759,8 @@ private struct RoundFace: ViewModifier {
     }
 }
 
-/// The two usual lengths, and any other typed in.
+/// The two usual lengths, and any other focus length typed in. The break has
+/// its own control, the cup.
 private struct ExactLength: View {
     @EnvironmentObject private var controller: MenuBarController
 
@@ -761,14 +775,7 @@ private struct ExactLength: View {
             FLDurationField(
                 label: "Focus",
                 minutes: Binding(get: { controller.config.focusMinutes }, set: { controller.updateFocusMinutes($0) }),
-                range: AppConfig.focusMinutesRange,
-                labelWidth: 36
-            )
-            FLDurationField(
-                label: "Break",
-                minutes: Binding(get: { controller.config.breakMinutes }, set: { controller.updateBreakMinutes($0) }),
-                range: 0...60,
-                labelWidth: 36
+                range: AppConfig.focusMinutesRange
             )
         }
         .padding(16)

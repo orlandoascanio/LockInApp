@@ -7,6 +7,7 @@ What changed in each Quietwhile release (called LockIn up to 0.3.3). Versions co
 - New colours, the same as quietwhile.app: a pale lilac background, deep violet text and one violet accent, with blue for breaks. Light and dark, in the app, the widget, the notch island and the "Not now." page.
 - A new app icon: a small violet creature, fast asleep.
 - A new Focus page: what you're working on, the time, and three controls. Drag, flick or swipe the minute ruler under the time to set how long, or click the time to type it. Once you start, the ruler winds down. During a break it turns blue and the break's suggestion takes the title's place.
+- The break after a block is set in one place, the cup beside Start. "Custom…" in its menu takes any length up to 60 minutes.
 - Categories have colours, on the Focus page, in History and in the last run's recap. Click the category and the others slide out beside it, instead of a menu over the time.
 - The last seven days and today's blocks have left the Focus page. They're in Stats, under Analytics and History.
 - Strict blocks can be given five more minutes from the Focus page too.

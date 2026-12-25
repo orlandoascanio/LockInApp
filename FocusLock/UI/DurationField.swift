@@ -6,17 +6,14 @@ struct FLDurationField: View {
     let label: String
     @Binding var minutes: Int
     let range: ClosedRange<Int>
-    /// Lines up fields stacked on top of each other.
-    let labelWidth: CGFloat?
 
     @State private var text: String
     @FocusState private var isFocused: Bool
 
-    init(label: String, minutes: Binding<Int>, range: ClosedRange<Int>, labelWidth: CGFloat? = nil) {
+    init(label: String, minutes: Binding<Int>, range: ClosedRange<Int>) {
         self.label = label
         _minutes = minutes
         self.range = range
-        self.labelWidth = labelWidth
         _text = State(initialValue: String(minutes.wrappedValue))
     }
 
@@ -25,7 +22,6 @@ struct FLDurationField: View {
             Text(label)
                 .font(FLTypography.caption)
                 .foregroundStyle(Color.flInkSoft)
-                .frame(width: labelWidth, alignment: .leading)
 
             TextField("Duration", text: $text)
                 .font(.system(size: 14, weight: .semibold))

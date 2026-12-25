@@ -366,7 +366,7 @@ A strip of minutes under the time, 520px wide and 9px to the minute, with a fixe
 - **Before a block** it sets the length. It follows the pointer exactly, by drag or two-finger swipe. A throw carries on at the speed it was let go and lands on a five; placed by hand, it stays on the minute. It can be caught mid-flight, and past 1 and 240 minutes it gives way less and less. The trackpad taps on each five.
 - **While a block or break runs** it winds down with the time and can't be moved.
 - Arrow keys move it a minute. VoiceOver hears an adjustable value in fives. With Reduce Motion on, it goes straight to where it would land.
-- Clicking the time opens the exact lengths: 25 / 5, 50 / 10, and fields for focus and break.
+- Clicking the time opens the exact lengths: 25 / 5, 50 / 10, and a field for focus. The break is set from the cup.
 
 ### Category Picker
 The block's category, under the goal: one word on its own wash. A click slides the other categories out beside it, in one line or two even ones, with a plus at the end for a new one. Choosing one puts the wash on it at once and folds the rest away on the 0.32s spring. Escape, a click elsewhere on the page or typing in the title folds them too. It opens in the gap above the time, so nothing is covered and nothing moves; only a third line would make room. With Reduce Motion on, the words fade and don't slide. While a block runs, it is the word alone.
@@ -399,7 +399,7 @@ A small Focus page, 300px wide, on the system's own popover material (so the pan
 
 ### Start and Strict
 - **Start focus** is the page's one filled button and answers Return, except while the goal is being typed. Under it, when the block would end.
-- To its left, the break after the block; to its right, **Strict**: an open lock, or a closed violet one on violet wash when on. It is disabled when a strict run or schedule makes the block strict anyway. A schedule has the same choice as a chip beside its name.
+- To its left, the break after the block: a cup that opens the usual lengths, with "Custom…" for any other up to 60 minutes; to its right, **Strict**: an open lock, or a closed violet one on violet wash when on. It is disabled when a strict run or schedule makes the block strict anyway. A schedule has the same choice as a chip beside its name.
 - When the next block is strict, the button reads **Start strict block**, Return does nothing, and the line under it says when the block can be ended and how long the emergency exit waits. Room for that line is always kept, so nothing moves when Strict is switched.
 - While a block runs, the time is the loud thing: End session is secondary, with 5 more minutes on its left and Skip to break on its right. In a strict block the middle is a plain line, "Strict until 7:34 PM", and the right is the emergency exit.
 
