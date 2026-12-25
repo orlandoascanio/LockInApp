@@ -199,7 +199,11 @@ struct SessionHistoryView: View {
                 ForEach(days(in: entries)) { day in
                     Section {
                         ForEach(day.entries) { entry in
-                            HistoryRow(entry: entry, peakMinutes: peak)
+                            HistoryRow(
+                                entry: entry,
+                                peakMinutes: peak,
+                                categoryInk: .flCategoryInk(controller.config.task.position(ofCategory: entry.task?.category ?? ""))
+                            )
                             if entry.id != day.entries.last?.id {
                                 FLRowDivider(inset: FLLayout.pageInset)
                             }
@@ -260,6 +264,7 @@ private enum HistoryTableLayout {
 private struct HistoryRow: View {
     let entry: SessionHistoryEntry
     let peakMinutes: Int
+    let categoryInk: Color
     @State private var isHovered = false
 
     var body: some View {
@@ -274,7 +279,7 @@ private struct HistoryRow: View {
                 HStack(spacing: 6) {
                     Text(title)
                         .font(FLTypography.body)
-                        .foregroundStyle(Color.flInk)
+                        .foregroundStyle(isNamedByCategory ? categoryInk : Color.flInk)
                         .lineLimit(1)
                     if entry.strictMode {
                         Image(systemName: "lock.fill")
@@ -350,12 +355,16 @@ private struct HistoryRow: View {
         return category.isEmpty ? "Focus block" : category
     }
 
+    private var isNamedByCategory: Bool {
+        entry.task.map { $0.goal.isEmpty && !$0.category.isEmpty } ?? false
+    }
+
     /// "Study · Goal done · the note", as much of it as there is. The
     /// category goes up to the title when there is no goal.
     private var detail: Text? {
         var parts: [Text] = []
         if let task = entry.task, !task.goal.isEmpty, !task.category.isEmpty {
-            parts.append(Text(task.category).foregroundStyle(Color.flInkSoft))
+            parts.append(Text(task.category).foregroundStyle(categoryInk))
         }
         if let checkIn = entry.checkIn {
             parts.append(Text(checkIn.outcome.title).foregroundStyle(checkIn.outcome.tint))

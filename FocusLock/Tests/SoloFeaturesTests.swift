@@ -367,6 +367,20 @@ final class ConfigMigrationTests: XCTestCase {
         XCTAssertTrue(config.hotkeys.enabled)
     }
 
+    func testACategoryKeepsItsPlaceWhenOthersAreAdded() {
+        var task = FocusTaskSettings()
+        let before = task.categories.map { task.position(ofCategory: $0) }
+        task.addCategory("Reading")
+        XCTAssertEqual(task.position(ofCategory: "Reading"), before.count)
+        XCTAssertEqual(task.categories.dropLast().map { task.position(ofCategory: $0) }, before)
+        // Typed again in another case, it is the same category.
+        task.addCategory("CODING")
+        XCTAssertEqual(task.category, "Coding")
+        XCTAssertEqual(task.position(ofCategory: "coding"), task.position(ofCategory: "Coding"))
+        XCTAssertNil(task.position(ofCategory: "Gone"))
+        XCTAssertNil(task.position(ofCategory: ""))
+    }
+
     func testOneUnreadableSectionDoesNotResetTheRest() throws {
         let json = """
         {"focusMinutes":40,"breakMinutes":8,"blockerMode":"hideOnly","blockedApps":[],

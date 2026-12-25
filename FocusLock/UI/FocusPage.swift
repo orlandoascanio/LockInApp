@@ -12,6 +12,7 @@ struct FocusPageView: View {
     @State private var showsEscape = false
     /// While the goal is being typed, Return belongs to the text field.
     @State private var isTyping = false
+    @State private var isChoosingCategory = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var phase: SessionPhase { controller.snapshot.phase }
@@ -30,7 +31,13 @@ struct FocusPageView: View {
                     if phase == .break {
                         BreakTitle()
                     } else {
-                        BlockTitle(onTypingChange: { isTyping = $0 })
+                        BlockTitle(isChoosingCategory: $isChoosingCategory, onTypingChange: { typing in
+                            isTyping = typing
+                            if typing { isChoosingCategory = false }
+                        })
+                        // A second line of categories reaches over the time's
+                        // empty top.
+                        .zIndex(1)
                     }
 
                     time
@@ -65,11 +72,15 @@ struct FocusPageView: View {
                 .padding(.horizontal, FLLayout.pageInset)
                 .padding(.vertical, 12)
                 .frame(maxWidth: .infinity, minHeight: height)
-                // With no box to leave, a click anywhere else finishes typing.
+                // With no box to leave, a click anywhere else finishes typing,
+                // and puts the categories away.
                 .background {
                     Color.clear
                         .contentShape(Rectangle())
-                        .onTapGesture { NSApp.keyWindow?.makeFirstResponder(nil) }
+                        .onTapGesture {
+                            NSApp.keyWindow?.makeFirstResponder(nil)
+                            isChoosingCategory = false
+                        }
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -95,6 +106,7 @@ struct FocusPageView: View {
             // A shortcut or a schedule can start a block mid-edit.
             showsExactLength = false
             isTyping = false
+            isChoosingCategory = false
         }
         .onChange(of: rulerValue) { _, value in ruler.follow(value, springing: true) }
         .onChange(of: ruler.isMoving) { _, moving in
@@ -202,6 +214,7 @@ struct FocusPageView: View {
 
 /// What the block is for, as the page's title: typed where it is read.
 private struct BlockTitle: View {
+    @Binding var isChoosingCategory: Bool
     let onTypingChange: (Bool) -> Void
     @EnvironmentObject private var controller: MenuBarController
     @FocusState private var isEditing: Bool
@@ -222,14 +235,22 @@ private struct BlockTitle: View {
                     .help(task.goal)
                 Text(task.category)
                     .font(FLTypography.body)
-                    .foregroundStyle(Color.flInkSoft)
+                    .foregroundStyle(Color.flCategoryInk(controller.config.task.position(ofCategory: task.category)))
                     .frame(height: 24)
             } else {
                 goalField
-                if isNaming { nameField } else { categoryMenu }
+                if isNaming {
+                    nameField
+                } else {
+                    CategoryPicker(isOpen: $isChoosingCategory) {
+                        isChoosingCategory = false
+                        isNaming = true
+                    }
+                }
             }
         }
         .onChange(of: isEditing || isNamingFocused) { _, typing in onTypingChange(typing) }
+        .onChange(of: isChoosingCategory) { _, choosing in if choosing { isEditing = false } }
     }
 
     private var goalField: some View {
@@ -266,40 +287,6 @@ private struct BlockTitle: View {
         .help(goal)
     }
 
-    private var categoryMenu: some View {
-        Menu {
-            ForEach(controller.config.task.categories, id: \.self) { name in
-                Button { controller.updateTask { $0.category = name } } label: {
-                    if name == controller.config.task.category {
-                        Label(name, systemImage: "checkmark")
-                    } else {
-                        Text(name)
-                    }
-                }
-            }
-            Divider()
-            Button("New category…") {
-                isNaming = true
-                isNamingFocused = true
-            }
-        } label: {
-            HStack(spacing: 4) {
-                Text(controller.config.task.category).font(FLTypography.body)
-                Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold))
-            }
-            .foregroundStyle(Color.flInkSoft)
-            .padding(.horizontal, 10)
-            .frame(height: 24)
-            .contentShape(Rectangle())
-        }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .accessibilityLabel("Category")
-        .accessibilityValue(controller.config.task.category)
-    }
-
     private var nameField: some View {
         TitleField(prompt: "New category", text: $newCategory, isEditing: $isNamingFocused)
             .font(FLTypography.body)
@@ -316,6 +303,173 @@ private struct BlockTitle: View {
         newCategory = ""
         isNaming = false
         if saves { controller.updateTask { _ = $0.addCategory(name) } }
+    }
+}
+
+/// The block's category. At rest it is one word; a click slides the others out
+/// beside it, and choosing one folds them away again. Nothing opens over the
+/// time, and nothing on the page moves.
+private struct CategoryPicker: View {
+    @Binding var isOpen: Bool
+    let onNew: () -> Void
+    @EnvironmentObject private var controller: MenuBarController
+    @State private var hovered: Slot?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private enum Slot: Hashable {
+        case category(String)
+        case new
+    }
+
+    private static let height: CGFloat = 26
+    private static let gap: CGFloat = 2
+
+    private var names: [String] { controller.config.task.categories }
+    private var current: String { controller.config.task.category }
+
+    var body: some View {
+        let layout = self.layout
+        let pill = isOpen ? layout.places[.category(current)] ?? .zero : .zero
+        ZStack {
+            Capsule()
+                .fill(wash(current))
+                .frame(width: width(.category(current)), height: Self.height)
+                .offset(x: pill.x, y: pill.y)
+
+            ForEach(names, id: \.self) { name in
+                word(name, at: layout.places[.category(name)] ?? .zero)
+            }
+
+            let place = layout.places[.new] ?? .zero
+            Button(action: onNew) {
+                Image(systemName: "plus")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(hovered == .new ? Color.flInk : Color.flInkSoft)
+                    .frame(width: width(.new), height: Self.height)
+                    .background(Capsule().fill(hovered == .new ? Color.flSunken : .clear))
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(FLChipButtonStyle())
+            .onHover { hover(.new, $0) }
+            .help("New category")
+            .accessibilityLabel("New category")
+            .modifier(Folding(isShown: isOpen, place: isOpen ? place : folded(place), fade: fade))
+        }
+        .frame(height: 24)
+        // Two lines fit in the gap above the time. Any more make room.
+        .padding(.bottom, isOpen ? CGFloat(max(0, layout.lines - 2)) * Self.height : 0)
+        .animation(reduceMotion ? nil : FLAnimation.move, value: isOpen)
+        .animation(FLAnimation.quick, value: hovered)
+        .background {
+            if isOpen {
+                Button("Close") { isOpen = false }
+                    .keyboardShortcut(.cancelAction)
+                    .opacity(0)
+                    .accessibilityHidden(true)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Category")
+    }
+
+    private func word(_ name: String, at place: CGPoint) -> some View {
+        let isCurrent = name == current
+        return Button { choose(name) } label: {
+            Text(name)
+                .font(FLTypography.body)
+                .lineLimit(1)
+                .foregroundStyle(Color.flCategoryInk(controller.config.task.position(ofCategory: name)))
+                .frame(width: width(.category(name)), height: Self.height)
+                .background(Capsule().fill(hovered == .category(name) && !isCurrent ? wash(name).opacity(0.6) : .clear))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(FLChipButtonStyle())
+        .onHover { hover(.category(name), $0) }
+        .help(isOpen ? "" : "Change the category")
+        .accessibilityHint(isOpen ? "" : "Shows the other categories")
+        .accessibilityAddTraits(isCurrent ? .isSelected : [])
+        .modifier(Folding(isShown: isOpen || isCurrent, place: isOpen ? place : isCurrent ? .zero : folded(place), fade: fade))
+        .zIndex(isCurrent ? 1 : 0)
+    }
+
+    private func choose(_ name: String) {
+        guard isOpen else {
+            isOpen = true
+            return
+        }
+        // The pill is on the word at the click, and rides back with it.
+        controller.updateTask { $0.category = name }
+        DispatchQueue.main.async { isOpen = false }
+    }
+
+    private func hover(_ slot: Slot, _ isInside: Bool) {
+        if isInside { hovered = slot } else if hovered == slot { hovered = nil }
+    }
+
+    private func wash(_ name: String) -> Color {
+        .flCategoryWash(controller.config.task.position(ofCategory: name))
+    }
+
+    // MARK: Places
+
+    /// Most of the way there already: starting from one point, the words
+    /// would pass over each other.
+    private func folded(_ place: CGPoint) -> CGPoint { CGPoint(x: place.x * 0.72, y: place.y) }
+
+    /// Out once the current word has made room, gone before it comes back.
+    private var fade: Animation {
+        isOpen ? .easeOut(duration: 0.18).delay(reduceMotion ? 0 : 0.09) : .easeOut(duration: 0.1)
+    }
+
+    private func width(_ slot: Slot) -> CGFloat {
+        guard case .category(let name) = slot else { return Self.height }
+        let text = (name as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 13)])
+        return ceil(text.width) + 22
+    }
+
+    /// Each word's centre, measured from the middle of the first line.
+    private var layout: (places: [Slot: CGPoint], lines: Int) {
+        let slots = names.map(Slot.category) + [.new]
+        func length(_ slots: [Slot]) -> CGFloat {
+            slots.map(width).reduce(0, +) + CGFloat(max(0, slots.count - 1)) * Self.gap
+        }
+        // Two even lines rather than a long one and a short one.
+        let total = length(slots)
+        let limit = total <= 560 ? 560 : min(760, max(320, total / 2 + 40))
+
+        var lines: [[Slot]] = [[]]
+        for slot in slots {
+            if !lines[lines.count - 1].isEmpty, length(lines[lines.count - 1] + [slot]) > limit { lines.append([]) }
+            lines[lines.count - 1].append(slot)
+        }
+
+        // Up a little with a second line, to keep it off the digits.
+        let lift: CGFloat = lines.count > 1 ? 5 : 0
+        var places: [Slot: CGPoint] = [:]
+        for (row, line) in lines.enumerated() {
+            var x = -length(line) / 2
+            for slot in line {
+                places[slot] = CGPoint(x: x + width(slot) / 2, y: CGFloat(row) * Self.height - lift)
+                x += width(slot) + Self.gap
+            }
+        }
+        return (places, lines.count)
+    }
+
+    /// Out of sight is also out of reach, for the pointer, Tab and VoiceOver.
+    private struct Folding: ViewModifier {
+        let isShown: Bool
+        let place: CGPoint
+        let fade: Animation
+
+        func body(content: Content) -> some View {
+            content
+                .offset(x: place.x, y: place.y)
+                .animation(fade) { $0.opacity(isShown ? 1 : 0) }
+                .disabled(!isShown)
+                .allowsHitTesting(isShown)
+                .accessibilityHidden(!isShown)
+        }
     }
 }
 

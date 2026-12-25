@@ -12,8 +12,8 @@ struct RecapRow: View {
                 Text("Last run: \(recap.headline)")
                     .font(FLTypography.headline)
                     .foregroundStyle(Color.flInk)
-                if !details.isEmpty {
-                    Text(details)
+                if let details {
+                    details
                         .font(FLTypography.caption)
                         .foregroundStyle(Color.flInkSoft)
                         .fixedSize(horizontal: false, vertical: true)
@@ -26,12 +26,17 @@ struct RecapRow: View {
         }
     }
 
-    private var details: String {
-        var parts = recap.categories.map { "\($0.name) \(RunRecap.duration($0.minutes))" }
-        if recap.goalsDone > 0 {
-            parts.append("\(recap.goalsDone) goal\(recap.goalsDone == 1 ? "" : "s") done")
+    /// "Study 50m · Coding 25m · 1 goal done", each category in its colour.
+    private var details: Text? {
+        var parts = recap.categories.map { category in
+            Text(category.name).foregroundStyle(Color.flCategoryInk(controller.config.task.position(ofCategory: category.name)))
+                + Text(" \(RunRecap.duration(category.minutes))")
         }
-        return parts.joined(separator: " · ")
+        if recap.goalsDone > 0 {
+            parts.append(Text("\(recap.goalsDone) goal\(recap.goalsDone == 1 ? "" : "s") done"))
+        }
+        guard let first = parts.first else { return nil }
+        return parts.dropFirst().reduce(first) { $0 + Text(" · ") + $1 }
     }
 }
 

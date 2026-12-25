@@ -67,6 +67,28 @@ enum FLColor {
     static let tabSelected = dynamic(light: "#FFFFFF", dark: "#3A3350")
     static let tabSelectedInk = ink
 
+    /// What a category's name is written in, and the pill behind the chosen
+    /// one. Every hue stays clear of violet, blue, amber and raspberry, which
+    /// already mean something, and all eight are equally light, so none is
+    /// louder than the rest. The words hold 4.5:1 on the canvas, on their own
+    /// pill and on a hovered row. Neighbours are the easiest to tell apart.
+    static let categories: [(ink: NSColor, wash: NSColor)] = [
+        category(light: "#166879", dark: "#4DD5F2", strong: ("#0E4550", "#B5E8F5"), wash: ("#C1EEFA", "#1C353B")), // sky
+        category(light: "#177030", dark: "#86D792", strong: ("#0E4A1E", "#B6EFBD"), wash: ("#CDF0D1", "#1C3820")), // green
+        category(light: "#954112", dark: "#F6AD8C", strong: ("#632A0B", "#F5D7C9"), wash: ("#FADFD3", "#462719")), // orange
+        category(light: "#2E4FC7", dark: "#AAC0F6", strong: ("#192F8F", "#D4DEF5"), wash: ("#DCE5FA", "#242F4C")), // indigo
+        category(light: "#636113", dark: "#C9C761", strong: ("#41400B", "#E3E39D"), wash: ("#E8E9BF", "#323219")), // olive
+        category(light: "#872BA1", dark: "#E3A7F5", strong: ("#5D1171", "#EDD4F5"), wash: ("#F3DCFA", "#3C2742")), // orchid
+        category(light: "#176C61", dark: "#4EDBC7", strong: ("#0E473F", "#97F2E2"), wash: ("#BEF2E8", "#1C3632")), // teal
+        category(light: "#9F1979", dark: "#F7A2D5", strong: ("#6A1050", "#F6D2E6"), wash: ("#FADBEC", "#432438")), // rose
+    ]
+
+    private static func category(
+        light: String, dark: String, strong: (light: String, dark: String), wash: (light: String, dark: String)
+    ) -> (ink: NSColor, wash: NSColor) {
+        (dynamic(light: light, dark: dark, increasedContrastHex: strong), dynamic(light: wash.light, dark: wash.dark))
+    }
+
     /// - Parameter increasedContrast: alphas to use instead when Increase
     ///   Contrast is on, for the translucent neutrals whose faintness is a
     ///   choice rather than a need.
@@ -122,6 +144,16 @@ extension Color {
     static let flSunken = Color(nsColor: FLColor.sunken)
     static let flTabSelected = Color(nsColor: FLColor.tabSelected)
     static let flTabSelectedInk = Color(nsColor: FLColor.tabSelectedInk)
+
+    /// A category's own colour, by its place in the list; past the eighth they
+    /// come round again. Soft ink for a category that is no longer listed.
+    static func flCategoryInk(_ position: Int?) -> Color {
+        position.map { Color(nsColor: FLColor.categories[$0 % FLColor.categories.count].ink) } ?? .flInkSoft
+    }
+
+    static func flCategoryWash(_ position: Int?) -> Color {
+        position.map { Color(nsColor: FLColor.categories[$0 % FLColor.categories.count].wash) } ?? .flSunken
+    }
 }
 
 extension NSColor {

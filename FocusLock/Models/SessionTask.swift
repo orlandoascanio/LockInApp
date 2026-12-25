@@ -78,6 +78,13 @@ public struct FocusTaskSettings: Codable, Equatable {
         return true
     }
 
+    /// Where a category stands in the list, which decides its colour. The list
+    /// only grows at the end, so a category keeps the colour it started with.
+    /// Nil for one that isn't in it, such as a name from an old block.
+    public func position(ofCategory name: String) -> Int? {
+        categories.firstIndex { $0.lowercased() == name.lowercased() }
+    }
+
     public var task: SessionTask { SessionTask(goal: goal, category: category) }
 
     /// A finished goal should not follow you into the next block. A goal you

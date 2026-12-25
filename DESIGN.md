@@ -40,6 +40,38 @@ colors:
   amber-dark: "#D2A862"
   amber-ink: "#76531E"
   amber-ink-dark: "#D2A862"
+  category-sky: "#166879"
+  category-sky-dark: "#4DD5F2"
+  category-sky-wash: "#C1EEFA"
+  category-sky-wash-dark: "#1C353B"
+  category-green: "#177030"
+  category-green-dark: "#86D792"
+  category-green-wash: "#CDF0D1"
+  category-green-wash-dark: "#1C3820"
+  category-orange: "#954112"
+  category-orange-dark: "#F6AD8C"
+  category-orange-wash: "#FADFD3"
+  category-orange-wash-dark: "#462719"
+  category-indigo: "#2E4FC7"
+  category-indigo-dark: "#AAC0F6"
+  category-indigo-wash: "#DCE5FA"
+  category-indigo-wash-dark: "#242F4C"
+  category-olive: "#636113"
+  category-olive-dark: "#C9C761"
+  category-olive-wash: "#E8E9BF"
+  category-olive-wash-dark: "#323219"
+  category-orchid: "#872BA1"
+  category-orchid-dark: "#E3A7F5"
+  category-orchid-wash: "#F3DCFA"
+  category-orchid-wash-dark: "#3C2742"
+  category-teal: "#176C61"
+  category-teal-dark: "#4EDBC7"
+  category-teal-wash: "#BEF2E8"
+  category-teal-wash-dark: "#1C3632"
+  category-rose: "#9F1979"
+  category-rose-dark: "#F7A2D5"
+  category-rose-wash: "#FADBEC"
+  category-rose-wash-dark: "#432438"
 typography:
   timer:
     fontFamily: "SF Pro, -apple-system, system-ui, sans-serif"
@@ -198,6 +230,11 @@ The Lilac palette: one violet accent, raspberry for danger, blue for breaks, and
 ### Tertiary
 - **Amber** (fill) and **Amber Ink** (words): needs your answer. A browser that hasn't allowed guarding (the dot on the Blocked tab, the line above the Focus page's guard line), the login hint on Schedules, "Made progress".
 
+### Categories
+- Eight colours, given out in the order of the category list: sky, green, orange, indigo, olive, orchid, teal, rose. The ninth category starts again at sky. The list only grows at the end, so a category keeps its colour (`flCategoryInk`, `flCategoryWash`).
+- **Ink** is the category's name, wherever it is written: on the Focus page, in History, in the last run's recap. **Wash** is the pill behind the chosen one. A name no longer in the list is soft ink.
+- All eight share one lightness (OKLCH 0.48 by day, 0.81 after dark), so none is louder. As words they hold 4.5:1 on the canvas, on their wash and on a hovered row; with Increase Contrast on they go further.
+
 ### Neutral
 - **Canvas** (`canvas`, `canvas-dark`): the window, every page, the same everywhere. `#F8F4FF` by day, `#16121F` after dark.
 - **Surface** (`surface`, `surface-dark`): one step towards you, for the few things that float: the weekly chart's hover card and the floating HUD.
@@ -218,6 +255,8 @@ The Lilac palette: one violet accent, raspberry for danger, blue for breaks, and
 **The Ink Shade Rule.** Amber is a fill colour. As words, glyphs or small dots, use `amber-ink`, which clears 4.5:1 on the canvas. Danger and rest clear it as they are.
 
 **The Meaning Holds Rule.** Danger always means regret, rest blue always means a break, amber always means "needs your answer", and violet means focus and success. A check-in's outcome follows it: "Goal done" in violet, "Made progress" in amber, "Got stuck" in danger, never stuck in the colour of success.
+
+**The Name Tag Rule.** A category colour only ever sits on that category's name, so the word always says what the colour does. It never fills a button, marks a state or colours a chart that isn't about categories. A new one keeps at least 15° of OKLCH hue from violet, rest, amber and danger.
 
 **The Increase Contrast Rule.** With Increase Contrast on, soft ink becomes ink at 86%, hairlines to 40% and field edges to 50%. The faintness is a choice for calm, never a requirement.
 
@@ -304,7 +343,7 @@ Chart bars are slim with 5px rounded tops only.
 
 ### Fields and Pop-ups
 - Field fill, 1px Field Edge, 7px radius, body text in ink, placeholder in soft ink (`.flPrompt`). On focus the edge becomes Violet at 1.5px over 0.12s, never the system accent.
-- The Focus page's title and category are the exception: they are typed where they are read, with no fill, edge or hover, only a Violet caret. Nothing moves when you click in. With no goal yet, the caret stands before the question instead of in the middle of it. Return, Escape or a click elsewhere on the page finishes.
+- The Focus page's title and a new category are the exception: they are typed where they are read, with no fill, edge or hover, only a Violet caret. Nothing moves when you click in. With no goal yet, the caret stands before the question instead of in the middle of it. Return, Escape or a click elsewhere on the page finishes.
 - Pop-up buttons share the chrome, add the up-down chevron and a push-button shadow, and open a native menu. Lists of more than about five choices are pop-ups, not segmented controls.
 
 ### Switches
@@ -326,6 +365,9 @@ A strip of minutes under the time, 520px wide and 9px to the minute, with a fixe
 - **While a block or break runs** it winds down with the time and can't be moved.
 - Arrow keys move it a minute. VoiceOver hears an adjustable value in fives. With Reduce Motion on, it goes straight to where it would land.
 - Clicking the time opens the exact lengths: 25 / 5, 50 / 10, and fields for focus and break.
+
+### Category Picker
+The block's category, under the goal: one word on its own wash. A click slides the other categories out beside it, in one line or two even ones, with a plus at the end for a new one. Choosing one puts the wash on it at once and folds the rest away on the 0.32s spring. Escape, a click elsewhere on the page or typing in the title folds them too. It opens in the gap above the time, so nothing is covered and nothing moves; only a third line would make room. With Reduce Motion on, the words fade and don't slide. While a block runs, it is the word alone.
 
 ### Guard Line
 One line at the foot of the Focus page, always in view: the app pile, "Guards 3 apps, and 3 websites in Safari only." in ink, then the behaviour in soft ink ("Calls keep going."). Counts, because the icons already say which. What needs care is said in Danger in the same place ("Opening Discord ends its calls."). It wraps; it is never cut, because the end is the part that matters. The whole line opens Blocked. An unguarded browser adds an amber line above it with "Allow…". During a break it says what is free and until when.
