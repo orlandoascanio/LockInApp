@@ -242,7 +242,7 @@ The Lilac palette: one violet accent, raspberry for danger, blue for breaks, and
 - **Soft Ink** (`soft-ink`, `soft-ink-dark`): secondary text, unselected tabs, column headings, captions. Holds at least 4.5:1 on the canvas.
 - **Hairline**: every divider, band rule and column rule. Ink at 14%.
 - **Field** and **Field Edge**: text fields, pop-up buttons, the shortcut recorder. The edge is firmer than a hairline because it marks something you can type in or click.
-- **Sunken**: tracks pressed into the canvas. The tab bar, segmented controls, the search field, behaviour pills, unselected day chips, hovered rows.
+- **Sunken**: tracks pressed into the canvas. The tab bar, segmented controls, the search field, unselected day chips, hovered rows.
 - **Chip** (`chip`, `chip-dark`): the selected tab or segment, and secondary buttons. White by day.
 
 ### Named Rules
@@ -289,9 +289,11 @@ The main window (minimum 860 × 600, default 980 × 720) has no sidebar. The can
 
 **The top.** A 32px titlebar row holds the app's name (13px semibold) beside the traffic lights, where a unified toolbar puts its title; AppKit's own centred title is hidden. Under it, a 46px row holds the tab bar centred, with the status corner and the Settings gear on the right, 20px from the edge.
 
-**Pages.** Content is inset 28px from the window's sides. A page header is a large title, an optional callout-size subtitle, any switcher under it, and at most one primary action on the right. Below it, the page is a stack of bands with 22px of air above and below, divided by full-width hairlines. Two columns in a band sit 24px either side of a vertical hairline. Lists are tables: micro column headings over a hairline, rows 46–50px tall, a hairline under each row, a sunken background on hover. A row never changes height or moves its text on hover. History groups its rows by day: the day and its focused time head the group and hold at the top while it scrolls, and a row leads with what the block was for.
+**Pages.** Content is inset 28px from the window's sides. A page header is a large title, an optional callout-size subtitle, any switcher under it, and at most one primary action on the right. Below it, the page is a stack of bands with 22px of air above and below, divided by full-width hairlines. Two columns in a band sit 24px either side of a vertical hairline. Lists are tables: micro column headings over a hairline, rows 46–50px tall, a hairline under each row, a sunken background on hover. A row never changes height or moves its text on hover (Blocked has its own rows, below). History groups its rows by day: the day and its focused time head the group and hold at the top while it scrolls, and a row leads with what the block was for.
 
 **Focus.** One centre line, like a player: the goal as the title with its category under it, the time, the minute ruler, then one wide button between two round ones. The time, the ruler and the controls keep their places from setting a block up to the end of its break; only what they say changes. What is guarded sits on one line pinned to the foot of the page. Nothing here is a statistic: today's total and the streak are in the corner, the days and the blocks are in Stats. In the smallest window the usual states fit without scrolling.
+
+**Blocked.** The same 660px column as Settings, with apps and then websites in one list, each under its own heading with a quiet "Add" button. The filter appears past eight entries and covers both.
 
 **Settings.** One 660px column, centred, as System Settings keeps its panes. Groups are separated by full-width hairlines; inside a group, rows have their title and description on the left and their control on the right.
 
@@ -315,7 +317,7 @@ Mostly flat. Depth comes from tone: tracks are sunken into the canvas, and chips
 
 ## Shapes
 
-Anything you press is a capsule: buttons, the tab bar and its chips, badges, schedule day chips, behaviour pills. A segmented control is a rounded rectangle (9px track, 7px segment, 2px between them), as AppKit draws one. Fields, the filter, pop-ups and the shortcut recorder are 7px. In the app pile, the gap cut around each icon follows the icon's own corner. Callouts are 10px. Corners are continuous curves throughout.
+Anything you press is a capsule: buttons, the tab bar and its chips, badges, schedule day chips. A segmented control is a rounded rectangle (9px track, 7px segment, 2px between them), as AppKit draws one. Fields, the filter, pop-ups and the shortcut recorder are 7px. In the app pile, the gap cut around each icon follows the icon's own corner. Callouts are 10px. Corners are continuous curves throughout.
 
 Chart bars are slim with 5px rounded tops only.
 
@@ -380,6 +382,14 @@ A group is a 15px semibold heading, then rows on the canvas with hairlines betwe
 
 ### Figures
 A label in micro, the number in Figure, an optional caption under it. A row of figures is divided by vertical hairlines, not boxed.
+
+### Guarded Rows (Blocked)
+One row per app or website, 62px: a 38px icon, the name in 14px semibold, and a sentence in callout size for what happens when you reach for it ("Covered by “Not now.” Calls keep going"), then a chevron and the switch. "Held back 3 times today" joins the sentence only when there is something to count. The sentence turns Danger when quitting the app would end its calls. A switched-off row's icon goes to half strength in its own colours, never gray, and its sentence starts with "Off."
+
+- Clicking the row opens it in place on the 0.32s spring, one at a time: the behaviour as a segmented control, whether that is your default or a way back to it, and Remove. This is the one kind of row that changes height, and only when clicked.
+- A well-known website shows its logo on a tile in its own colours, drawn like an app icon (`FLSiteIcon`, `SiteBrand`); any other shows its first letter. All of them ship with the app: fetching one would tell someone else what is guarded. Insights uses the same icons.
+- "Add website" opens a field under the heading that stays for the next one until Done or Escape.
+- An unguarded browser's callout sits at the top of Websites, and the page opens scrolled to it.
 
 ### Callouts
 The one tinted container: a 10px panel in amber (needs an answer), danger (something is wrong) or violet wash (information), with its glyph, a headline, an optional description, and the one action that settles it. Used for browser permission and the schedules login hint.

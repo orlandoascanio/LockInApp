@@ -2,167 +2,133 @@ import AppKit
 import FocusLockCore
 import SwiftUI
 
+/// What is held back during focus: apps, then websites, in one list. Each row
+/// says in a sentence what happens when you reach for it, and opens in place
+/// to change that.
 struct BlockedAppsView: View {
     @EnvironmentObject private var controller: MenuBarController
     @State private var filter = ""
+    /// The one row showing its options.
+    @State private var openRow: String?
+    @Environment(\.flScrollGutter) private var scrollGutter
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var filteredApps: [BlockedApp] {
-        let query = filter.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else {
-            return controller.config.blockedApps
-        }
-
-        return controller.config.blockedApps.filter {
-            $0.name.localizedCaseInsensitiveContains(query)
-                || $0.bundleId.localizedCaseInsensitiveContains(query)
-        }
-    }
-
-    enum Tab: String, CaseIterable, Identifiable {
-        case apps = "Apps"
-        case websites = "Websites"
-        var id: String { rawValue }
-    }
-
-    @State private var tab: Tab = .apps
+    /// The same readable column as Settings.
+    private static let columnWidth: CGFloat = 660
 
     /// A list you can take in at a glance needs no filter over it.
     private static let filterThreshold = 8
 
-    private var showsFilter: Bool {
-        controller.config.blockedApps.count > Self.filterThreshold || !filter.isEmpty
+    private var query: String { filter.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private var apps: [BlockedApp] {
+        guard !query.isEmpty else { return controller.config.blockedApps }
+        return controller.config.blockedApps.filter {
+            $0.name.localizedCaseInsensitiveContains(query) || $0.bundleId.localizedCaseInsensitiveContains(query)
+        }
     }
 
-    private var noMatches: some View {
-        VStack(spacing: FLSpacing.md) {
-            FLEmptyState(
-                systemImage: "magnifyingglass",
-                title: "No guarded app matches “\(filter)”",
-                detail: "Try another name, or add the app if it isn’t on the list yet."
-            )
-            Button("Clear filter") { filter = "" }
-                .buttonStyle(FLActionButtonStyle(variant: .secondary, minHeight: 32))
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    private var sites: [BlockedSite] {
+        guard !query.isEmpty else { return controller.config.blockedSites }
+        return controller.config.blockedSites.filter { $0.pattern.localizedCaseInsensitiveContains(query) }
+    }
+
+    private var showsFilter: Bool {
+        controller.config.blockedApps.count + controller.config.blockedSites.count > Self.filterThreshold || !filter.isEmpty
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
 
-            if tab == .websites {
-                BlockedSitesSection()
-            } else if controller.config.blockedApps.isEmpty {
-                FLEmptyState(
-                    systemImage: "shield",
-                    title: "Nothing guarded yet",
-                    detail: "Add the apps that pull you away, and Quietwhile will hold them back during focus."
-                )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if !query.isEmpty, apps.isEmpty, sites.isEmpty {
+                noMatches
             } else {
-                VStack(alignment: .leading, spacing: 0) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        if showsFilter {
-                            searchField
+                ScrollViewReader { scroller in
+                    FLScrollView {
+                        VStack(alignment: .leading, spacing: 28) {
+                            if query.isEmpty || !apps.isEmpty { appsSection }
+                            if query.isEmpty || !sites.isEmpty {
+                                BlockedSitesSection(sites: sites, isFiltering: !query.isEmpty, openRow: $openRow)
+                                    .id(Self.websites)
+                            }
                         }
-                        behaviourNote
+                        .animation(reduceMotion ? nil : FLAnimation.move, value: openRow)
+                        .animation(reduceMotion ? nil : FLAnimation.move, value: controller.config.blockedApps.map(\.id))
+                        .animation(reduceMotion ? nil : FLAnimation.move, value: controller.config.blockedSites.map(\.id))
+                        .frame(maxWidth: Self.columnWidth, alignment: .leading)
+                        .padding(.horizontal, FLLayout.pageInset)
+                        .padding(.top, 8)
+                        .padding(.bottom, FLLayout.pageInset)
+                        .frame(maxWidth: .infinity)
+                        // Centred in the window, not in what the scroll bar
+                        // leaves, so it stays under the title.
+                        .padding(.leading, scrollGutter)
                     }
-                    .padding(.horizontal, FLLayout.pageInset)
-                    .padding(.bottom, 18)
-                    .flPinnedInset()
-
-                    if filteredApps.isEmpty {
-                        noMatches
-                    } else {
-                        columnHeaders
-                        appRows
+                    .flScrollEdges(top: 0)
+                    .onAppear {
+                        // Arriving with a browser still unguarded means
+                        // arriving to fix it.
+                        if controller.browserPermissionProblem != nil {
+                            scroller.scrollTo(Self.websites, anchor: .top)
+                        }
                     }
                 }
             }
 
             FLStatusMessage()
+                .frame(maxWidth: Self.columnWidth, alignment: .leading)
                 .padding(.horizontal, FLLayout.pageInset)
-                .padding(.top, 8)
-                .padding(.bottom, 12)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity)
         }
         .animation(FLAnimation.quick, value: controller.settingsMessage)
-        .onAppear {
-            // Arriving with a browser still unguarded means arriving to fix it.
-            if controller.browserPermissionProblem != nil {
-                tab = .websites
-            }
-        }
     }
 
+    private static let websites = "websites"
+
+    // MARK: Header
+
     private var header: some View {
-        HStack(alignment: .bottom, spacing: FLSpacing.md) {
-            VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .bottom, spacing: FLSpacing.md) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Blocked")
                         .font(FLTypography.largeTitle)
                         .foregroundStyle(Color.flInk)
                         .accessibilityAddTraits(.isHeader)
-
                     Text(subtitle)
                         .font(FLTypography.callout)
                         .foregroundStyle(Color.flInkSoft)
                 }
-
-                FLSegmentedControl(
-                    options: Tab.allCases,
-                    selection: $tab,
-                    title: \.rawValue,
-                    badge: { $0 == .websites && controller.browserPermissionProblem != nil },
-                    accessibilityLabel: "Apps or websites"
-                )
-            }
-
-            Spacer()
-
-            HStack(spacing: FLSpacing.md) {
+                Spacer(minLength: 0)
                 if controller.isStrictLocked {
                     Label("Strict block: you can add, not remove", systemImage: "lock.fill")
                         .font(FLTypography.callout)
                         .foregroundStyle(Color.flInkSoft)
                 }
-
-                if tab == .apps {
-                    Button {
-                        controller.addBlockedAppFromPanel()
-                    } label: {
-                        Label("Add apps", systemImage: "plus")
-                    }
-                    .buttonStyle(FLActionButtonStyle(variant: .primary, minHeight: 34))
-                }
             }
+            if showsFilter { searchField }
         }
+        .frame(maxWidth: Self.columnWidth, alignment: .leading)
         .padding(.horizontal, FLLayout.pageInset)
         .padding(.top, 14)
-        .padding(.bottom, 18)
-        .flPinnedInset()
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity)
     }
 
+    /// "1 app and 2 websites held back while you focus".
     private var subtitle: String {
-        if tab == .websites {
-            let active = controller.activeBlockedSites.count
-            let total = controller.config.blockedSites.count
-            guard total > 0 else { return "Guarded during focus only" }
-            return active == total
-                ? "\(total) guarded · during focus only"
-                : "\(active) of \(total) guarded · during focus only"
-        }
-        let active = controller.activeBlockedApps.count
-        let total = controller.config.blockedApps.count
-
-        if total == 0 {
-            return "Guarded during focus only"
-        }
-
-        if active == total {
-            return "\(total) guarded · during focus only"
-        }
-
-        return "\(active) of \(total) guarded · during focus only"
+        let apps = controller.activeBlockedApps.count
+        let sites = controller.activeBlockedSites.count
+        let parts = [
+            apps > 0 ? "\(apps) app\(apps == 1 ? "" : "s")" : nil,
+            sites > 0 ? "\(sites) website\(sites == 1 ? "" : "s")" : nil,
+        ].compactMap { $0 }
+        guard parts.isEmpty else { return parts.joined(separator: " and ") + " held back while you focus" }
+        return controller.config.blockedApps.isEmpty && controller.config.blockedSites.isEmpty
+            ? "Nothing is held back yet"
+            : "Everything here is switched off"
     }
 
     @FocusState private var filterFocused: Bool
@@ -173,7 +139,7 @@ struct BlockedAppsView: View {
                 .font(.system(size: 11.5))
                 .foregroundStyle(Color.flInkSoft)
 
-            TextField("Filter apps", text: $filter, prompt: .flPrompt("Filter apps"))
+            TextField("Filter", text: $filter, prompt: .flPrompt("Filter apps and websites"))
                 .textFieldStyle(.plain)
                 .font(FLTypography.body)
                 .foregroundStyle(Color.flInk)
@@ -205,53 +171,161 @@ struct BlockedAppsView: View {
         .animation(.easeOut(duration: 0.12), value: filterFocused)
     }
 
-    /// What the three behaviours actually do, said where you choose them.
-    /// Guard Screen is the reason Quietwhile exists, so it leads.
-    private var behaviourNote: some View {
-        Text("Guard Screen keeps an app, and your call, running behind “Not now.” Hide Only tucks it out of sight. Quit App closes it, and any call with it.")
-            .font(FLTypography.caption)
-            .foregroundStyle(Color.flInkSoft)
-            .fixedSize(horizontal: false, vertical: true)
+    private var noMatches: some View {
+        VStack(spacing: FLSpacing.md) {
+            FLEmptyState(
+                systemImage: "magnifyingglass",
+                title: "Nothing here matches “\(filter)”",
+                detail: "Try another name, or add it if it isn’t on the list yet."
+            )
+            Button("Clear filter") { filter = "" }
+                .buttonStyle(FLActionButtonStyle(variant: .secondary, minHeight: 32))
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private var columnHeaders: some View {
-        HStack(spacing: 0) {
-            FLColumnLabel(text: "Application").frame(width: 230, alignment: .leading)
-            FLColumnLabel(text: "Behaviour").frame(width: 150, alignment: .leading)
-            FLColumnLabel(text: "Blocked today").frame(width: 120, alignment: .leading)
-            Spacer(minLength: 0)
-            FLColumnLabel(text: "Active")
-        }
-        .padding(.horizontal, FLLayout.pageInset)
-        .padding(.bottom, 8)
-        .overlay(alignment: .bottom) {
-            FLRule().padding(.horizontal, FLLayout.pageInset)
-        }
-        .flPinnedInset()
-    }
+    // MARK: Apps
 
-    private var appRows: some View {
-        FLScrollView {
-            LazyVStack(spacing: 0) {
-                ForEach(filteredApps) { app in
-                    BlockedAppRow(app: app)
-                    FLRowDivider(inset: FLLayout.pageInset)
+    private var appsSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            GuardedHeading(title: "Apps") {
+                if !controller.config.blockedApps.isEmpty {
+                    Button { controller.addBlockedAppFromPanel() } label: { Label("Add apps", systemImage: "plus") }
                 }
             }
-            .padding(.bottom, 22)
+            if controller.config.blockedApps.isEmpty {
+                HStack(spacing: FLSpacing.md) {
+                    Text("Add the apps that pull you away, and Quietwhile holds them back during focus.")
+                        .font(FLTypography.body)
+                        .foregroundStyle(Color.flInkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Button { controller.addBlockedAppFromPanel() } label: { Label("Add apps", systemImage: "plus") }
+                        .buttonStyle(FLActionButtonStyle(variant: .primary, minHeight: 34))
+                }
+                .padding(.vertical, 14)
+                FLRowDivider()
+            }
+            ForEach(apps) { app in
+                BlockedAppRow(app: app, openRow: $openRow)
+                FLRowDivider()
+            }
         }
-        .flScrollEdges(top: 0)
+    }
+}
+
+/// "Apps" or "Websites" over a hairline, with the way to add one on the right.
+struct GuardedHeading<Action: View>: View {
+    let title: String
+    @ViewBuilder var action: () -> Action
+
+    var body: some View {
+        HStack {
+            Text(title)
+                .font(FLTypography.title)
+                .foregroundStyle(Color.flInk)
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+            // The words line up with the switches under them; the button's
+            // own padding hangs outside.
+            action()
+                .buttonStyle(FLActionButtonStyle(variant: .quiet, minHeight: 28))
+                .padding(.trailing, -FLActionButtonStyle.quietPadding)
+        }
+        .frame(minHeight: 28)
+        .padding(.bottom, 6)
+        FLRowDivider()
+    }
+}
+
+/// One guarded thing: what it is, what happens when you reach for it, and
+/// its switch. The rest of the row opens its options.
+struct GuardedRow<Icon: View, Options: View>: View {
+    let id: String
+    let name: String
+    let promise: String
+    var isWarning = false
+    let blockedToday: Int
+    @Binding var isOn: Bool
+    @Binding var openRow: String?
+    let onRemove: () -> Void
+    @ViewBuilder var icon: () -> Icon
+    @ViewBuilder var options: () -> Options
+
+    @State private var isHovered = false
+
+    private var isOpen: Bool { openRow == id }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 14) {
+                Button { openRow = isOpen ? nil : id } label: {
+                    HStack(spacing: 14) {
+                        icon().frame(width: 38, height: 38)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(name)
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(isOn ? Color.flInk : Color.flInkSoft)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                            sentence
+                                .font(FLTypography.callout)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(isOpen || isHovered ? Color.flInk : Color.flInkSoft)
+                            .rotationEffect(.degrees(isOpen ? 90 : 0))
+                            .accessibilityHidden(true)
+                    }
+                    .frame(minHeight: 62)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                // Only for a name too long for its row; over any other, the
+                // tooltip would cover the sentence to repeat the name.
+                .help(name.count > 60 ? name : "")
+                .accessibilityHint(isOpen ? "Closes its options" : "Shows its options")
+
+                FLSwitch(isOn: $isOn, label: "Guard \(name)")
+            }
+
+            if isOpen {
+                HStack(spacing: 12) {
+                    options()
+                    Spacer(minLength: 0)
+                    Button("Remove", action: onRemove)
+                        .buttonStyle(FLActionButtonStyle(variant: .destructiveQuiet, minHeight: 28))
+                        .padding(.trailing, -FLActionButtonStyle.quietPadding)
+                        .accessibilityLabel("Remove \(name)")
+                }
+                .font(FLTypography.callout)
+                .foregroundStyle(Color.flInkSoft)
+                .padding(.leading, 52)
+                .padding(.bottom, 14)
+                .transition(.opacity)
+            }
+        }
+        .clipped()
+        .onHover { isHovered = $0 }
+        .animation(FLAnimation.quick, value: isHovered)
+        .accessibilityAction(named: "Remove \(name)", onRemove)
+    }
+
+    private var sentence: Text {
+        let promise = Text(promise).foregroundStyle(isWarning ? Color.flDanger : Color.flInkSoft)
+        guard blockedToday > 0 else { return promise }
+        let times = blockedToday == 1 ? "once" : "\(blockedToday) times"
+        return promise + Text(" · Held back \(times) today").foregroundStyle(Color.flInkSoft)
     }
 }
 
 private struct BlockedAppRow: View {
     @EnvironmentObject private var controller: MenuBarController
     let app: BlockedApp
+    @Binding var openRow: String?
 
-    @State private var isHovering = false
-    /// Keyboard focus on Remove shows it, so a focus ring never lands on
-    /// something invisible.
-    @FocusState private var removeFocused: Bool
     /// A behaviour waiting on "this ends your calls" being confirmed.
     @State private var pendingBehavior: BlockerMode??
 
@@ -260,97 +334,51 @@ private struct BlockedAppRow: View {
     }
 
     private var quitsCalls: Bool {
-        app.isCallingApp && behavior == .quitApp
+        app.isEnabled && app.isCallingApp && behavior == .quitApp
     }
 
-    private var blockedToday: Int {
-        controller.blockedTodayCount(for: app)
+    /// What happens when you reach for it.
+    private var promise: String {
+        guard app.isEnabled else { return "Off. Opens as usual during focus" }
+        switch behavior {
+        case .guardScreen: return app.isCallingApp ? "Covered by “Not now.” Calls keep going" : "Covered by “Not now.”"
+        case .hideOnly: return "Hidden the moment it opens"
+        case .quitApp: return app.isCallingApp ? "Closed when it opens, which ends its calls" : "Closed when it opens"
+        }
     }
 
     var body: some View {
-        HStack(spacing: 0) {
-            HStack(spacing: 11) {
-                FLAppIcon(bundleId: app.bundleId, size: 26, isDimmed: !app.isEnabled)
-
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(app.name)
-                        .font(.system(size: 13))
-                        .foregroundStyle(app.isEnabled ? Color.flInk : Color.flInkSoft)
-                        .lineLimit(1)
-
-                    if quitsCalls {
-                        Text("Quitting ends its calls")
-                            .font(.system(size: 11))
-                            .foregroundStyle(Color.flDanger)
-                            .lineLimit(1)
-                    }
-                }
-            }
-            // On the pointer's own time, not as a second line that pushes
-            // the name up as you pass over the row.
-            .help(app.bundleId)
-            .frame(width: 230, alignment: .leading)
-
-            behaviorPicker
-                .frame(width: 150, alignment: .leading)
-
-            Text(blockedToday > 0 ? "\(blockedToday)×" : "—")
-                .font(.system(size: 12.5, weight: .medium))
-                .monospacedDigit()
-                .foregroundStyle(Color.flInkSoft)
-                .frame(width: 120, alignment: .leading)
-
-            Spacer(minLength: 0)
-
-            HStack(spacing: 6) {
-                // Always present for the keyboard and VoiceOver; only drawn
-                // (and clickable) while the pointer is on the row.
-                FLRemoveButton(systemImage: "minus.circle", label: "Remove \(app.name)") {
-                    controller.removeBlockedApp(app)
-                }
-                // Not 0: a fully transparent view drops out of the accessibility tree.
-                .opacity(isHovering || removeFocused ? 1 : 0.001)
-                .allowsHitTesting(isHovering || removeFocused)
-                .focused($removeFocused)
-
-                FLSwitch(
-                    isOn: Binding(
-                        get: { app.isEnabled },
-                        set: { controller.setBlockedApp(app, enabled: $0) }
-                    ),
-                    label: "Guard \(app.name)"
-                )
-            }
-        }
-        .padding(.horizontal, FLLayout.pageInset)
-        .frame(height: 50)
-        .background(isHovering ? Color.flSunken : .clear)
-        .onHover { hovering in
-            withAnimation(FLAnimation.quick) {
-                isHovering = hovering
-            }
-        }
-        .accessibilityAction(named: "Remove \(app.name)") {
-            controller.removeBlockedApp(app)
-        }
-        .alert(
-            "Quit \(app.name) during focus?",
-            isPresented: Binding(
-                get: { pendingBehavior != nil },
-                set: { if !$0 { pendingBehavior = nil } }
-            )
+        GuardedRow(
+            id: "app:" + app.bundleId,
+            name: app.name,
+            promise: promise,
+            isWarning: quitsCalls,
+            blockedToday: controller.blockedTodayCount(for: app),
+            isOn: Binding(get: { app.isEnabled }, set: { controller.setBlockedApp(app, enabled: $0) }),
+            openRow: $openRow,
+            onRemove: { controller.removeBlockedApp(app) }
         ) {
-            Button("Keep Guard Screen", role: .cancel) {
-                pendingBehavior = nil
+            // Fainter when off, but still in its own colours: gray reads as
+            // broken or missing.
+            FLAppIcon(bundleId: app.bundleId, size: 38)
+                .opacity(app.isEnabled ? 1 : 0.5)
+        } options: {
+            FLSegmentedControl(
+                options: BlockerMode.allCases,
+                selection: Binding(get: { behavior }, set: { choose($0) }),
+                title: \.displayName,
+                accessibilityLabel: "Behaviour for \(app.name)"
+            )
+            .disabled(!app.isEnabled)
+
+            if app.behavior == nil {
+                Text("Your default")
+                    .help("Follows the default guarding behaviour in Settings")
+            } else {
+                Button("Use default") { choose(nil) }
+                    .buttonStyle(FLLinkButtonStyle(tint: .flInkSoft))
+                    .help("Follow the default in Settings: \(controller.config.blockerMode.displayName)")
             }
-            Button("Quit It Anyway", role: .destructive) {
-                if let choice = pendingBehavior {
-                    controller.setBlockedApp(app, behavior: choice)
-                }
-                pendingBehavior = nil
-            }
-        } message: {
-            Text("Quitting \(app.name) ends any call it’s on. Guard Screen keeps the call going and just keeps the window out of reach.")
         }
         .contextMenu {
             Button("Copy Bundle Identifier") {
@@ -362,51 +390,25 @@ private struct BlockedAppRow: View {
                 controller.removeBlockedApp(app)
             }
         }
-    }
-
-    /// The behaviour badge doubles as its own picker, so per-app overrides are
-    /// set where they are read instead of in a separate sheet.
-    private var behaviorPicker: some View {
-        Menu {
-            Button {
-                choose(nil)
-            } label: {
-                Label(
-                    "Follow default (\(controller.config.blockerMode.displayName))",
-                    systemImage: app.behavior == nil ? "checkmark" : ""
-                )
+        .alert(
+            "Quit \(app.name) during focus?",
+            isPresented: Binding(
+                get: { pendingBehavior != nil },
+                set: { if !$0 { pendingBehavior = nil } }
+            )
+        ) {
+            Button("Keep \(behavior.displayName)", role: .cancel) {
+                pendingBehavior = nil
             }
-
-            Divider()
-
-            ForEach(BlockerMode.allCases) { mode in
-                Button {
-                    choose(mode)
-                } label: {
-                    Label(mode.displayName, systemImage: app.behavior == mode ? "checkmark" : "")
+            Button("Quit It Anyway", role: .destructive) {
+                if let choice = pendingBehavior {
+                    controller.setBlockedApp(app, behavior: choice)
                 }
+                pendingBehavior = nil
             }
-        } label: {
-            HStack(spacing: 5) {
-                Text(behavior.displayName)
-                    .font(.system(size: 12, weight: .medium))
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 8, weight: .semibold))
-            }
-            .foregroundStyle(app.isEnabled ? (quitsCalls ? Color.flDanger : Color.flInk) : Color.flInkSoft)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(Capsule().fill(quitsCalls && app.isEnabled ? Color.flDanger.opacity(0.12) : Color.flSunken))
-            .contentShape(Capsule())
+        } message: {
+            Text("Quitting \(app.name) ends any call it’s on. Guard Screen keeps the call going and just keeps the window out of reach.")
         }
-        // `.button` with a plain style keeps the whole label, outline and
-        // chevron included; `.borderlessButton` drew only its text.
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .accessibilityLabel("Behaviour for \(app.name)")
-        .accessibilityValue(behavior.displayName)
     }
 
     /// Choosing to quit an app you call people on asks first.
@@ -418,7 +420,6 @@ private struct BlockedAppRow: View {
             controller.setBlockedApp(app, behavior: mode)
         }
     }
-
 }
 
 extension BlockedApp {

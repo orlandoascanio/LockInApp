@@ -219,6 +219,8 @@ The study/work-with-me streaming features (audience window, chat wall, Twitch co
 
 [MIT](LICENSE).
 
+The website logos are from [Simple Icons](https://simpleicons.org) (CC0). They are trademarks of their owners, shown only to identify the sites, and don't imply any endorsement.
+
 ## Known limitations
 
 - Website guarding covers the frontmost browser tab in the browsers listed above, not Firefox and not other apps' web views.

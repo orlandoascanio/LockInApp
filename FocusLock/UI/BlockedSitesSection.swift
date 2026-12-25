@@ -1,3 +1,4 @@
+import AppKit
 import FocusLockCore
 import SwiftUI
 
@@ -6,47 +7,48 @@ import SwiftUI
 /// out for its own.
 struct BlockedSitesSection: View {
     @EnvironmentObject private var controller: MenuBarController
+    /// The ones to list, after the page's filter.
+    let sites: [BlockedSite]
+    let isFiltering: Bool
+    @Binding var openRow: String?
     @State private var entry = ""
+    @State private var isAdding = false
+    @FocusState private var isTyping: Bool
+
+    private var isEmpty: Bool { controller.config.blockedSites.isEmpty }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 12) {
-                addRow
-
-                if let browser = controller.browserPermissionProblem {
-                    BrowserPermissionBanner(permissions: controller.permissions) {
-                        permissionBanner(for: browser)
+            GuardedHeading(title: "Websites") {
+                if !isEmpty {
+                    Button {
+                        isAdding.toggle()
+                        isTyping = isAdding
+                    } label: {
+                        if isAdding { Text("Done") } else { Label("Add website", systemImage: "plus") }
                     }
                 }
             }
-            .padding(.horizontal, FLLayout.pageInset)
-            .padding(.bottom, 18)
-            .flPinnedInset()
 
-            if controller.config.blockedSites.isEmpty {
-                FLEmptyState(
-                    systemImage: "globe",
-                    title: "No websites guarded",
-                    detail: "Add a site like youtube.com, or a section like reddit.com/r/all. Subdomains are covered too."
-                )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                columnHeaders
-                FLScrollView {
-                    LazyVStack(spacing: 0) {
-                        ForEach(controller.config.blockedSites) { site in
-                            BlockedSiteRow(site: site)
-                            FLRowDivider(inset: FLLayout.pageInset)
-                        }
-                    }
-                    .padding(.bottom, 22)
+            if let browser = controller.browserPermissionProblem {
+                BrowserPermissionBanner(permissions: controller.permissions) {
+                    permissionBanner(for: browser)
                 }
-                .flScrollEdges(top: 0)
-            }
-
-            browserNote
-                .padding(.horizontal, FLLayout.pageInset)
                 .padding(.vertical, 12)
+                FLRowDivider()
+            }
+
+            if (isAdding || isEmpty) && !isFiltering {
+                addRow
+                FLRowDivider()
+            }
+
+            ForEach(sites) { site in
+                BlockedSiteRow(site: site, openRow: $openRow)
+                FLRowDivider()
+            }
+
+            browserNote.padding(.top, 10)
         }
     }
 
@@ -57,37 +59,28 @@ struct BlockedSitesSection: View {
                 text: $entry,
                 prompt: .flPrompt("youtube.com, or reddit.com/r/all for just a section")
             )
-                .flField()
-                .frame(maxWidth: 420)
-                .onSubmit(add)
+            .flField(focused: isTyping)
+            .focused($isTyping)
+            .onAppear { if isAdding { isTyping = true } }
+            .onSubmit(add)
+            .onExitCommand {
+                entry = ""
+                isAdding = false
+            }
 
-            Button("Add site", action: add)
-                .buttonStyle(FLActionButtonStyle(variant: .primary, minHeight: 30))
+            Button("Add", action: add)
+                .buttonStyle(FLActionButtonStyle(variant: .secondary, minHeight: 30))
                 .disabled(entry.trimmingCharacters(in: .whitespaces).isEmpty)
-
-            Spacer()
         }
+        .padding(.vertical, 14)
     }
 
+    /// Stays open for the next one: sites tend to be added a few at a time.
     private func add() {
-        if controller.addBlockedSite(entry) {
-            entry = ""
-        }
-    }
-
-    private var columnHeaders: some View {
-        HStack(spacing: 0) {
-            FLColumnLabel(text: "Website").frame(width: 330, alignment: .leading)
-            FLColumnLabel(text: "Blocked today").frame(width: 120, alignment: .leading)
-            Spacer(minLength: 0)
-            FLColumnLabel(text: "Active")
-        }
-        .padding(.horizontal, FLLayout.pageInset)
-        .padding(.bottom, 8)
-        .overlay(alignment: .bottom) {
-            FLRule().padding(.horizontal, FLLayout.pageInset)
-        }
-        .flPinnedInset()
+        guard controller.addBlockedSite(entry) else { return }
+        entry = ""
+        isAdding = true
+        isTyping = true
     }
 
     @ViewBuilder
@@ -138,66 +131,34 @@ struct BlockedSitesSection: View {
 private struct BlockedSiteRow: View {
     @EnvironmentObject private var controller: MenuBarController
     let site: BlockedSite
-    @State private var isHovering = false
-    /// Keyboard focus on Remove shows it, so a focus ring never lands on
-    /// something invisible.
-    @FocusState private var removeFocused: Bool
+    @Binding var openRow: String?
+
+    /// `reddit.com/r/all` guards that section and leaves the rest alone.
+    private var reach: String {
+        let (host, path) = SitePattern.split(site.pattern)
+        return path.isEmpty ? "Covers all of \(host), subdomains too." : "Only this section. The rest of \(host) stays open."
+    }
 
     var body: some View {
-        HStack(spacing: 0) {
-            HStack(spacing: 11) {
-                Image(systemName: "globe")
-                    .font(.system(size: 15))
-                    .foregroundStyle(site.isEnabled ? Color.flAccentDeep : Color.flInkSoft)
-                    .frame(width: 26)
-                Text(site.pattern)
-                    .font(.system(size: 13))
-                    .foregroundStyle(site.isEnabled ? Color.flInk : Color.flInkSoft)
-                    .lineLimit(1)
-                    .textSelection(.enabled)
-            }
-            .frame(width: 330, alignment: .leading)
-
-            let count = controller.blockedTodayCount(for: site)
-            Text(count > 0 ? "\(count)×" : "—")
-                .font(.system(size: 12.5, weight: .medium))
-                .monospacedDigit()
-                .foregroundStyle(Color.flInkSoft)
-                .frame(width: 120, alignment: .leading)
-
-            Spacer(minLength: 0)
-
-            HStack(spacing: 6) {
-                // Present for the keyboard and VoiceOver; drawn on hover.
-                FLRemoveButton(systemImage: "minus.circle", label: "Remove \(site.pattern)") {
-                    controller.removeBlockedSite(site)
-                }
-                // Not 0: a fully transparent view drops out of the accessibility tree.
-                .opacity(isHovering || removeFocused ? 1 : 0.001)
-                .allowsHitTesting(isHovering || removeFocused)
-                .focused($removeFocused)
-
-                FLSwitch(
-                    isOn: Binding(
-                        get: { site.isEnabled },
-                        set: { controller.setBlockedSite(site, enabled: $0) }
-                    ),
-                    label: "Guard \(site.pattern)"
-                )
-            }
-        }
-        .padding(.horizontal, FLLayout.pageInset)
-        .frame(height: 46)
-        .background(isHovering ? Color.flSunken : .clear)
-        .onHover { hovering in
-            withAnimation(FLAnimation.quick) {
-                isHovering = hovering
-            }
-        }
-        .accessibilityAction(named: "Remove \(site.pattern)") {
-            controller.removeBlockedSite(site)
+        GuardedRow(
+            id: "site:" + site.id.uuidString,
+            name: site.pattern,
+            promise: site.isEnabled ? "The tab turns into “Not now.”" : "Off. Opens as usual during focus",
+            blockedToday: controller.blockedTodayCount(for: site),
+            isOn: Binding(get: { site.isEnabled }, set: { controller.setBlockedSite(site, enabled: $0) }),
+            openRow: $openRow,
+            onRemove: { controller.removeBlockedSite(site) }
+        ) {
+            FLSiteIcon(site: site.pattern, isDimmed: !site.isEnabled)
+        } options: {
+            Text(reach)
         }
         .contextMenu {
+            Button("Copy Address") {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(site.pattern, forType: .string)
+            }
+            Divider()
             Button("Remove \(site.pattern)", role: .destructive) {
                 controller.removeBlockedSite(site)
             }

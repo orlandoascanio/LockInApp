@@ -142,10 +142,7 @@ struct InsightsView: View {
                 if pull.kind == .app {
                     FLAppIcon(bundleId: pull.key, size: 22)
                 } else {
-                    Image(systemName: "globe")
-                        .font(.system(size: 13))
-                        .foregroundStyle(Color.flInkSoft)
-                        .frame(width: 22, height: 22)
+                    FLSiteIcon(site: pull.key, size: 22)
                 }
             }
 
@@ -389,7 +386,7 @@ struct InsightsView: View {
                     if isApp {
                         FLAppIcon(bundleId: share.key, size: 18)
                     } else {
-                        Image(systemName: "globe").font(.system(size: 11)).foregroundStyle(Color.flInkSoft).frame(width: 18)
+                        FLSiteIcon(site: share.key, size: 18)
                     }
                     Text(share.name)
                         .font(FLTypography.body)

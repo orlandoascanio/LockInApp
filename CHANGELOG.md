@@ -10,7 +10,9 @@ What changed in each Quietwhile release (called LockIn up to 0.3.3). Versions co
 - Categories have colours, on the Focus page, in History and in the last run's recap. Click the category and the others slide out beside it, instead of a menu over the time.
 - The last seven days and today's blocks have left the Focus page. They're in Stats, under Analytics and History.
 - Strict blocks can be given five more minutes from the Focus page too.
-- Remove an app or website from Blocked by mistake and "Undo" puts it back, with the behaviour it had. Add several apps in one go. The filter shows up once the list has more than eight apps, and says so when nothing matches.
+- A new Blocked page: apps and websites in one list, each saying in a sentence what happens when you reach for it. Click one to change its behaviour, go back to your default, or remove it.
+- Well-known websites show their logo, on Blocked and in Insights. The logos come with the app, so nothing is looked up online.
+- Remove an app or website from Blocked by mistake and "Undo" puts it back, with the behaviour it had. Add several apps in one go. The filter covers apps and websites, shows up once there are more than eight, and says so when nothing matches.
 - History is grouped by day, with each day's focused time, and a block leads with what it was for.
 - Schedules are shorter: days and hours share a line, and Strict is a small chip. Switching a schedule off no longer fades the switch that turns it back on.
 - The "Long exhale" break guides you through 4 in and 8 out. It ran box breathing before.
