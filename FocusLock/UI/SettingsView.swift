@@ -271,10 +271,7 @@ struct SettingsView: View {
     }
 
     private var timerSoundSection: some View {
-        FLGroup(
-            title: "When time is up",
-            footer: "Sounds play when the timer runs out, even with notifications off or a Focus mode on. Choosing one plays it."
-        ) {
+        FLGroup(title: "When time is up") {
             FLSettingRow(
                 title: "Speak up from the notch",
                 detail: "When a block or a break ends, the notch opens with what's next and the time still running. A minute before focus ends it offers five more. On a Mac without a notch it drops from the top of the menu bar."
