@@ -10,6 +10,25 @@ enum ConfirmationAlert {
         var suppress: Bool
     }
 
+    /// A question with more than one way on. Keeping things as they are is
+    /// still the default button.
+    /// - Returns: the index of the chosen option, or `nil` to keep going.
+    static func choose(title: String, message: String, keep: String, options: [String]) -> Int? {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = title
+        alert.informativeText = message
+        alert.addButton(withTitle: keep).keyEquivalent = "\r"
+        for option in options {
+            alert.addButton(withTitle: option).keyEquivalent = ""
+        }
+
+        NSApp.activate(ignoringOtherApps: true)
+
+        let index = alert.runModal().rawValue - NSApplication.ModalResponse.alertSecondButtonReturn.rawValue
+        return options.indices.contains(index) ? index : nil
+    }
+
     static func ask(
         title: String,
         message: String,

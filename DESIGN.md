@@ -395,6 +395,14 @@ One row per app or website, 62px: a 38px icon, the name in 14px semibold, and a 
 ### Callouts
 The one tinted container: a 10px panel in amber (needs an answer), danger (something is wrong) or violet wash (information), with its glyph, a headline, an optional description, and the one action that settles it. Used for browser permission and the schedules login hint.
 
+### Schedule warning
+
+The minute before a schedule's first block, in the notch island: the schedule's name, what is about to start, and the countdown beside the notch. Three answers: **Start now** (filled), **In 10 minutes**, **Skip today** (quiet). A strict block shows a lock and says when it could next be ended. It stays until it is answered or the minute is up. With the island turned off, the same words come in a small floating window that never takes the keyboard, so a stray Return can't answer it.
+
+### Schedules, empty
+
+Three ready-made schedules in a 460px column: the name, its days and hours, and a quiet "Add". The page's filled button stays "Add schedule".
+
 ### Menu-bar Popover
 A small Focus page, 300px wide, on the system's own popover material (so the panel and its arrow are one surface), following the app's appearance setting. The phase, the countdown at 46px, a progress bar while a block runs, the guard row, one full-width action (Start focus, End session, or a plain line when strict), then Today and Streak as figures divided by a hairline, and "Open Quietwhile" / "Pin HUD" as text buttons.
 

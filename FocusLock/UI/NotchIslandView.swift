@@ -47,6 +47,8 @@ struct NotchMoment: Equatable, Identifiable {
         case breakOver
         case runDone
         case extended
+        case scheduleWarning
+        case scheduleStopped
     }
 
     let id = UUID()

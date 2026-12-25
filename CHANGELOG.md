@@ -26,7 +26,10 @@ What changed in each Quietwhile release (called LockIn up to 0.3.3). Versions co
 - Buttons respond to the pointer and give a little more under a click, small ones are easier to hit, and Reduce Motion is respected throughout.
 - Close the lid during a block and it's logged with the minutes you worked, not the whole block. Autopilot gives you its full countdown after the Mac wakes.
 - Quitting during a strict run's break ends the run, and a strict run left overnight no longer starts again in the morning.
-- A schedule waits until a minute after your last change before it starts, and doesn't start at an empty desk. The week begins on your Mac's first day.
+- A schedule gives you a minute's warning before its first block: start now, put it off 10 minutes, or skip today. A strict one says when you could next end it.
+- Stopping during a schedule no longer costs you the rest of it. Resume in 30 minutes, or be done for today; the Schedules page can pick it up again either way.
+- The empty Schedules page offers three schedules to start from.
+- A schedule waits until a minute after your last change before it gives its warning, and doesn't start at an empty desk. The week begins on your Mac's first day.
 - Reaching for a guarded app or site no longer makes a sound, and the end of a block sends one banner instead of two.
 - Guarding outlook.com, hotmail.com, youtu.be, fb.com or discord.gg now covers the site it opens.
 - Making Quit App the default asks first when it would end your calls.

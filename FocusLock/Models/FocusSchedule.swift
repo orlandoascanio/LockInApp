@@ -117,6 +117,20 @@ public enum ScheduleEvaluator {
             .min { $0.start < $1.start }
     }
 
+    /// The window open at `now`, or the one opening within `lead` seconds, so
+    /// it can be announced before it begins.
+    public static func pendingOccurrence(
+        in schedules: [FocusSchedule],
+        at now: Date,
+        lead: TimeInterval,
+        calendar: Calendar = .current
+    ) -> ScheduleOccurrence? {
+        if let active = activeOccurrence(in: schedules, at: now, calendar: calendar) { return active }
+        guard let next = nextOccurrence(in: schedules, after: now, calendar: calendar),
+              next.start.timeIntervalSince(now) <= lead else { return nil }
+        return next
+    }
+
     /// The occurrence that starts on `day`, if the schedule runs that weekday.
     static func occurrence(of schedule: FocusSchedule, on day: Date, calendar: Calendar) -> ScheduleOccurrence? {
         guard schedule.weekdays.contains(calendar.component(.weekday, from: day)) else { return nil }

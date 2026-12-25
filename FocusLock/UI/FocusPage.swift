@@ -612,8 +612,13 @@ private struct BlockControls: View {
         if controller.nextBlockIsStrict {
             Text("Can’t be ended until \(ends). The emergency exit waits \(Self.wait(controller.config.strict.escapeWaitSeconds)).")
                 .foregroundStyle(Color.flInk)
-        } else if controller.snapshot.phase != .breakEnded, let occurrence = controller.activeScheduleOccurrence {
-            Text("\(occurrence.schedule.name) runs until \(MenuBarController.shortTime(occurrence.end)), stopped for today")
+        } else if let warning = controller.scheduleWarning {
+            Text("\(warning.occurrence.schedule.name) starts at \(MenuBarController.shortTime(warning.startsAt))")
+        } else if let heldUntil = controller.scheduleHeldUntil, let occurrence = controller.pendingScheduleOccurrence {
+            Text("\(occurrence.schedule.name) starts at \(MenuBarController.shortTime(heldUntil))")
+        } else if controller.snapshot.phase != .breakEnded, controller.isScheduleDoneForToday,
+                  let occurrence = controller.activeScheduleOccurrence {
+            Text("\(occurrence.schedule.name) is done for today")
         } else if let autopilot = controller.autoResumeStatusLine {
             Text(autopilot)
         } else {

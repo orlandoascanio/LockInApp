@@ -66,7 +66,7 @@ The **emergency exit** asks you to type a sentence exactly, then waits (2 minute
 
 ## Schedules
 
-Create them on the **Schedules** page: pick days, a start and end time (overnight windows work), and optionally make them strict. Inside a window, each break rolls straight into the next block. Stopping a session skips the rest of that window, and the next window starts as normal. A block still running when the window closes gets to finish.
+Create them on the **Schedules** page: pick days, a start and end time (overnight windows work), and optionally make them strict. With none yet, the page offers three to start from. The first block is announced a minute ahead, with **Start now**, **In 10 minutes** and **Skip today**; after it, each break rolls straight into the next block. When you end a session inside a window, choose **Resume in 30 Minutes** or **Done for Today**. **Resume** on the Schedules page takes it up again sooner. A block still running when the window closes gets to finish.
 
 Schedules only run while Quietwhile is open, so turn on **Open Quietwhile at login** (in Settings, or from the prompt on the Schedules page).
 

@@ -82,8 +82,9 @@ public final class NotificationService: NSObject, NotificationSending, UNUserNot
         send(title: BreakSuggestions.eyeReminder.title, body: BreakSuggestions.eyeReminder.detail, sound: false)
     }
 
-    public func scheduleStarted(name: String, strict: Bool) {
-        send(title: "\(name) schedule started", body: strict ? "Strict mode is on for this block." : "Focus is running.")
+    /// Sent a minute ahead, while there is still time to put it off.
+    public func scheduleStartsSoon(name: String, detail: String) {
+        send(title: "\(name) starts in a minute", body: detail)
     }
 
     public func notice(title: String, body: String, sound: Bool = true) {

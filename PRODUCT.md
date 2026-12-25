@@ -25,7 +25,7 @@ Quietwhile runs focus and break blocks from the menu bar and guards apps and web
 - Lives in the menu bar, with a main window (Focus, Blocked, Schedules, Stats, and Settings behind the gear; Stats holds Analytics, Insights and History), a notch island that opens when a block or break ends, a floating HUD, a desktop and Notification Center widget, Shortcuts actions, a Focus filter, and global keyboard shortcuts (⌃⌥⌘S / E / N / = / O).
 - A block runs while the person works in other apps. Quietwhile is mostly glanced at, at the start and end of blocks and on breaks, not worked in.
 - Breaks offer something to actually do (guided breathing, 20-20-20 for the eyes, stretches, water, a walk, push-ups). Every fourth break is a longer one by default, and a finished break that goes unanswered takes the screen back and starts the next block.
-- Schedules start focus on their own, but only while the app is open, so it is often set to open at login.
+- Schedules start focus on their own, but only while the app is open, so it is often set to open at login. The first block of a window is always announced a minute ahead, and can be put off or skipped.
 
 ## Capabilities and Constraints
 

@@ -16,11 +16,7 @@ struct SchedulesView: View {
             }
 
             if controller.config.schedules.isEmpty {
-                FLEmptyState(
-                    systemImage: "calendar.badge.clock",
-                    title: "No schedules",
-                    detail: "Add one and Quietwhile starts focus on its own — say, weekdays from 9:00 to 12:00 — and keeps the blocks rolling until the window closes."
-                )
+                starters
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 FLScrollView {
@@ -39,7 +35,7 @@ struct SchedulesView: View {
 
                         FLRule()
 
-                        Text("Inside a window, each break rolls straight into the next block. Stopping a session skips the rest of that window; the next one starts as normal. A block still running when the window closes gets to finish. Strict means its focus blocks can’t be ended, skipped or quit.")
+                        Text("You get a minute’s warning before the first block, to put it off or skip it. After that, each break leads straight into the next block. When you stop, choose to resume in 30 minutes or be done for today. A block still running at the end time gets to finish. Strict means its focus blocks can’t be ended, skipped or quit.")
                             .font(FLTypography.caption)
                             .foregroundStyle(Color.flInkSoft)
                             .fixedSize(horizontal: false, vertical: true)
@@ -54,7 +50,13 @@ struct SchedulesView: View {
     private var subtitle: String {
         if let active = controller.activeScheduleOccurrence {
             if controller.scheduleWaitsForEdits {
-                return "\(active.schedule.name) starts a minute after your last change"
+                return "\(active.schedule.name) gives its warning a minute after your last change"
+            }
+            if controller.isScheduleDoneForToday {
+                return "\(active.schedule.name) is done for today"
+            }
+            if let heldUntil = controller.scheduleHeldUntil {
+                return "\(active.schedule.name) is paused until \(MenuBarController.shortTime(heldUntil))"
             }
             return "\(active.schedule.name) is on until \(MenuBarController.shortTime(active.end))"
         }
@@ -66,6 +68,51 @@ struct SchedulesView: View {
             return "Next: \(next.schedule.name), \(day) at \(MenuBarController.shortTime(next.start))"
         }
         return "Focus that starts itself"
+    }
+
+    /// Nothing here yet: a few schedules to start from, each one click.
+    private var starters: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Start with one of these")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Color.flInk)
+                .padding(.bottom, 14)
+
+            FLRule()
+            ForEach(ScheduleStarter.all) { starter in
+                HStack(spacing: 16) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(starter.name)
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(Color.flInk)
+                        Text("\(starter.days), \(Self.clock(starter.startMinute)) to \(Self.clock(starter.endMinute))")
+                            .font(FLTypography.callout)
+                            .monospacedDigit()
+                            .foregroundStyle(Color.flInkSoft)
+                    }
+                    Spacer()
+                    Button("Add") { controller.addSchedule(starter) }
+                        .buttonStyle(FLActionButtonStyle(variant: .secondary, minHeight: 30))
+                        .accessibilityLabel("Add \(starter.name)")
+                }
+                .padding(.vertical, 12)
+                FLRule()
+            }
+
+            Text("You can change the days and times. You always get a minute’s warning before focus starts.")
+                .font(FLTypography.caption)
+                .foregroundStyle(Color.flInkSoft)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)
+        }
+        .frame(width: 460)
+    }
+
+    /// Minutes after midnight in this Mac's own time format.
+    private static func clock(_ minute: Int) -> String {
+        let day = Calendar.current.startOfDay(for: Date())
+        let date = Calendar.current.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: day) ?? day
+        return MenuBarController.shortTime(date)
     }
 
     private var loginHint: some View {
@@ -102,7 +149,18 @@ private struct ScheduleRow: View {
                       : "Make this schedule’s focus blocks strict: they can’t be ended early")
 
                 if controller.activeScheduleOccurrence?.schedule.id == schedule.id {
-                    FLBadge(text: "On now")
+                    if controller.isScheduleDoneForToday || controller.scheduleHeldUntil != nil {
+                        FLBadge(text: controller.scheduleHeldUntil.map {
+                            "Paused until \(MenuBarController.shortTime($0))"
+                        } ?? "Done for today")
+                        if !controller.isSessionActive {
+                            Button("Resume") { controller.resumeSchedule() }
+                                .buttonStyle(FLLinkButtonStyle())
+                                .help("Start again after a minute’s warning")
+                        }
+                    } else {
+                        FLBadge(text: "On now")
+                    }
                 }
 
                 Spacer()

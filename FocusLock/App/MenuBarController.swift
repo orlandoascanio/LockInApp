@@ -97,6 +97,17 @@ final class MenuBarController: NSObject, ObservableObject {
 
     /// The schedule window open right now, whether or not it started a block.
     @Published private(set) var activeScheduleOccurrence: ScheduleOccurrence?
+    /// The same window, or the one opening within a minute.
+    @Published private(set) var pendingScheduleOccurrence: ScheduleOccurrence?
+    /// The countdown on screen before a schedule's first block, if any.
+    @Published private(set) var scheduleWarning: ScheduleWarning?
+    @Published private var scheduleGate = ScheduleGate()
+
+    struct ScheduleWarning: Equatable {
+        var occurrence: ScheduleOccurrence
+        var startsAt: Date
+        var isStrict: Bool
+    }
 
     /// What the last finished run added up to.
     @Published private(set) var lastRecap: RunRecap?
@@ -134,6 +145,7 @@ final class MenuBarController: NSObject, ObservableObject {
     private let autoResumeOverlay = AutoResumeOverlayController()
     private let pinnedHUD = PinnedHUDController()
     private let notchIsland = NotchIslandController()
+    private let scheduleWarningWindow = ScheduleWarningWindowController()
 
     private let snoozeMinutes = 5
     /// What "+5 min" adds, to a block, a break, or a break that ran out.
@@ -187,6 +199,7 @@ final class MenuBarController: NSObject, ObservableObject {
 
     private static let runStartedKey = "LockInRunStartedAt"
     private static let dismissedSchedulesKey = "LockInDismissedScheduleOccurrences"
+    private static let scheduleHoldKey = "QuietwhileScheduleHold"
 
     var menuBarSymbolName: String {
         switch snapshot.phase {
@@ -265,6 +278,7 @@ final class MenuBarController: NSObject, ObservableObject {
         guard
             config.breakEndBehavior == .autopilot,
             snapshot.phase == .breakEnded,
+            !scheduleOwnsNextBlock,
             let breakEndedAt = snapshot.breakEndedAt
         else {
             return nil
@@ -464,6 +478,12 @@ final class MenuBarController: NSObject, ObservableObject {
         configureBreakEndedHandlers()
         notchIsland.onAction = { [weak self] id in
             self?.handleNotchAction(id)
+        }
+        scheduleWarningWindow.onAction = { [weak self] id in
+            self?.handleNotchAction(id)
+        }
+        if let data = UserDefaults.standard.data(forKey: Self.scheduleHoldKey) {
+            scheduleGate = ScheduleGate(hold: try? JSONDecoder().decode(ScheduleGate.Hold.self, from: data))
         }
         configureAutoResumeHandlers()
         configurePinnedHUDHandlers()
@@ -815,6 +835,13 @@ final class MenuBarController: NSObject, ObservableObject {
         // The chip speaks for one block; the next one starts from Settings again.
         nextBlockStrictChoice = nil
 
+        // Starting by hand inside a window takes the schedule up again, unless
+        // it was stopped for the day.
+        if let window = occurrence ?? activeScheduleOccurrence, !isScheduleDismissed(window) {
+            updateScheduleGate { $0.begin(window) }
+        }
+        hideScheduleWarning()
+
         dismissBreakEndedPrompt()
         autoResumeOverlay.dismiss()
         autoResumeAnchor = nil
@@ -893,6 +920,24 @@ final class MenuBarController: NSObject, ObservableObject {
         let message = phase == .focus
             ? "\(remainingLabel) left in this focus block. Guarding stops, and the block is saved in History as cancelled."
             : "You’re on a break. The next focus block won’t start."
+
+        // Inside a schedule, stopping can mean "not now" or "not today".
+        if scheduleWantsNextBlock, let window = activeScheduleOccurrence,
+           ScheduleGate.canHold(window, minutes: ScheduleGate.resumeMinutes, now: Date()) {
+            let choice = ConfirmationAlert.choose(
+                title: "End this session?",
+                message: "\(message)\n\n\(window.schedule.name) runs until \(Self.shortTime(window.end)).",
+                keep: "Keep Going",
+                options: ["Resume in \(ScheduleGate.resumeMinutes) Minutes", "Done for Today"]
+            )
+            guard let choice, snapshot.phase == phase else { return false }
+            stopSession(
+                resumingAt: choice == 0 ? Date().addingTimeInterval(TimeInterval(ScheduleGate.resumeMinutes * 60)) : nil,
+                offersResume: false
+            )
+            return true
+        }
+
         guard confirmEnding(title: "End this session?", message: message, confirm: "End Session", keep: "Keep Going"),
               snapshot.phase == phase
         else {
@@ -1010,18 +1055,23 @@ final class MenuBarController: NSObject, ObservableObject {
         return minutes == 1 ? "1 minute is" : "\(minutes) minutes are"
     }
 
-    func stopSession() {
+    /// - Parameters:
+    ///   - resumingAt: when the schedule window this is part of picks up
+    ///     again; `nil` stops it for the day.
+    ///   - offersResume: whether the island offers to pick it up again, for
+    ///     stops that never asked.
+    func stopSession(resumingAt: Date? = nil, offersResume: Bool = true) {
         guard !isStrictLocked else {
             refuseStrict("This is a strict block. It ends at \(phaseEndLabel), or use the emergency exit.")
             return
         }
-        endSession()
+        endSession(resumingAt: resumingAt, offersResume: offersResume)
     }
 
     /// Ends whatever is running without asking the strict lock. Only reached
     /// through `stopSession` or a completed emergency exit.
-    private func endSession() {
-        dismissCurrentScheduleOccurrence()
+    private func endSession(resumingAt: Date? = nil, offersResume: Bool = true) {
+        let stoppedWindow = stopCurrentSchedule(resumingAt: resumingAt)
         dismissBreakEndedPrompt()
         autoResumeOverlay.dismiss()
         autoResumeAnchor = nil
@@ -1032,6 +1082,9 @@ final class MenuBarController: NSObject, ObservableObject {
         syncPinnedHUD()
         syncWatchdog()
         finishRun()
+        if offersResume, resumingAt == nil, let stoppedWindow {
+            offerScheduleResume(stoppedWindow)
+        }
     }
 
     /// Skip: focus goes to the break (refused in a strict block), a break goes
@@ -1148,13 +1201,18 @@ final class MenuBarController: NSObject, ObservableObject {
     /// The open window is holding its first block back because a schedule was
     /// only just changed.
     var scheduleWaitsForEdits: Bool {
-        guard let lastScheduleEditAt, !isSessionActive, scheduleWantsNextBlock else { return false }
+        guard let lastScheduleEditAt, !isSessionActive,
+              let pending = pendingScheduleOccurrence, !isScheduleDismissed(pending),
+              !scheduleGate.hasBegun(pending) else { return false }
         return Date().timeIntervalSince(lastScheduleEditAt) < Self.scheduleEditGrace
     }
 
-    func addSchedule() {
+    /// - Parameter starter: one of the ready-made schedules, or `nil` for the
+    ///   usual weekday morning.
+    func addSchedule(_ starter: ScheduleStarter? = nil) {
         lastScheduleEditAt = Date()
-        config.schedules.append(FocusSchedule(name: config.schedules.isEmpty ? "Work" : "Schedule \(config.schedules.count + 1)"))
+        config.schedules.append(starter?.makeSchedule()
+            ?? FocusSchedule(name: config.schedules.isEmpty ? "Work" : "Schedule \(config.schedules.count + 1)"))
         saveConfig()
         publishWidgetSnapshot()
     }
@@ -1201,45 +1259,248 @@ final class MenuBarController: NSObject, ObservableObject {
         }
     }
 
-    private var dismissedScheduleKeys: Set<String> {
-        get { Set(UserDefaults.standard.stringArray(forKey: Self.dismissedSchedulesKey) ?? []) }
-        set { UserDefaults.standard.set(Array(newValue.suffix(50)), forKey: Self.dismissedSchedulesKey) }
+    /// Oldest first, so trimming the list never forgets the latest one.
+    private var dismissedScheduleKeys: [String] {
+        get { UserDefaults.standard.stringArray(forKey: Self.dismissedSchedulesKey) ?? [] }
+        set {
+            objectWillChange.send()
+            UserDefaults.standard.set(Array(newValue.suffix(50)), forKey: Self.dismissedSchedulesKey)
+        }
     }
 
-    /// Stopping during a schedule window means "not today" for that window,
-    /// not "start again in half a second".
-    private func dismissCurrentScheduleOccurrence() {
-        guard let occurrence = activeScheduleOccurrence else { return }
-        dismissedScheduleKeys.insert(occurrence.key)
+    private func isScheduleDismissed(_ occurrence: ScheduleOccurrence) -> Bool {
+        dismissedScheduleKeys.contains(occurrence.key)
+    }
+
+    /// Changes the gate, publishing and saving only when something moved.
+    private func updateScheduleGate(_ change: (inout ScheduleGate) -> Void) {
+        var gate = scheduleGate
+        change(&gate)
+        guard gate != scheduleGate else { return }
+        if gate.hold != scheduleGate.hold {
+            UserDefaults.standard.set(gate.hold.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.scheduleHoldKey)
+        }
+        scheduleGate = gate
+    }
+
+    /// Not today: this window starts nothing more.
+    private func dismissSchedule(_ occurrence: ScheduleOccurrence) {
+        if !isScheduleDismissed(occurrence) {
+            dismissedScheduleKeys.append(occurrence.key)
+        }
+        updateScheduleGate { $0.reset() }
+    }
+
+    /// Stopping during a window puts it off until `resumingAt`, or ends it for
+    /// the day; either way it does not start again in half a second.
+    /// - Returns: the window that was stopped, if one was running.
+    @discardableResult
+    private func stopCurrentSchedule(resumingAt: Date? = nil) -> ScheduleOccurrence? {
+        guard let window = activeScheduleOccurrence, !isScheduleDismissed(window) else { return nil }
+        if let resumingAt {
+            updateScheduleGate { $0.hold(window, until: resumingAt) }
+        } else {
+            dismissSchedule(window)
+        }
+        return window
     }
 
     private var scheduleWantsNextBlock: Bool {
         guard let occurrence = activeScheduleOccurrence else { return false }
-        return !dismissedScheduleKeys.contains(occurrence.key) && occurrence.contains(Date())
+        return !isScheduleDismissed(occurrence) && occurrence.contains(Date())
     }
 
-    private func syncSchedules(now: Date) {
+    /// The schedule has announced its next block, or was told to wait with it,
+    /// so autopilot keeps out of the way.
+    private var scheduleOwnsNextBlock: Bool {
+        scheduleWarning != nil || scheduleHeldUntil != nil
+    }
+
+    /// When a window that was put off picks up again.
+    var scheduleHeldUntil: Date? {
+        guard let pending = pendingScheduleOccurrence, !isScheduleDismissed(pending) else { return nil }
+        return scheduleGate.heldUntil(pending, now: Date())
+    }
+
+    /// The window open now was stopped, or skipped, for the day.
+    var isScheduleDoneForToday: Bool {
+        pendingScheduleOccurrence.map(isScheduleDismissed) ?? false
+    }
+
+    /// Takes a stopped or postponed window up again, after the usual warning.
+    func resumeSchedule() {
+        guard let pending = pendingScheduleOccurrence else { return }
+        dismissedScheduleKeys.removeAll { $0 == pending.key }
+        lastScheduleEditAt = nil
+        updateScheduleGate { $0.reset() }
+        syncSchedules(now: Date())
+    }
+
+    /// - Returns: whether the schedule is seeing to the next block.
+    @discardableResult
+    private func syncSchedules(now: Date) -> Bool {
         let occurrence = ScheduleEvaluator.activeOccurrence(in: config.schedules, at: now)
         if occurrence != activeScheduleOccurrence {
             activeScheduleOccurrence = occurrence
         }
-        guard let occurrence, !dismissedScheduleKeys.contains(occurrence.key), !scheduleWaitsForEdits else { return }
-        // An empty desk gets no focus logged; the block starts when someone is
-        // back at it.
-        guard !isUnattended else { return }
+        let pending = ScheduleEvaluator.pendingOccurrence(
+            in: config.schedules, at: now, lead: ScheduleGate.warningSeconds
+        )
+        if pending != pendingScheduleOccurrence {
+            pendingScheduleOccurrence = pending
+        }
 
+        let isBetweenBlocks: Bool
         switch snapshot.phase {
-        case .idle, .completed, .cancelled:
-            FocusLockLog.debug("schedule \(occurrence.schedule.name) starting a block")
-            let firstOfWindow = snapshot.sessionStartedAt.map { $0 < occurrence.start } ?? true
-            let strict = occurrence.schedule.strict || config.strict.enabled
-            startFocus(occurrence: occurrence)
-            if firstOfWindow {
-                notificationService.scheduleStarted(name: occurrence.schedule.name, strict: strict)
+        case .idle, .completed, .cancelled, .breakEnded: isBetweenBlocks = true
+        case .focus, .break, .paused: isBetweenBlocks = false
+        }
+        guard isBetweenBlocks, let pending, !isScheduleDismissed(pending) else {
+            updateScheduleGate { $0.cancelCountdown() }
+            hideScheduleWarning()
+            return false
+        }
+        guard !scheduleWaitsForEdits else {
+            updateScheduleGate { $0.cancelCountdown() }
+            hideScheduleWarning()
+            return true
+        }
+        // An empty desk gets no focus logged; whoever comes back to it gets
+        // the whole warning.
+        guard !isUnattended else {
+            updateScheduleGate { $0.warnAgain() }
+            hideScheduleWarning()
+            return false
+        }
+
+        var stage = ScheduleStage.waiting
+        updateScheduleGate { stage = $0.stage(for: pending, now: now) }
+        switch stage {
+        case .waiting:
+            hideScheduleWarning()
+            return false
+        case .held:
+            hideScheduleWarning()
+            return true
+        case .countdown(let startsAt):
+            showScheduleWarning(ScheduleWarning(
+                occurrence: pending,
+                startsAt: startsAt,
+                isStrict: pending.schedule.strict
+                    || (snapshot.phase == .breakEnded && snapshot.isStrict)
+                    || (nextBlockStrictChoice ?? config.strict.enabled)
+            ))
+            return true
+        case .start:
+            FocusLockLog.debug("schedule \(pending.schedule.name) starting a block")
+            startFocus(occurrence: pending)
+            return true
+        }
+    }
+
+    // MARK: Before a schedule starts
+
+    private func showScheduleWarning(_ warning: ScheduleWarning) {
+        let previous = scheduleWarning
+        let changed = warning != previous
+        if changed {
+            if previous == nil {
+                dismissBreakEndedPrompt()
+                autoResumeOverlay.dismiss()
             }
-        case .breakEnded:
-            startFocus(occurrence: occurrence)
-        case .focus, .break, .paused:
+            scheduleWarning = warning
+        }
+        let moment = scheduleWarningMoment(warning)
+        if config.notchAlertsEnabled {
+            scheduleWarningWindow.dismiss()
+            // Something else may have had the island for a few seconds.
+            if changed || notchIsland.currentMoment == nil {
+                notchIsland.present(moment)
+            }
+        } else if changed || !scheduleWarningWindow.isShowing {
+            scheduleWarningWindow.show(moment)
+        }
+        if previous?.startsAt != warning.startsAt {
+            notificationService.scheduleStartsSoon(name: warning.occurrence.schedule.name, detail: moment.detail ?? "")
+        }
+    }
+
+    private func hideScheduleWarning() {
+        guard scheduleWarning != nil else { return }
+        scheduleWarning = nil
+        notchIsland.dismiss(ifShowing: .scheduleWarning)
+        scheduleWarningWindow.dismiss()
+    }
+
+    private func scheduleWarningMoment(_ warning: ScheduleWarning) -> NotchMoment {
+        let window = warning.occurrence
+        let blockEnds = Self.shortTime(warning.startsAt.addingTimeInterval(TimeInterval(config.focusMinutes * 60)))
+        var actions: [NotchMoment.Action] = [.init(id: "scheduleStart", title: "Start now", role: .primary)]
+        if ScheduleGate.canHold(window, minutes: ScheduleGate.delayMinutes, now: Date()) {
+            actions.append(.init(id: "scheduleDelay", title: "In \(ScheduleGate.delayMinutes) minutes"))
+        }
+        actions.append(.init(id: "scheduleSkip", title: "Skip today", role: .quiet))
+        return NotchMoment(
+            kind: .scheduleWarning,
+            tone: .focus,
+            symbol: warning.isStrict ? "lock.fill" : "calendar",
+            eyebrow: window.schedule.name,
+            title: warning.isStrict ? "A strict block is about to start." : "Focus is about to start.",
+            detail: warning.isStrict
+                ? "Once it starts, it can’t be ended until \(blockEnds)."
+                : "\(config.focusMinutes)-minute blocks until \(Self.shortTime(window.end)).",
+            countsDownTo: warning.startsAt,
+            actions: actions,
+            holdsUntilAnswered: true
+        )
+    }
+
+    /// After a stop that never asked: the way back, for a few seconds.
+    private func offerScheduleResume(_ window: ScheduleOccurrence) {
+        guard config.notchAlertsEnabled,
+              ScheduleGate.canHold(window, minutes: ScheduleGate.resumeMinutes, now: Date()) else { return }
+        notchIsland.present(NotchMoment(
+            kind: .scheduleStopped,
+            tone: .done,
+            symbol: "calendar",
+            eyebrow: window.schedule.name,
+            title: "Done for today.",
+            detail: "It would have run until \(Self.shortTime(window.end)).",
+            actions: [.init(id: "scheduleResume", title: "Resume in \(ScheduleGate.resumeMinutes) minutes")],
+            lifetime: 9
+        ))
+    }
+
+    private func handleScheduleAction(_ id: String) {
+        if id == "scheduleResume" {
+            notchIsland.dismiss()
+            guard !isSessionActive, let window = activeScheduleOccurrence, isScheduleDismissed(window) else { return }
+            dismissedScheduleKeys.removeAll { $0 == window.key }
+            updateScheduleGate {
+                $0.hold(window, until: Date().addingTimeInterval(TimeInterval(ScheduleGate.resumeMinutes * 60)))
+            }
+            return
+        }
+
+        guard let warning = scheduleWarning else { return }
+        let window = warning.occurrence
+        switch id {
+        case "scheduleStart":
+            startFocus(occurrence: window)
+        case "scheduleDelay":
+            updateScheduleGate {
+                $0.hold(window, until: Date().addingTimeInterval(TimeInterval(ScheduleGate.delayMinutes * 60)))
+            }
+            hideScheduleWarning()
+        case "scheduleSkip":
+            dismissSchedule(window)
+            hideScheduleWarning()
+            // A break that ran out is still waiting for its own answer.
+            if snapshot.phase == .breakEnded {
+                autoResumeAnchor = Date()
+                showBreakEndedPrompt()
+            }
+        default:
             break
         }
     }
@@ -1975,6 +2236,7 @@ final class MenuBarController: NSObject, ObservableObject {
         // The first tick after a sleep can come before the wake notice does.
         if isAsleep, now.timeIntervalSince(lastTickAt) > 60 {
             autoResumeSleptThrough = true
+            updateScheduleGate { $0.warnAgain() }
             if let sleptAt {
                 timerEngine.endFocusAsleep(since: sleptAt, now: now)
             }
@@ -1991,7 +2253,8 @@ final class MenuBarController: NSObject, ObservableObject {
         syncFinalMinute()
         syncEscape(now: now)
 
-        if now.timeIntervalSince(lastScheduleCheck) >= 5 {
+        // Every tick during a countdown, so it ends when it says.
+        if scheduleWarning != nil || now.timeIntervalSince(lastScheduleCheck) >= 5 {
             lastScheduleCheck = now
             syncSchedules(now: now)
         }
@@ -2084,10 +2347,7 @@ final class MenuBarController: NSObject, ObservableObject {
         }
 
         // Inside a schedule window the next block is the schedule's call.
-        if scheduleWantsNextBlock, !isUnattended {
-            startFocus()
-            return
-        }
+        if syncSchedules(now: Date()) { return }
 
         switch config.breakEndBehavior {
         case .startImmediately:
@@ -2106,6 +2366,7 @@ final class MenuBarController: NSObject, ObservableObject {
         guard
             config.breakEndBehavior == .autopilot,
             snapshot.phase == .breakEnded,
+            !scheduleOwnsNextBlock,
             let breakEndedAt = snapshot.breakEndedAt
         else {
             autoResumeOverlay.dismiss()
@@ -2589,12 +2850,15 @@ private extension MenuBarController {
 
     func endCycleFromBreakEndedOverlay() {
         dismissBreakEndedPrompt()
-        dismissCurrentScheduleOccurrence()
+        let stoppedWindow = stopCurrentSchedule()
         timerEngine.endCycle()
         reloadHistory()
         syncBlocker()
         syncWatchdog()
         finishRun()
+        if let stoppedWindow {
+            offerScheduleResume(stoppedWindow)
+        }
     }
 
     func presentOverlay(for app: InterceptedApp) {
@@ -2861,6 +3125,8 @@ extension MenuBarController {
         case "endCycle":
             notchIsland.dismiss()
             endCycleFromBreakEndedOverlay()
+        case "scheduleStart", "scheduleDelay", "scheduleSkip", "scheduleResume":
+            handleScheduleAction(id)
         default:
             notchIsland.dismiss()
         }
