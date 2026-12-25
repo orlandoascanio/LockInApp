@@ -12,24 +12,12 @@ enum AppLinks {
 struct AppBuildInfo {
     let version: String
     let build: String
-    /// The commit the build was made from; `nil` for a build that never knew.
-    let commit: String?
 
     static let current = AppBuildInfo(info: Bundle.main.infoDictionary ?? [:])
 
     init(info: [String: Any]) {
         version = info["CFBundleShortVersionString"] as? String ?? "?"
         build = info["CFBundleVersion"] as? String ?? "?"
-        let rawCommit = (info["QuietwhileSourceCommit"] as? String ?? "").trimmingCharacters(in: .whitespaces)
-        commit = rawCommit.isEmpty || rawCommit == "unknown" || rawCommit.hasPrefix("$(") ? nil : rawCommit
-    }
-
-    var versionLine: String {
-        var line = "\(version) (\(build))"
-        if let commit {
-            line += " · \(commit)"
-        }
-        return line
     }
 
     /// Where "Report a problem" goes, carrying the build and macOS version so
@@ -62,7 +50,7 @@ struct AboutView: View {
             FLRule()
 
             VStack(spacing: 0) {
-                row("Version", value: info.versionLine, selectable: true)
+                row("Version", value: info.version, selectable: true)
                 row("Made by", value: "Orlando Ascanio")
                 row("Updates", value: updatesValue) {
                     if updates.isAvailable {

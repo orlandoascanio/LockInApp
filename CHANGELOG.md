@@ -27,6 +27,7 @@ What changed in each Quietwhile release (called LockIn up to 0.3.3). Versions co
 - The "Not now." page says the tab comes back by itself.
 - The widget shows breaks in blue.
 - The update window shows what changed.
+- About shows just the version number.
 
 ## 0.3.7 (2026-12-19)
 
